@@ -83,6 +83,7 @@ def test_good_episode_is_accepted():
     r = vd.check_episode(_episode(), 60, STD, _frames(), TASKS)
     assert r["accepted"], {k: v for k, v in r["checks"].items() if not v["ok"]}
     assert r["start_pos"]["knife"][:2] == [6.95, 3.15] and r["final_pos"]["fork"][:2] == [6.88, 2.9]
+    json.dumps(r)  # plain JSON types only (no NumPy scalars)
 
 
 @pytest.mark.parametrize(
@@ -171,3 +172,4 @@ def test_validate_reads_a_dataset_and_reconciles_with_the_attempt_log(tmp_path):
     assert rec["counts_match"] and rec["attempts"] == 3 and rec["accepted_attempts"] == 2
     assert rec["start_pos_match"] and rec["sm_only"] == 1
     assert records[0]["task"] == TASKS[0]
+    json.dumps(summary), json.dumps(records)

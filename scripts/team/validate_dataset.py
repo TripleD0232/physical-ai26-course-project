@@ -63,7 +63,16 @@ def _arr(cell) -> np.ndarray:
 
 
 def in_square(xy, centre, half=HALF_SIZE_M) -> bool:
-    return abs(xy[0] - centre[0]) <= half and abs(xy[1] - centre[1]) <= half
+    return bool(abs(xy[0] - centre[0]) <= half and abs(xy[1] - centre[1]) <= half)
+
+
+def _json_default(o):
+    """NumPy scalars and arrays in QA records."""
+    if isinstance(o, np.generic):
+        return o.item()
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    raise TypeError(f"{type(o).__name__} is not JSON serializable")
 
 
 def official_success(final_xy: dict[str, tuple[float, float]], plate_xy=PLATE_XY) -> dict[str, bool]:
@@ -265,8 +274,8 @@ def main(argv: list[str] | None = None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     summary, records = validate(args.dataset, config, args.attempt_log, decode=not args.no_decode, repo_id=args.repo_id,
                                 video_backend=args.video_backend)
-    (out / "qa_episodes.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
-    (out / "qa_summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    (out / "qa_episodes.jsonl").write_text("".join(json.dumps(r, default=_json_default) + "\n" for r in records))
+    (out / "qa_summary.json").write_text(json.dumps(summary, indent=1, default=_json_default) + "\n")
     print(f"{args.dataset.name}: {summary['episodes']} episodes, {summary['frames']} frames; "
           f"QA accepted {summary['accepted']}; official success recomputed {summary['official_success_recomputed']}")
     print(f"dataset checks: {'ok' if summary['dataset_ok'] else 'FAILED'} "
