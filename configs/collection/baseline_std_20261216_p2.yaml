@@ -1,0 +1,18 @@
+# Baseline batch 1, part 2 of 2 (50 + 50 = 100 episodes). Approved by the data owner/coordinator in chat, 2026-12-15.
+# Course scripted policy + team reach fix, standard (= evaluation) distribution.
+name: baseline_std_20261216_p2
+status: approved
+assignment: "#2"
+task: HCIS-CutleryArrangement-SingleArm-v0
+collector: collector_01
+policy: original_scripted
+parameters: {}
+sampling:
+  distribution: standard
+  targets: []
+seeds: [26001]
+success_target: 50
+attempt_cap: 72 # 12/12 + 12/12 on the reach-fix checks; headroom for failures
+minutes_cap: 240
+accept_on: both
+destination: pai26NTUteam1/cutlery_baseline_std_20261216_p2
