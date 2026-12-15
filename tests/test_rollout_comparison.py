@@ -453,6 +453,10 @@ def test_task_text_refers_to_objects_by_name_or_color(task_file: str) -> None:
         assert forms["color"].endswith(" object") and not kinds & set(forms["color"].split()), (name, forms["color"])
         assert kinds & set(forms["name"].split()), (name, forms["name"])
     expected = {"name": 0.5, "color": 0.5} if task_file.startswith("eval/") else {"name": 0.99, "color": 0.01}
+    if task_file.endswith("cutlery_arrangement_env_cfg.py"):
+        # Team decision 2026-12-15 (team/PROJECT.md, PDF §5.4.3): cutlery collection uses the evaluation's
+        # wording mix; tests/team/test_collection_matches_eval.py checks the whole distribution.
+        expected = {"name": 0.5, "color": 0.5}
     assert weights == expected
     assert "object_color_palettes" not in path.read_text(), "S-PROP never recolors the objects"
     assert _list_attr(path, "recorded_light_names") == ["rect_light"]

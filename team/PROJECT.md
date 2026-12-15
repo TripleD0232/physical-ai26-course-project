@@ -1,0 +1,25 @@
+# NTU Physical AI | Robot Learning from Evaluation Feedback
+
+Six members, Entry Level only. The NYCU HCIS Lab course guide supplies the shared framework. NTU governs local deadlines and presentation rules.
+
+**Question.** With the same budget of additional successful demonstrations, does targeting observed weaknesses improve held-out Cutlery Arrangement success more than adding standard data?
+
+Use `HCIS-CutleryArrangement-SingleArm-v0`. Preserve `eval/cutlery_arrangement_eval.py` and the 40-second graded limit. Both utensils must be inside their respective 10 × 10 cm squares centered 12 cm from the plate center, fork at smaller x and knife at larger x. Use the official implementation for exact boundary semantics.
+
+## Course obligations
+
+PDF §§2.1, 3, 5–7 require one predefined task, demonstration collection, training, evaluation and verification on at least one justified axis. Show credible before/after evidence, failures, reproducibility and generalization. See TIMELINE.md for submission checks. No assumed grade weights, bonus or mandatory novel architecture.
+
+## Team commitments
+
+- Start the original scripted baseline immediately. Use real feedback, a matched control and separate held-out trials. Prioritize the primary comparison over additional training runs.
+- Develop trajectory, sequence and grasp variants independently. All six members also contribute ten successful keyboard demonstrations each. Characterize every method.
+- Use the course recorder, simulator, LeRobot and verification tools. Thin YAML-driven modules exchange versioned artifacts. GitHub holds code and small records, HF hosts data and checkpoints, W&B tracks training. No scheduler.
+- Local first with 50 shared GlowsAI credits. Measure capacity before scale-up. Freeze Dec 21, document Dec 22, meet Dec 23, submit Dec 24, 2026.
+
+## Recorded decisions
+
+- **2026-12-15 · Team fork.** https://github.com/TripleD0232/physical-ai26-course-project (default branch `main`). The course repository is `upstream`, fetch only. Role assignments are recorded in the GitHub Issues.
+- **2026-12-15 · "Standard" means the evaluation distribution.** The course task config's default collection ranges did not cover the evaluation's start positions, lighting or wording. The task config now samples exactly what `eval/cutlery_arrangement_eval.py` samples, checked by `tests/team/test_collection_matches_eval.py`. The baseline, standard expansion, variants and teleop all use it. Targeted additions use approved sub-ranges inside it, and the evaluation file stays unchanged.
+
+Start with OWNERSHIP.md for people, INTERFACES.md for contracts and the two protocols for decisions. No implementation or benchmark is implied by this plan.
