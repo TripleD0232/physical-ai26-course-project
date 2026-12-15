@@ -1,4 +1,4 @@
-.PHONY: install-gen install-dev launch-gen check-uv check-ffmpeg test \
+.PHONY: install-gen install-dev launch-gen check-uv check-ffmpeg test test-team \
 	submodules submodules-pull \
 	install-sim launch-sim \
 	build-isaaclab launch-isaaclab \
@@ -84,6 +84,10 @@ test:
 		tests/test_rollout_comparison.py \
 		tests/test_image_augmentation_and_object_property.py \
 		tests/test_episode_buffers.py
+
+# Team tests (selector, collection configs, task config alignment); no simulator needed.
+test-team:
+	PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run --extra dev pytest tests/team
 
 # Interactive shell with .venv active (exit to leave).
 launch-gen:

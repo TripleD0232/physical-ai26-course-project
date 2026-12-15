@@ -1,0 +1,27 @@
+# Proposed. Copy by phase and link the approved settings to actual run manifests.
+name: standard_expansion
+status: template
+assignment: null
+dataset: {repo_id: null, revision: null}
+training:
+  policy_type: null
+  recipe: null # pinned settings including optimizer, initialization and horizon
+  seed: null
+  steps: null
+  batch_size: null
+  checkpoint_rule: null
+model_destination: null
+wandb: {entity: null, project: null}
+checkpoint: {repo_id: null, revision: null} # fill in evaluation copy
+specs: [my_specs/object_pose.ttl] # proposed filled spec
+evaluation:
+  phase: null # development or final
+  task_file: eval/cutlery_arrangement_eval.py
+  episode_length_s: 40
+  seeds: []
+  rounds_per_seed: null
+  num_envs: 1
+  action_horizon: null
+rollout_log: null # supply to compare
+minutes_cap: null
+credit_cap: 0 # local only until separately approved

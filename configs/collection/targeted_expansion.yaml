@@ -1,0 +1,17 @@
+# Proposed only. Copy to a unique approved batch and resolve all limits.
+name: targeted_expansion
+status: template
+assignment: null
+task: HCIS-CutleryArrangement-SingleArm-v0
+collector: null
+policy: original_scripted
+parameters: {}
+sampling:
+  distribution: targeted
+  targets:
+    - {object: null, x_bounds_m: null, y_bounds_m: null, evidence: null}
+seeds: []
+success_target: 50 # provisional, use a separate pilot before scale
+attempt_cap: null
+minutes_cap: null
+destination: null # unique HF dataset repo ID

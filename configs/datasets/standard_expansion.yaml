@@ -1,0 +1,11 @@
+# Proposed. Resolve every revision and QA manifest before building.
+name: standard_expansion
+status: template
+assignment: null
+sources:
+  frozen_baseline: {repo_id: null, revision: null, qa_manifest: null}
+  additional_standard: {repo_id: null, revision: null, qa_manifest: null}
+selection:
+  - {source: frozen_baseline, rule: all}
+  - {source: additional_standard, rule: random, count: 50, seed: null}
+destination: null

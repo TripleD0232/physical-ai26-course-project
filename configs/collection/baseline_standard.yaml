@@ -1,0 +1,16 @@
+# Proposed only. Copy to a unique approved batch and resolve all limits.
+name: baseline_standard
+status: template
+assignment: null
+task: HCIS-CutleryArrangement-SingleArm-v0
+collector: null
+policy: original_scripted
+parameters: {}
+sampling:
+  distribution: standard
+  targets: []
+seeds: []
+success_target: 100 # provisional, use a separate pilot before scale
+attempt_cap: null
+minutes_cap: null
+destination: null # unique HF dataset repo ID

@@ -1,0 +1,9 @@
+# Proposed. Resolve every revision and QA manifest before building.
+name: baseline_standard
+status: template
+assignment: null
+sources:
+  original_scripted: {repo_id: null, revision: null, qa_manifest: null}
+selection:
+  - {source: original_scripted, rule: random, count: 100, seed: null}
+destination: null

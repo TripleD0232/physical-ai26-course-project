@@ -1,0 +1,101 @@
+"""Collection configs: every shipped template is valid, approved copies must be complete, and nothing
+unregistered or unknown gets through (scripts/team/collection_config.py)."""
+
+from __future__ import annotations
+
+import copy
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+CONFIGS = sorted((ROOT / "configs" / "collection").glob("*.yaml"))
+
+
+def _load_module():
+    spec = importlib.util.spec_from_file_location("collection_config", ROOT / "scripts" / "team" / "collection_config.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+cc = _load_module()
+
+
+def _approved(base="selector_example.yaml", **changes):
+    cfg = copy.deepcopy(cc.load(ROOT / "configs" / "collection" / base))
+    cfg.update(
+        status="approved",
+        name="selector_example_pilot_20261215",
+        assignment="#1",
+        collector="collector_01",
+        seeds=[1001],
+        attempt_cap=10,
+        minutes_cap=30,
+        destination="pai-cutlery/selector_example_pilot_20261215",
+    )
+    cfg.update(changes)
+    return cfg
+
+
+def test_there_are_collection_templates():
+    names = {p.stem for p in CONFIGS}
+    assert {"baseline_standard", "selector_example", "trajectory_variation", "sequence_variation",
+            "grasp_variation", "additional_standard", "targeted_expansion"} <= names
+
+
+@pytest.mark.parametrize("path", CONFIGS, ids=lambda p: p.stem)
+def test_shipped_templates_are_valid_and_not_runnable(path):
+    cfg = cc.load(path)
+    assert cc.validate(cfg) == []
+    assert cfg["status"] == "template"
+
+
+def test_a_complete_approved_copy_is_valid():
+    assert cc.validate(_approved()) == []
+    assert cc.validate(_approved("baseline_standard.yaml", success_target=8)) == []
+
+
+@pytest.mark.parametrize(
+    "changes, message",
+    [
+        ({"assignment": None}, "assignment is required"),
+        ({"seeds": []}, "at least one seed"),
+        ({"seeds": [1, 1]}, "unique"),
+        ({"attempt_cap": None}, "attempt_cap is required"),
+        ({"attempt_cap": 2}, "at least success_target"),
+        ({"destination": "no-slash"}, "Hugging Face dataset repo ID"),
+        ({"collector": "Alice Wang"}, "neutral collector ID"),
+        ({"policy": "bogus"}, "unknown policy"),
+        ({"policy": "trajectory_variation"}, "not registered yet"),
+        ({"parameters": {"lift_offset_m": 0.02}}, "does not accept"),
+        ({"status": "running"}, "status must be"),
+        ({"extra_flag": "--headless"}, "unknown field"),
+        ({"accept_on": "maybe"}, "accept_on"),
+        ({"sampling": {"distribution": "standard", "targets": [{"object": "fork"}]}}, "no targets"),
+        ({"sampling": {"distribution": "targeted", "targets": []}}, "at least one target"),
+    ],
+)
+def test_incomplete_or_unsafe_approved_configs_are_rejected(changes, message):
+    errors = cc.validate(_approved(**changes))
+    assert any(message in e for e in errors), errors
+
+
+def test_targeted_sampling_needs_bounds_and_evidence_when_approved():
+    target = {"object": "knife", "x_bounds_m": None, "y_bounds_m": [3.1, 3.2], "evidence": None}
+    def approved(t):
+        return _approved("targeted_expansion.yaml", attempt_cap=80, sampling={"distribution": "targeted", "targets": [t]})
+
+    errors = cc.validate(approved(target))
+    assert any("x_bounds_m" in e for e in errors) and any("evidence" in e for e in errors)
+    good = dict(target, x_bounds_m=[6.95, 7.0], evidence="https://github.com/org/repo/issues/9#issuecomment-1")
+    assert cc.validate(approved(good)) == []
+    flipped = dict(good, y_bounds_m=[3.2, 3.1])
+    assert any("low < high" in e for e in cc.validate(approved(flipped)))
+
+
+def test_cli_reports_status(capsys):
+    assert cc.main([str(p) for p in CONFIGS]) == 0
+    out = capsys.readouterr().out
+    assert out.count("ok ") == len(CONFIGS)
