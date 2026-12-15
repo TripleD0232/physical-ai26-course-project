@@ -173,3 +173,37 @@ def test_validate_reads_a_dataset_and_reconciles_with_the_attempt_log(tmp_path):
     assert rec["start_pos_match"] and rec["sm_only"] == 1
     assert records[0]["task"] == TASKS[0]
     json.dumps(summary), json.dumps(records)
+
+
+def test_success_is_measured_from_where_the_plate_ended():
+    # Real case (baseline batch 1, part 2, episode 18): the robot pushed the plate; the evaluation counts a success
+    # because its squares follow the plate, while the fixed-start squares would reject the fork.
+    final = {"fork": (6.9349, 2.8496), "knife": (7.1548, 2.8647)}
+    assert vd.official_success(final, (7.0237, 2.8493))["success"] is True
+    assert vd.official_success(final)["success"] is False
+
+
+def test_final_plates_pair_up_only_one_to_one(tmp_path):
+    log = tmp_path / "a.jsonl"
+    lines = [{"type": "header"},
+             {"type": "attempt", "accepted": True, "final_pos": {"plate": [7.02, 2.85, 0.72]}},
+             {"type": "attempt", "accepted": False, "final_pos": {"plate": [6.0, 2.0, 0.72]}},
+             {"type": "attempt", "accepted": True, "final_pos": {"plate": [7.0, 2.9, 0.72]}}]
+    log.write_text("".join(json.dumps(x) + "\n" for x in lines))
+    assert vd.final_plates([log], 2) == [(7.02, 2.85), (7.0, 2.9)]
+    assert vd.final_plates([log], 3) is None  # counts differ: fall back to the fixed start
+    assert vd.final_plates([], 2) is None
+
+
+def test_validate_uses_the_logged_plate(tmp_path):
+    # Episode 1's fork sits at (7.0, 2.9): outside with the plate at its start, inside if the plate ended at (7.12, 2.9).
+    root = _write_dataset(tmp_path / "pai" / "batch", [_episode(ep=0), _episode(ep=1, start_index=30, fork1=(7.0, 2.9, 0.75))])
+    log = tmp_path / "attempts.jsonl"
+    lines = [{"type": "attempt", "accepted": True, "final_pos": {"plate": [7.0, 2.9, 0.72]}},
+             {"type": "attempt", "accepted": True, "final_pos": {"plate": [7.12, 2.9, 0.72]}}]
+    log.write_text("".join(json.dumps(x) + "\n" for x in lines))
+    summary, records = vd.validate(root, None, [log], decode=False)
+    fis = records[1]["checks"]["final_in_squares"]
+    assert fis["plate_source"] == "attempt_log" and fis["plate_moved_m"] == 0.12
+    assert fis["fork_in"] is True
+    json.dumps(records)
