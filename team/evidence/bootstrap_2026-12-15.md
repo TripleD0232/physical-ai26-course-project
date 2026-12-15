@@ -86,7 +86,7 @@ Headless, one env, `--record --use_lerobot_recorder --attempt_log`, commit `9b31
 
 - **The course policy fails when the knife starts far from the robot.**
   - With known starts, every success had the knife at y ≤ 3.146 and every failure at y ≥ 3.168.
-  - The phase probe shows why. The straight-up lift puts the gripper about 0.77 m out from the base at 1.05 m height, the Franka's reach limit. From there the arm cannot follow the move to the plate: it sinks to z ≈ 0.77 m, stalls near y 3.0 and drops the knife on the plate. The fork phase then starts from that pose and misses the fork by 8–11 cm.
+  - The phase probe shows why. The straight-up lift puts the gripper about 0.77 m out from the base at 1.05 m height, the Franka's reach limit. From there the arm cannot follow the move to the plate: it sinks to z ≈ 0.77 m, stalls near y 3.0 and drops the knife on the plate. The fork phase then starts from that pose, and the gripper closes 3–11 cm from the fork.
   - The evaluation samples the knife's y uniformly in 3.10–3.20, so about 40% of evaluation starts are in this region.
 - **Throughput is CPU-bound:** 4 envs use 5.5 GB of GPU memory at about 11% utilization, and the per-attempt time drops only from about 122 s to 98 s.
 - **The tmux environment can block the renderer:** the first smoke run hung because a tmux server started from a Conda shell passed `__EGL_VENDOR_LIBRARY_DIRS`, and Isaac Sim's Vulkan driver failed with `ERROR_INCOMPATIBLE_DRIVER`. This is now documented in the teleop guide.
