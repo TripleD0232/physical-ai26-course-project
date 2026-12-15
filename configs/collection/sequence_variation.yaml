@@ -1,0 +1,16 @@
+# Proposed only. Copy to a unique approved batch and resolve all limits.
+name: sequence_variation
+status: template
+assignment: null
+task: HCIS-CutleryArrangement-SingleArm-v0
+collector: null
+policy: sequence_variation
+parameters: {order: reverse_original}
+sampling:
+  distribution: standard
+  targets: []
+seeds: []
+success_target: 5 # provisional, use a separate pilot before scale
+attempt_cap: null
+minutes_cap: null
+destination: null # unique HF dataset repo ID

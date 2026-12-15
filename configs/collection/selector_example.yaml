@@ -1,0 +1,17 @@
+# Selector example (derived from baseline_standard.yaml). Behaves exactly like original_scripted.
+# Pilot and wiring checks only; its episodes are never counted as a method. Copy to an approved batch to run.
+name: selector_example
+status: template
+assignment: null
+task: HCIS-CutleryArrangement-SingleArm-v0
+collector: null
+policy: selector_example
+parameters: {}
+sampling:
+  distribution: standard
+  targets: []
+seeds: []
+success_target: 5 # pilot only: exercises the selector, never counted as a collection method
+attempt_cap: null
+minutes_cap: null
+destination: null # unique HF dataset repo ID

@@ -50,9 +50,40 @@ parser.add_argument("--quality", action="store_true", help="Whether to enable qu
 parser.add_argument("--use_lerobot_recorder", action="store_true", help="Whether to use lerobot recorder.")
 parser.add_argument("--lerobot_dataset_repo_id", type=str, default=None, help="Lerobot Dataset repository ID.")
 parser.add_argument("--lerobot_dataset_fps", type=int, default=60, help="Lerobot Dataset frames per second (one frame per env.step at 60 Hz).")
+# Team additions (simulator/datagen/selection.py). Their defaults keep the course behavior unchanged.
+parser.add_argument(
+    "--scripted_policy",
+    type=str,
+    default=None,
+    help="Registered scripted policy to run for --task (default: the task's original state machine, "
+    "same as 'original_scripted').",
+)
+parser.add_argument(
+    "--scripted_policy_params", type=str, default=None, help="JSON object of parameters for --scripted_policy."
+)
+parser.add_argument(
+    "--accept_on",
+    choices=("state_machine", "task", "both"),
+    default="state_machine",
+    help="Success check that decides whether an attempt is saved: the state machine's own (course default), "
+    "the task's success term (the evaluation criterion) or both.",
+)
+parser.add_argument(
+    "--attempt_log", type=str, default=None, help="Write one JSON line per attempt to this new file."
+)
 
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
+
+# Reject an unknown policy or parameter before Isaac Sim starts (pure Python, no simulator import).
+from simulator.datagen.selection import SelectionError, load_factory, validate_selection  # noqa: E402
+
+try:
+    selection = validate_selection(args_cli.task, args_cli.scripted_policy, args_cli.scripted_policy_params)
+except SelectionError as _err:
+    parser.error(str(_err))
+if args_cli.attempt_log and os.path.exists(args_cli.attempt_log):
+    parser.error(f"--attempt_log {args_cli.attempt_log} already exists; use a fresh file per batch")
 
 app_launcher_args = vars(args_cli)
 app_launcher = AppLauncher(app_launcher_args)
@@ -193,6 +224,17 @@ def _any_object_fell(env, object_names, z_threshold: float) -> bool:
     return False
 
 
+def _task_success_mask(env, term) -> torch.Tensor | None:
+    """(num_envs,) bool from the task's own success term (saved before it is removed from env_cfg), or None."""
+    if term is None:
+        return None
+    try:
+        return term.func(env, **(term.params or {})).to(dtype=torch.bool)
+    except Exception as e:  # logged as null; never stops collection
+        print("Task success check failed:", e)
+        return None
+
+
 def _on_episode_done(
     env,
     sm,
@@ -202,16 +244,18 @@ def _on_episode_done(
     resume_recorded_demo_count,
     current_recorded_demo_count,
     start_record_state,
+    success_override=None,
 ):
     """Handle end-of-episode logic.
 
     Returns (next_episode_idx, current_recorded_demo_count, start_record_state, should_break,
-    success per env as a list of bools).
+    success per env as a list of bools). ``success_override`` (``--accept_on task|both``) replaces the
+    state machine's own success check.
     """
     total_episodes = len(episodes)
 
     try:
-        success_mask = sm.success_mask(env).bool()
+        success_mask = (sm.success_mask(env) if success_override is None else success_override).bool()
     except Exception as e:
         print("Success check failed:", e)
         success_mask = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
@@ -272,6 +316,8 @@ def main():
             f"Task '{task_name}' is not registered in TASK_REGISTRY.\nAvailable tasks: {list(TASK_REGISTRY.keys())}"
         )
     SMClass, device = TASK_REGISTRY[task_name]
+    sm_factory = load_factory(selection, SMClass)  # SMClass itself unless another policy was selected
+    print(f"[selector] {selection.describe()}")
 
     output_dir = os.path.dirname(args_cli.dataset_file)
     output_file_name = os.path.splitext(os.path.basename(args_cli.dataset_file))[0]
@@ -288,6 +334,10 @@ def main():
     episodes = list(range(args_cli.num_demos))
 
     is_direct_env = "Direct" in task_name
+    # The task's success term, kept before _configure_env_cfg removes it (used by --accept_on and --attempt_log).
+    task_success_term = getattr(getattr(env_cfg, "terminations", None), "success", None)
+    if args_cli.accept_on != "state_machine" and task_success_term is None:
+        raise ValueError(f"--accept_on {args_cli.accept_on} needs a 'success' termination term in {task_name}.")
     _configure_env_cfg(env_cfg, args_cli, is_direct_env, output_dir, output_file_name)
 
     env: ManagerBasedRLEnv | DirectRLEnv = gym.make(task_name, cfg=env_cfg).unwrapped
@@ -301,7 +351,7 @@ def main():
         env.initialize()
 
     # one-time state machine setup (e.g. FK calibration)
-    sm = SMClass()
+    sm = sm_factory()
     sm.setup(env)
     env.reset()
     sm.reset()
@@ -334,10 +384,47 @@ def main():
     original_sigint_handler = signal.signal(signal.SIGINT, signal_handler)
     cnt = 1
     success_ID = []
+    attempt_log = None
+    if args_cli.attempt_log:
+        from simulator.datagen.attempt_log import AttemptLog, code_revision
+
+        attempt_log = AttemptLog(
+            args_cli.attempt_log,
+            {
+                "task": task_name,
+                "selection": selection.describe(),
+                "seed": env_cfg.seed,
+                "num_envs": env.num_envs,
+                "num_demos": args_cli.num_demos,
+                "accept_on": args_cli.accept_on,
+                "record": bool(args_cli.record),
+                "dataset_repo_id": args_cli.lerobot_dataset_repo_id,
+                "resume": bool(args_cli.resume),
+                "resume_recorded_demo_count": resume_recorded_demo_count,
+                "step_hz": args_cli.step_hz,
+                "code": code_revision(os.path.dirname(os.path.abspath(__file__))),
+            },
+        )
+    episode_steps, episode_fell, episode_t0 = 0, False, time.time()
+    stop_reason = "app_closed"
     try:
         while simulation_app.is_running() and not simulation_app.is_exiting() and not interrupted:
             with torch.inference_mode():
                 if sm.is_episode_done:
+                    sm_mask = task_mask = success_override = None
+                    if attempt_log is not None or args_cli.accept_on != "state_machine":
+                        try:
+                            sm_mask = sm.success_mask(env).bool()
+                        except Exception as e:
+                            print("Success check failed:", e)
+                        task_mask = _task_success_mask(env, task_success_term)
+                        if args_cli.accept_on != "state_machine":
+                            zeros = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+                            task_ok = zeros if task_mask is None else task_mask
+                            sm_ok = zeros if sm_mask is None else sm_mask
+                            success_override = task_ok if args_cli.accept_on == "task" else (task_ok & sm_ok)
+                    policy_info = sm.episode_info() if hasattr(sm, "episode_info") else None
+                    first_attempt = cnt
                     (
                         next_episode_idx,
                         current_recorded_demo_count,
@@ -353,6 +440,7 @@ def main():
                         resume_recorded_demo_count,
                         current_recorded_demo_count,
                         start_record_state,
+                        success_override,
                     )
                     for success in successes:
                         if success:
@@ -361,7 +449,26 @@ def main():
                         else:
                             print(f"\033[91m[Data Usage]{cnt}/{len(episodes)} fail.\033[0m")
                         cnt += 1
+                    if attempt_log is not None:
+                        exported = None
+                        if args_cli.record:
+                            exported = env.recorder_manager.exported_successful_episode_count + resume_recorded_demo_count
+                        for env_id, success in enumerate(successes):
+                            attempt_log.attempt(
+                                attempt=first_attempt + env_id,
+                                env_id=env_id,
+                                sm_success=None if sm_mask is None else bool(sm_mask[env_id]),
+                                task_success=None if task_mask is None else bool(task_mask[env_id]),
+                                accepted=bool(success) and bool(args_cli.record),
+                                fell=episode_fell,
+                                steps=episode_steps,
+                                episode_s=round(time.time() - episode_t0, 3),
+                                dataset_total_episodes=exported,
+                                policy_info=policy_info,
+                            )
+                    episode_steps, episode_fell, episode_t0 = 0, False, time.time()
                     if should_break:
+                        stop_reason = "completed"
                         break
                 else:
                     if not start_record_state:
@@ -373,6 +480,7 @@ def main():
                     actions = sm.get_action(env)
                     env.step(actions)
                     sm.advance()
+                    episode_steps += 1
 
                     if fall_check_object_names and _any_object_fell(
                         env, fall_check_object_names, _FALL_THRESHOLD_Z
@@ -382,15 +490,18 @@ def main():
                             "episode and skipping to next."
                         )
                         sm._episode_done = True
+                        episode_fell = True
 
                 if rate_limiter:
                     rate_limiter.sleep(env)
 
             if interrupted:
+                stop_reason = "interrupted"
                 break
     except Exception as e:
         import traceback
 
+        stop_reason = f"error: {e}"
         print(f"\n[ERROR] An error occurred: {e}\n")
         traceback.print_exc()
         print("[INFO] Cleaning up resources...")
@@ -398,6 +509,11 @@ def main():
         signal.signal(signal.SIGINT, original_sigint_handler)
         if args_cli.record and hasattr(env.recorder_manager, "finalize"):
             env.recorder_manager.finalize()
+        if attempt_log is not None:
+            final_total = None
+            if args_cli.record:
+                final_total = env.recorder_manager.exported_successful_episode_count + resume_recorded_demo_count
+            attempt_log.close(stop_reason=stop_reason, dataset_total_episodes=final_total)
         env.close()
         simulation_app.close()
 
