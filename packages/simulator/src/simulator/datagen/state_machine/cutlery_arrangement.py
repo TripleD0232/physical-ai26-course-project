@@ -43,6 +43,12 @@ _IK_DLS_LAMBDA = 0.01
 _HOVER_Z_OFFSET = 0.15
 _GRASP_Z_OFFSET = 0.08
 _LIFT_Z_OFFSET = 0.2
+# Team change (2026-12-15, team/PROJECT.md): the lift target is pulled toward the robot so the gripper stays at
+# most this far in front of the robot base (+y, the robot's facing direction). The course lift went straight up;
+# with the evaluation's starts a far knife (y > ~3.16) put the arm at its reach limit, it could not follow the
+# move to the plate and dropped the knife (5/12 succeeded on paired starts, 12/12 with this cap;
+# team/evidence/bootstrap_2026-12-15.md).
+_LIFT_MAX_FORWARD_M = 0.66
 _RELEASE_Z_OFFSET = 0.09
 _GRIPPER_DOWN_ROLL_W = math.pi
 _GRIPPER_DOWN_PITCH_W = 0.0
@@ -173,6 +179,7 @@ class CutleryArrangementStateMachine(StateMachineBase):
         self._current_object_idx: int = 0
         self._event: int = 0
         self._events_dt: list[int] = list(_PHASE_DURATIONS_PER_OBJECT) * len(_PICK_ORDER)
+        self._robot_root_pos_w: torch.Tensor | None = None  # set in get_action, read by _phase_lift
 
     # ------------------------------------------------------------------
     # StateMachineBase interface
@@ -246,6 +253,7 @@ class CutleryArrangementStateMachine(StateMachineBase):
         obj_quat_w = env.scene[obj_name].data.root_quat_w.clone()
         plate_pos_w = env.scene[_PLATE_NAME].data.root_pos_w.clone()
         robot_root_pos_w = robot.data.root_pos_w.clone()
+        self._robot_root_pos_w = robot_root_pos_w
 
         place_target_w = plate_pos_w.clone()
         place_target_w[:, 0] += x_sign * _PLACE_OFFSET
@@ -316,6 +324,8 @@ class CutleryArrangementStateMachine(StateMachineBase):
     def _phase_lift(self, obj_pos_w, num_envs, device):
         target = obj_pos_w.clone()
         target[:, 2] += _LIFT_Z_OFFSET
+        if self._robot_root_pos_w is not None:  # team reach cap, see _LIFT_MAX_FORWARD_M
+            target[:, 1] = torch.minimum(target[:, 1], self._robot_root_pos_w[:, 1] + _LIFT_MAX_FORWARD_M)
         return target, _constant_gripper(num_envs, device, _GRIPPER_CLOSE)
 
     def _phase_move_above_place(self, place_pos_w, num_envs, device):
