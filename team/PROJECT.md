@@ -15,7 +15,7 @@ PDF §§2.1, 3, 5–7 require one predefined task, demonstration collection, tra
 - Start the original scripted baseline immediately. Use real feedback, a matched control and separate held-out trials. Prioritize the primary comparison over additional training runs.
 - Develop trajectory, sequence and grasp variants independently. All six members also contribute ten successful keyboard demonstrations each. Characterize every method.
 - Use the course recorder, simulator, LeRobot and verification tools. Thin YAML-driven modules exchange versioned artifacts. GitHub holds code and small records, HF hosts data and checkpoints, W&B tracks training. No scheduler.
-- Local first with 50 shared GlowsAI credits. Measure capacity before scale-up. Freeze Dec 21, document Dec 22, meet Dec 23, submit Dec 24, 2026.
+- Local first with 50 shared GlowsAI credits, prioritized for policy training. Other roles find their own compute first and request credits on their Issue only if they have none. Measure capacity before scale-up. Freeze Dec 21, document Dec 22, meet Dec 23, submit Dec 24, 2026.
 
 ## Recorded decisions
 
