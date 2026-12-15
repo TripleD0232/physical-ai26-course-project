@@ -1,6 +1,7 @@
 """Check collection configs (configs/collection/*.yaml) before anyone runs them.
 
     python scripts/team/collection_config.py configs/collection/*.yaml
+    python scripts/team/collection_config.py --start-ranges-arg <approved targeted config>   # value for generate.py
 
 A config with ``status: template`` may leave limits, seeds and destinations empty; it can never be run.
 An ``approved`` copy must name its assignment Issue, collector, seeds, caps and a fresh Hugging Face
@@ -28,6 +29,7 @@ from simulator.datagen.selection import (  # noqa: E402
     SelectionError,
     validate_params,
 )
+from simulator.datagen.start_ranges import StartRangeError, parse_start_ranges  # noqa: E402
 
 REQUIRED_KEYS = (
     "name", "status", "assignment", "task", "collector", "policy", "parameters",
@@ -122,6 +124,7 @@ def validate(cfg: Any) -> list[str]:
             if not isinstance(targets, list) or not targets:
                 errors.append("targeted sampling needs at least one target")
             else:
+                n_before = len(errors)
                 for i, t in enumerate(targets):
                     if not isinstance(t, dict) or set(t) != {"object", "x_bounds_m", "y_bounds_m", "evidence"}:
                         errors.append(f"targets[{i}] must have object, x_bounds_m, y_bounds_m, evidence")
@@ -132,6 +135,15 @@ def validate(cfg: Any) -> list[str]:
                     _check_bounds(f"targets[{i}].y_bounds_m", t["y_bounds_m"], approved, errors)
                     if approved and not (isinstance(t["evidence"], str) and t["evidence"].strip()):
                         errors.append(f"targets[{i}].evidence must link the approved evaluation evidence")
+                if len(errors) == n_before and all(t["object"] and t["x_bounds_m"] and t["y_bounds_m"] for t in targets):
+                    objects = [t["object"] for t in targets]
+                    if len(set(objects)) != len(objects):
+                        errors.append("each object may appear in only one target")
+                    else:
+                        try:  # the same check generate.py --start_ranges runs before Isaac Sim starts
+                            parse_start_ranges(cfg["task"], start_ranges_request(cfg))
+                        except StartRangeError as err:
+                            errors.append(f"targets: {err}")
         else:
             errors.append(f"sampling.distribution must be 'standard' or 'targeted', got {dist!r}")
 
@@ -173,6 +185,14 @@ def validate(cfg: Any) -> list[str]:
     return errors
 
 
+def start_ranges_request(cfg: dict) -> dict | None:
+    """The generate.py --start_ranges request of a targeted config (None for standard sampling)."""
+    sampling = cfg.get("sampling") or {}
+    if sampling.get("distribution") != "targeted":
+        return None
+    return {t["object"]: {"x": list(t["x_bounds_m"]), "y": list(t["y_bounds_m"])} for t in sampling["targets"]}
+
+
 def load(path: str | Path) -> dict:
     import yaml
 
@@ -184,6 +204,17 @@ def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__)
         return 2
+    if argv[0] == "--start-ranges-arg":  # print the generate.py value for one valid config
+        import json
+
+        cfg = load(argv[1])
+        errors = validate(cfg)
+        if errors:
+            print("\n".join(errors), file=sys.stderr)
+            return 1
+        request = start_ranges_request(cfg)
+        print(json.dumps(request) if request else "")
+        return 0
     bad = 0
     for path in argv:
         errors = validate(load(path))

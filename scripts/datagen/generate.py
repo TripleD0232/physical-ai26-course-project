@@ -71,6 +71,14 @@ parser.add_argument(
 parser.add_argument(
     "--attempt_log", type=str, default=None, help="Write one JSON line per attempt to this new file."
 )
+parser.add_argument(
+    "--start_ranges",
+    type=str,
+    default=None,
+    help='Targeted batches only: JSON narrowing object start bounds in env-frame metres, e.g. '
+    '\'{"knife": {"x": [6.90, 6.94]}}\'. Must stay inside the standard (= evaluation) box. '
+    "See simulator/datagen/start_ranges.py.",
+)
 
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
@@ -82,6 +90,12 @@ try:
     selection = validate_selection(args_cli.task, args_cli.scripted_policy, args_cli.scripted_policy_params)
 except SelectionError as _err:
     parser.error(str(_err))
+from simulator.datagen.start_ranges import StartRangeError, apply_start_ranges, parse_start_ranges  # noqa: E402
+
+try:
+    start_ranges = parse_start_ranges(args_cli.task, args_cli.start_ranges)
+except StartRangeError as _err:
+    parser.error(f"--start_ranges: {_err}")
 if args_cli.attempt_log and os.path.exists(args_cli.attempt_log):
     parser.error(f"--attempt_log {args_cli.attempt_log} already exists; use a fresh file per batch")
 
@@ -328,6 +342,8 @@ def main():
     # Same action space, gravity and gripper settings as scripts/rollout.py.
     env_cfg.use_teleop_device(device)
     env_cfg.seed = args_cli.seed if args_cli.seed is not None else int(time.time())
+    if start_ranges is not None:
+        print(f"[start_ranges] {apply_start_ranges(env_cfg, start_ranges)}")
 
     if args_cli.num_demos <= 0:
         raise ValueError("--num_demos must be greater than 0.")
@@ -402,6 +418,7 @@ def main():
                 "resume": bool(args_cli.resume),
                 "resume_recorded_demo_count": resume_recorded_demo_count,
                 "step_hz": args_cli.step_hz,
+                "start_ranges": start_ranges.describe() if start_ranges is not None else "standard",
                 "code": code_revision(os.path.dirname(os.path.abspath(__file__))),
             },
         )
