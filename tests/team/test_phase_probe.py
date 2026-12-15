@@ -40,3 +40,12 @@ def test_probe_never_draws_random_numbers_or_writes_to_the_sim():
 def test_probe_is_never_registered():
     selection = (PROBE.parents[2] / "selection.py").read_text()
     assert "phase_probe" not in selection
+
+
+def test_reach_fix_trial_changes_only_the_lift_and_is_never_registered():
+    path = PROBE.parent / "reach_fix_probe.py"
+    cls = next(n for n in ast.parse(path.read_text()).body if isinstance(n, ast.ClassDef))
+    methods = [f.name for f in cls.body if isinstance(f, ast.FunctionDef)]
+    assert methods == ["_phase_lift"]
+    assert "super()._phase_lift(obj_pos_w, num_envs, device)" in ast.unparse(cls)
+    assert "reach_fix" not in (PROBE.parents[2] / "selection.py").read_text()
