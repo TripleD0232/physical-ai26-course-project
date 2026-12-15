@@ -23,6 +23,7 @@ import hashlib
 import json
 import math
 import os
+import shlex
 import signal
 import subprocess
 import sys
@@ -200,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
     for seed, share in zip(cfg["seeds"], shares):
         cmd = build_command(cfg, seed, share, args.num_envs, out_dir / f"attempts_seed{seed}.jsonl",
                             resume=seed != cfg["seeds"][0])
-        print("  " + " ".join(cmd[1:]))
+        print("  python " + shlex.join(cmd[1:]))
     if args.dry_run:
         return 0
     manifest = run_batch(cfg, args.config, out_dir, dataset_dir, num_envs=args.num_envs)
