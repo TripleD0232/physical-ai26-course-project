@@ -1,0 +1,276 @@
+"""QA one recorded cutlery dataset: per-episode checks, dataset checks and reconciliation with the attempt logs.
+
+    uv run python scripts/team/validate_dataset.py --dataset datasets/<org>/<batch> \\
+        [--config configs/collection/<approved>.yaml] [--attempt_log outputs/collection/<batch>/attempts_seed*.jsonl] \\
+        [--out outputs/qa/<batch>] [--no-decode]
+
+General shell; reading the videos needs ffmpeg (torchcodec). The dataset is only read, never changed.
+
+Each episode gets a record in ``qa_episodes.jsonl`` with its start and final object positions and these checks:
+length (1 frame to the 40 s graded limit), timestamps (contiguous at the dataset fps), action (8 finite values,
+gripper in [-1, 1]), state (finite), cameras (first and last frame of every video decode and are not blank),
+start_in_box (first recorded object positions inside the config's start box, standard or targeted, within
+``START_TOLERANCE_M``), final_in_squares (official success recomputed from the last recorded positions, with the
+plate at its fixed start), lighting (inside the evaluation ranges), colors_constant and task_text (one of the
+task's phrasings). An episode is ``accepted`` when every check passes. ``qa_summary.json`` holds the dataset
+checks (format version, fps, required features), the counts, failures by check, and the reconciliation with the
+attempt logs (accepted attempts = saved episodes; start positions agree in order).
+
+Exit code: 0 when the dataset checks pass, whether or not individual episodes are rejected (see the summary);
+1 when a dataset check fails; 2 for usage errors.
+"""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts" / "team"))
+sys.path.insert(0, str(ROOT / "packages" / "simulator" / "src"))
+
+from simulator.datagen.start_ranges import CUTLERY_TASK, STANDARD_START_BOXES, parse_start_ranges  # noqa: E402
+
+# Facts of the cutlery task cfg (= eval file); tests/team/test_validate_dataset.py checks them against the source.
+PLATE_XY = (7.0, 2.9)
+SIDE_OFFSET_M = 0.12
+HALF_SIZE_M = 0.05
+EPISODE_LENGTH_S = 40
+LIGHT_RANGES = {"intensity": (2500.0, 8000.0), "color_temperature": (3000.0, 6500.0)}
+TASK_TEMPLATE = "place the {fork} on the left and the {knife} on the right of the plate."
+OBJECT_REFERENCES = {"fork": {"name": "fork", "color": "pink object"}, "knife": {"name": "knife", "color": "orange object"}}
+CODEBASE_VERSION = "v3.0"
+FPS = 60
+ACTION_DIM = 8
+START_TOLERANCE_M = 0.01  # objects may settle during the 5 frames skipped after each reset
+BLANK_STD = 1e-3
+REQUIRED_FEATURES = ("action", "observation.state", "object_position.fork", "object_position.knife",
+                     "lighting.rect_light", "timestamp", "frame_index", "episode_index", "index", "task_index")
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _arr(cell) -> np.ndarray:
+    return np.asarray(cell, dtype=np.float64)
+
+
+def in_square(xy, centre, half=HALF_SIZE_M) -> bool:
+    return abs(xy[0] - centre[0]) <= half and abs(xy[1] - centre[1]) <= half
+
+
+def official_success(final_xy: dict[str, tuple[float, float]], plate_xy=PLATE_XY) -> dict[str, bool]:
+    fork_c = (plate_xy[0] - SIDE_OFFSET_M, plate_xy[1])
+    knife_c = (plate_xy[0] + SIDE_OFFSET_M, plate_xy[1])
+    fork_in, knife_in = in_square(final_xy["fork"], fork_c), in_square(final_xy["knife"], knife_c)
+    return {"fork_in": fork_in, "knife_in": knife_in, "success": fork_in and knife_in}
+
+
+def start_boxes(config: dict | None) -> dict[str, dict[str, tuple[float, float]]]:
+    std = {n: {a: b[a] for a in ("x", "y")} for n, b in STANDARD_START_BOXES[CUTLERY_TASK].items()}
+    if not config:
+        return std
+    import collection_config
+
+    request = collection_config.start_ranges_request(config)
+    if not request:
+        return std
+    return parse_start_ranges(CUTLERY_TASK, request).boxes
+
+
+def task_texts() -> set[str]:
+    """Every task text the cutlery cfg can produce (each object by name or by color)."""
+    names = list(OBJECT_REFERENCES)
+    forms = [list(OBJECT_REFERENCES[n].values()) for n in names]
+    return {TASK_TEMPLATE.format(**dict(zip(names, combo))) for combo in itertools.product(*forms)}
+
+
+def check_episode(ep: "pd.DataFrame", fps: int, boxes, video_frames=None, tasks: dict[int, str] | None = None) -> dict:  # noqa: F821
+    """Checks for one episode's rows (sorted by frame_index). video_frames: {key: (first, last)} CHW float arrays."""
+    checks: dict[str, dict] = {}
+    n = len(ep)
+    checks["length"] = {"ok": 1 <= n <= EPISODE_LENGTH_S * fps, "frames": n}
+    ts = ep["timestamp"].to_numpy(dtype=np.float64)
+    fi = ep["frame_index"].to_numpy()
+    steps_ok = n < 2 or bool(np.allclose(np.diff(ts), 1.0 / fps, atol=1e-3))
+    checks["timestamps"] = {"ok": steps_ok and bool((fi == np.arange(n)).all())}
+    act = np.stack([_arr(a) for a in ep["action"]])
+    grip = act[:, -1] if act.ndim == 2 and act.shape[1] == ACTION_DIM else np.array([np.nan])
+    checks["action"] = {"ok": act.ndim == 2 and act.shape[1] == ACTION_DIM and bool(np.isfinite(act).all())
+                        and bool((np.abs(grip) <= 1.0 + 1e-6).all()), "shape": list(act.shape)}
+    state = np.stack([_arr(a) for a in ep["observation.state"]])
+    checks["state"] = {"ok": bool(np.isfinite(state).all()), "shape": list(state.shape)}
+
+    first = {o: _arr(ep[f"object_position.{o}"].iloc[0]) for o in ("fork", "knife")}
+    last = {o: _arr(ep[f"object_position.{o}"].iloc[-1]) for o in ("fork", "knife")}
+    outside = {}
+    for o, box in boxes.items():
+        for i, a in enumerate(("x", "y")):
+            lo, hi = box[a]
+            v = first[o][i]
+            if not (lo - START_TOLERANCE_M <= v <= hi + START_TOLERANCE_M):
+                outside[f"{o}.{a}"] = round(float(v), 4)
+    checks["start_in_box"] = {"ok": not outside, "outside": outside}
+    succ = official_success({o: tuple(last[o][:2]) for o in last})
+    checks["final_in_squares"] = {"ok": succ["success"], **succ}
+
+    light_cols = [c for c in ep.columns if c.startswith("lighting.")]
+    light_bad = {}
+    for c in light_cols:
+        intensity, temp = _arr(ep[c].iloc[0])[:2]
+        if not (LIGHT_RANGES["intensity"][0] <= intensity <= LIGHT_RANGES["intensity"][1]):
+            light_bad[f"{c}.intensity"] = float(intensity)
+        if not (LIGHT_RANGES["color_temperature"][0] <= temp <= LIGHT_RANGES["color_temperature"][1]):
+            light_bad[f"{c}.color_temperature"] = float(temp)
+    checks["lighting"] = {"ok": bool(light_cols) and not light_bad, "outside": light_bad}
+    color_cols = [c for c in ep.columns if c.startswith("object_color.")]
+    changed = [c for c in color_cols if not np.allclose(_arr(ep[c].iloc[0]), _arr(ep[c].iloc[-1]))]
+    checks["colors_constant"] = {"ok": not changed, "changed": changed}
+
+    task = None
+    if tasks is not None:
+        task_ids = set(int(t) for t in ep["task_index"].unique())
+        task = tasks.get(next(iter(task_ids))) if len(task_ids) == 1 else None
+        checks["task_text"] = {"ok": len(task_ids) == 1 and task in task_texts(), "task": task}
+    if video_frames is not None:
+        bad = {}
+        for key, (f0, fl) in video_frames.items():
+            for which, img in (("first", f0), ("last", fl)):
+                img = np.asarray(img, dtype=np.float64)
+                if img.ndim != 3 or img.shape[0] != 3 or not np.isfinite(img).all() or img.std() < BLANK_STD:
+                    bad[f"{key}.{which}"] = {"shape": list(img.shape), "std": float(np.nanstd(img)) if img.size else None}
+        checks["cameras"] = {"ok": bool(video_frames) and not bad, "bad": bad, "keys": sorted(video_frames)}
+    record = {
+        "frames": n, "seconds": round(n / fps, 2), "task": task,
+        "start_pos": {o: [round(float(v), 4) for v in first[o]] for o in first},
+        "final_pos": {o: [round(float(v), 4) for v in last[o]] for o in last},
+        "checks": checks,
+    }
+    record["accepted"] = all(c["ok"] for c in checks.values())
+    return record
+
+
+def dataset_checks(info: dict) -> dict:
+    feats = info.get("features", {})
+    videos = sorted(k for k, v in feats.items() if v.get("dtype") == "video")
+    missing = [k for k in REQUIRED_FEATURES if k not in feats]
+    action_shape = feats.get("action", {}).get("shape")
+    return {
+        "codebase_version": {"ok": info.get("codebase_version") == CODEBASE_VERSION, "value": info.get("codebase_version")},
+        "fps": {"ok": info.get("fps") == FPS, "value": info.get("fps")},
+        "features": {"ok": not missing, "missing": missing},
+        "action_shape": {"ok": list(action_shape or []) == [ACTION_DIM], "value": action_shape},
+        "two_cameras": {"ok": len(videos) == 2, "value": videos},
+    }
+
+
+def reconcile(records: list[dict], attempt_logs: list[Path]) -> dict:
+    lines = list(itertools.chain.from_iterable(
+        [json.loads(x) for x in p.read_text().splitlines() if x.strip()] for p in attempt_logs))
+    attempts = [d for d in lines if d.get("type") == "attempt"]
+    accepted = [d for d in attempts if d.get("accepted")]
+    out = {"attempt_logs": [str(p) for p in attempt_logs], "attempts": len(attempts), "accepted_attempts": len(accepted),
+           "episodes": len(records), "counts_match": len(accepted) == len(records)}
+    with_pos = [d for d in accepted if d.get("start_pos")]
+    if with_pos and len(with_pos) == len(records):
+        diffs = [max(abs(a - b) for o in ("fork", "knife") for a, b in zip(d["start_pos"][o][:2], r["start_pos"][o][:2]))
+                 for d, r in zip(with_pos, records)]
+        out["start_pos_max_diff_m"] = round(max(diffs), 4)
+        out["start_pos_match"] = max(diffs) <= START_TOLERANCE_M
+    sm = [d.get("sm_success") for d in attempts]
+    task = [d.get("task_success") for d in attempts]
+    out["sm_success"], out["task_success"] = sum(bool(x) for x in sm), sum(bool(x) for x in task)
+    out["sm_only"] = sum(1 for a, b in zip(sm, task) if a and not b)
+    return out
+
+
+def decode_first_last(dataset_dir: Path, repo_id: str, ranges: list[tuple[int, int]]) -> dict[int, dict]:
+    from lerobot.datasets.lerobot_dataset import LeRobotDataset
+
+    ds = LeRobotDataset(repo_id, root=dataset_dir)
+    keys = [k for k, v in ds.meta.features.items() if v.get("dtype") == "video"]
+    out = {}
+    for e, (lo, hi) in enumerate(ranges):
+        f0, fl = ds[lo], ds[hi - 1]
+        out[e] = {k: (f0[k].numpy(), fl[k].numpy()) for k in keys}
+    return out
+
+
+def validate(dataset_dir: Path, config: dict | None = None, attempt_logs: list[Path] | None = None,
+             decode: bool = True, repo_id: str | None = None) -> tuple[dict, list[dict]]:
+    import pandas as pd
+
+    info = json.loads((dataset_dir / "meta" / "info.json").read_text())
+    ds_checks = dataset_checks(info)
+    fps = int(info.get("fps") or FPS)
+    df = pd.read_parquet(dataset_dir / "data").sort_values("index")
+    tasks_df = pd.read_parquet(dataset_dir / "meta" / "tasks.parquet")
+    tasks = {int(r.task_index): str(idx) for idx, r in tasks_df.iterrows()} if "task_index" in tasks_df else None
+    boxes = start_boxes(config)
+    groups = [g.sort_values("frame_index") for _, g in df.groupby("episode_index", sort=True)]
+    ranges = [(int(g["index"].iloc[0]), int(g["index"].iloc[-1]) + 1) for g in groups]
+    frames = decode_first_last(dataset_dir, repo_id or f"{dataset_dir.parent.name}/{dataset_dir.name}", ranges) if decode else {}
+    records = []
+    for e, g in enumerate(groups):
+        rec = check_episode(g, fps, boxes, frames.get(e) if decode else None, tasks)
+        records.append({"episode_index": int(g["episode_index"].iloc[0]), **rec})
+    failures: dict[str, int] = {}
+    for r in records:
+        for name, c in r["checks"].items():
+            if not c["ok"]:
+                failures[name] = failures.get(name, 0) + 1
+    summary = {
+        "schema": 1, "created_utc": _now(), "dataset_dir": str(dataset_dir), "decoded_videos": decode,
+        "start_boxes_m": {o: {a: list(b) for a, b in box.items()} for o, box in boxes.items()},
+        "dataset_checks": ds_checks, "dataset_ok": all(c["ok"] for c in ds_checks.values()),
+        "episodes": len(records), "frames": int(len(df)), "accepted": sum(r["accepted"] for r in records),
+        "rejected_episodes": [r["episode_index"] for r in records if not r["accepted"]], "failures_by_check": failures,
+        "official_success_recomputed": sum(r["checks"]["final_in_squares"]["ok"] for r in records),
+    }
+    if attempt_logs:
+        summary["reconciliation"] = reconcile(records, attempt_logs)
+    return summary, records
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--dataset", type=Path, required=True, help="Local LeRobot v3 dataset directory.")
+    parser.add_argument("--repo_id", help="Its repo id (default: the last two path parts).")
+    parser.add_argument("--config", type=Path, help="The collection config it was recorded with (start boxes).")
+    parser.add_argument("--attempt_log", type=Path, nargs="*", default=[], help="Attempt logs of the runs, in order.")
+    parser.add_argument("--out", type=Path, help="Output directory (default outputs/qa/<dataset name>).")
+    parser.add_argument("--no-decode", action="store_true", help="Skip decoding the first and last video frames.")
+    args = parser.parse_args(argv)
+    if not (args.dataset / "meta" / "info.json").exists():
+        parser.error(f"{args.dataset} is not a LeRobot dataset (no meta/info.json)")
+    config = None
+    if args.config:
+        import collection_config
+
+        config = collection_config.load(args.config)
+    out = args.out or ROOT / "outputs" / "qa" / args.dataset.name
+    out.mkdir(parents=True, exist_ok=True)
+    summary, records = validate(args.dataset, config, args.attempt_log, decode=not args.no_decode, repo_id=args.repo_id)
+    (out / "qa_episodes.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
+    (out / "qa_summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    print(f"{args.dataset.name}: {summary['episodes']} episodes, {summary['frames']} frames; "
+          f"QA accepted {summary['accepted']}; official success recomputed {summary['official_success_recomputed']}")
+    print(f"dataset checks: {'ok' if summary['dataset_ok'] else 'FAILED'} "
+          + json.dumps({k: v for k, v in summary['dataset_checks'].items() if not v['ok']}))
+    if summary["failures_by_check"]:
+        print(f"failures by check: {summary['failures_by_check']} (episodes {summary['rejected_episodes']})")
+    if "reconciliation" in summary:
+        print(f"reconciliation: {json.dumps(summary['reconciliation'])}")
+    print(f"wrote {out}/qa_summary.json and qa_episodes.jsonl")
+    return 0 if summary["dataset_ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

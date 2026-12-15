@@ -1,0 +1,173 @@
+"""validate_dataset.py: constants tied to the task cfg, per-episode checks, dataset checks, reconciliation."""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts" / "team"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import validate_dataset as vd  # noqa: E402
+from test_collection_matches_eval import TASK, facts  # noqa: E402
+
+
+def test_constants_are_the_task_cfg_values():
+    f = facts(TASK)
+    assert tuple(f["PLATE_WORLD_POS"][:2]) == vd.PLATE_XY
+    nums = dict(re.findall(r"'(side_offset|half_size)': ([0-9.]+)", f["success"]))
+    assert float(nums["side_offset"]) == vd.SIDE_OFFSET_M and float(nums["half_size"]) == vd.HALF_SIZE_M
+    assert f["self.episode_length_s"] == vd.EPISODE_LENGTH_S
+    assert f["object_references"] == vd.OBJECT_REFERENCES
+    assert f["task_description_template"] == vd.TASK_TEMPLATE
+    light = f["randomize_light_conditions(rect_light)"]
+    assert light["intensity_range"] == vd.LIGHT_RANGES["intensity"]
+    assert light["color_temperature_range"] == vd.LIGHT_RANGES["color_temperature"]
+
+
+def test_task_texts_cover_the_four_phrasings():
+    texts = vd.task_texts()
+    assert len(texts) == 4
+    assert "place the pink object on the left and the knife on the right of the plate." in texts
+
+
+@pytest.mark.parametrize(
+    "fork, knife, ok",
+    [((6.88, 2.9), (7.12, 2.9), True), ((6.831, 2.949), (7.169, 2.851), True), ((6.82, 2.9), (7.12, 2.9), False),
+     ((7.12, 2.9), (6.88, 2.9), False), ((6.88, 2.96), (7.12, 2.9), False)],
+)
+def test_official_success(fork, knife, ok):
+    assert vd.official_success({"fork": fork, "knife": knife})["success"] is ok
+
+
+# ---- per episode ---------------------------------------------------------------------
+
+
+def _episode(n=30, ep=0, start_index=0, **over):
+    fork0, knife0 = over.pop("fork0", (7.05, 3.05, 0.75)), over.pop("knife0", (6.95, 3.15, 0.75))
+    fork1, knife1 = over.pop("fork1", (6.88, 2.90, 0.75)), over.pop("knife1", (7.12, 2.90, 0.75))
+    rows = []
+    for i in range(n):
+        t = i / (n - 1)
+        rows.append({
+            "index": start_index + i, "episode_index": ep, "frame_index": i, "timestamp": i / 60, "task_index": 0,
+            "action": [0.1] * 7 + [1.0], "observation.state": [0.0] * 9,
+            "object_position.fork": list(np.add(np.multiply(1 - t, fork0), np.multiply(t, fork1))),
+            "object_position.knife": list(np.add(np.multiply(1 - t, knife0), np.multiply(t, knife1))),
+            "lighting.rect_light": [5000.0, 4500.0], "object_color.fork": [1.0, 0.4, 0.7],
+        })
+    df = pd.DataFrame(rows)
+    for key, value in over.items():
+        row, col, val = value
+        df.at[row, col] = val
+    return df
+
+
+TASKS = {0: "place the fork on the left and the knife on the right of the plate."}
+STD = vd.start_boxes(None)
+
+
+def _frames(ok=True):
+    img = np.random.default_rng(0).random((3, 8, 8)) if ok else np.zeros((3, 8, 8))
+    return {"observation.images.front": (img, img), "observation.images.wrist": (img, img)}
+
+
+def test_good_episode_is_accepted():
+    r = vd.check_episode(_episode(), 60, STD, _frames(), TASKS)
+    assert r["accepted"], {k: v for k, v in r["checks"].items() if not v["ok"]}
+    assert r["start_pos"]["knife"][:2] == [6.95, 3.15] and r["final_pos"]["fork"][:2] == [6.88, 2.9]
+
+
+@pytest.mark.parametrize(
+    "episode_kwargs, frames_ok, tasks, failing",
+    [
+        ({"bad": (3, "action", [np.nan] * 8)}, True, TASKS, "action"),
+        ({"bad": (3, "action", [0.0] * 7 + [2.0])}, True, TASKS, "action"),
+        ({"knife0": (6.80, 3.15, 0.75)}, True, TASKS, "start_in_box"),
+        ({"fork1": (7.12, 2.90, 0.75)}, True, TASKS, "final_in_squares"),
+        ({"bad": (0, "lighting.rect_light", [9000.0, 4500.0])}, True, TASKS, "lighting"),
+        ({"bad": (29, "object_color.fork", [0.0, 0.0, 0.0])}, True, TASKS, "colors_constant"),
+        ({"bad": (5, "timestamp", 0.5)}, True, TASKS, "timestamps"),
+        ({}, False, TASKS, "cameras"),
+        ({}, True, {0: "place the spoon on the left."}, "task_text"),
+    ],
+)
+def test_each_check_rejects_its_failure(episode_kwargs, frames_ok, tasks, failing):
+    kwargs = dict(episode_kwargs)
+    bad = kwargs.pop("bad", None)
+    df = _episode(**kwargs)
+    if bad:
+        row, col, val = bad
+        df.at[row, col] = val
+    r = vd.check_episode(df, 60, STD, _frames(frames_ok), tasks)
+    assert not r["accepted"]
+    assert [k for k, v in r["checks"].items() if not v["ok"]] == [failing]
+
+
+def test_targeted_config_narrows_the_start_box():
+    cfg = {"sampling": {"distribution": "targeted", "targets": [
+        {"object": "knife", "x_bounds_m": [6.90, 6.93], "y_bounds_m": [3.17, 3.20], "evidence": "#4"}]}}
+    boxes = vd.start_boxes(cfg)
+    assert boxes["knife"] == {"x": (6.90, 6.93), "y": (3.17, 3.20)}
+    r = vd.check_episode(_episode(), 60, boxes, None, TASKS)  # knife starts at (6.95, 3.15): outside, beyond tolerance
+    assert r["checks"]["start_in_box"]["outside"] == {"knife.x": 6.95, "knife.y": 3.15}
+
+
+def test_too_long_episode_fails_length():
+    r = vd.check_episode(_episode(n=40 * 60 + 1), 60, STD, None, TASKS)
+    assert not r["checks"]["length"]["ok"]
+
+
+# ---- dataset level -------------------------------------------------------------------------
+
+INFO = {"codebase_version": "v3.0", "fps": 60, "features": {
+    **{k: {"dtype": "float32", "shape": [1]} for k in vd.REQUIRED_FEATURES},
+    "action": {"dtype": "float32", "shape": [8]},
+    "observation.images.front": {"dtype": "video", "shape": [3, 8, 8]},
+    "observation.images.wrist": {"dtype": "video", "shape": [3, 8, 8]},
+}}
+
+
+def test_dataset_checks():
+    assert all(c["ok"] for c in vd.dataset_checks(INFO).values())
+    bad = vd.dataset_checks({**INFO, "codebase_version": "v2.1", "fps": 30})
+    assert not bad["codebase_version"]["ok"] and not bad["fps"]["ok"]
+    no_cam = dict(INFO, features={k: v for k, v in INFO["features"].items() if "wrist" not in k})
+    assert not vd.dataset_checks(no_cam)["two_cameras"]["ok"]
+
+
+def _write_dataset(root: Path, episodes: list[pd.DataFrame]) -> Path:
+    (root / "data" / "chunk-000").mkdir(parents=True)
+    (root / "meta").mkdir()
+    pd.concat(episodes).to_parquet(root / "data" / "chunk-000" / "file-000.parquet")
+    (root / "meta" / "info.json").write_text(json.dumps(INFO))
+    pd.DataFrame({"task_index": [0]}, index=pd.Index([TASKS[0]], name="task")).to_parquet(root / "meta" / "tasks.parquet")
+    return root
+
+
+def test_validate_reads_a_dataset_and_reconciles_with_the_attempt_log(tmp_path):
+    root = _write_dataset(tmp_path / "pai" / "batch", [_episode(ep=0), _episode(ep=1, start_index=30, fork1=(7.0, 2.9, 0.75))])
+    log = tmp_path / "attempts.jsonl"
+    lines = [{"type": "header"},
+             {"type": "attempt", "accepted": True, "sm_success": True, "task_success": True,
+              "start_pos": {"fork": [7.05, 3.05, 0.75], "knife": [6.95, 3.15, 0.75]}},
+             {"type": "attempt", "accepted": False, "sm_success": False, "task_success": False},
+             {"type": "attempt", "accepted": True, "sm_success": True, "task_success": False,
+              "start_pos": {"fork": [7.051, 3.05, 0.75], "knife": [6.95, 3.15, 0.75]}},
+             {"type": "close", "stop_reason": "completed"}]
+    log.write_text("".join(json.dumps(x) + "\n" for x in lines))
+    summary, records = vd.validate(root, None, [log], decode=False)
+    assert summary["dataset_ok"] and summary["episodes"] == 2 and summary["frames"] == 60
+    assert summary["accepted"] == 1 and summary["rejected_episodes"] == [1]
+    assert summary["failures_by_check"] == {"final_in_squares": 1}
+    rec = summary["reconciliation"]
+    assert rec["counts_match"] and rec["attempts"] == 3 and rec["accepted_attempts"] == 2
+    assert rec["start_pos_match"] and rec["sm_only"] == 1
+    assert records[0]["task"] == TASKS[0]
