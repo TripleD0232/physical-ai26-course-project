@@ -1,7 +1,7 @@
 # Data pipeline and experimental design · progress
 
 - **2026-12-15 · data (coordinator) · bootstrap**
-  - **Status:** shared base released on `feat/shared-collection` (see the PR and the team Issue).
+  - **Status:** shared base, targeted starts and the baseline reach fix merged to `main` (PRs #1, #9, #10).
   - **Completed:**
     - Team fork created and collaborators invited.
     - Source traced and verified ([evidence/bootstrap_2026-12-15.md](../evidence/bootstrap_2026-12-15.md)).

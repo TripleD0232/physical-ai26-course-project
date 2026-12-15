@@ -12,7 +12,7 @@ Own `packages/simulator/src/simulator/datagen/state_machine/variants/grasp_varia
 
 ## Implementation order
 
-1. Trace original and example in the pinned checkout. Create only your owned files. Use a deterministic per-episode random stream separate from scene sampling.
+1. Trace original and example in the pinned checkout. Create only your owned files. Use a deterministic per-episode random stream separate from scene sampling. Note the team reach fix in `_phase_lift` (see team/PROJECT.md): include far-knife starts (y 3.17–3.20, via `--start_ranges`) in every check.
 2. Inspect object geometry, local axes, gripper opening, collision shapes and baseline grasp transform. Identify a feasible handle region for each utensil. Never guess world-frame offsets.
 3. Begin with one small bounded translation along a validated local handle axis. Apply it consistently to approach and grasp. Preserve object order, transport strategy and placement goals. Account for changed object-to-hand transform at release.
 4. Check reachability, finger clearance, contact, slips and final placement on video. Only consider a bounded orientation change after translation works, in a separately logged pilot.

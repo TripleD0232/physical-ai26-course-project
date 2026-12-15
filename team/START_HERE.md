@@ -10,7 +10,7 @@ You do not need to know git: your coding agent (for example Claude Code) does th
 
 ## Paste this to your agent
 
-> Clone https://github.com/TripleD0232/physical-ai26-course-project and check out the branch `feat/shared-collection` (or `main` once the shared-base PR is merged). Read AGENTS.md, team/START_HERE.md and my handoff for the role in my Issue #N (`gh issue view N`). Check the pinned source, then implement and test my module within my owned paths only, on a short `feat/<my-work>` branch. Open a pull request for review and post progress on my Issue. Guide me through manual steps (logins, the Isaac Sim window, teleop) and tell me what to look for. Do not launch paid or cloud jobs, and do not edit other owners' files.
+> Clone https://github.com/TripleD0232/physical-ai26-course-project and check out `main`. Read AGENTS.md, team/START_HERE.md and my handoff for the role in my Issue #N (`gh issue view N`). Check the pinned source, then implement and test my module within my owned paths only, on a short `feat/<my-work>` branch. Open a pull request for review and post progress on my Issue. Guide me through manual steps (logins, the Isaac Sim window, teleop) and tell me what to look for. Do not launch paid or cloud jobs, and do not edit other owners' files.
 
 ## What your agent will need from you
 

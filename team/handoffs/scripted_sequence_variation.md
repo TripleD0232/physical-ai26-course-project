@@ -12,7 +12,7 @@ Own `packages/simulator/src/simulator/datagen/state_machine/variants/sequence_va
 
 ## Implementation order
 
-1. Trace original and example in the pinned checkout. Create only your owned files. Use a deterministic per-episode random stream separate from scene sampling.
+1. Trace original and example in the pinned checkout. Create only your owned files. Use a deterministic per-episode random stream separate from scene sampling. Note the team reach fix in `_phase_lift` (see team/PROJECT.md): include far-knife starts (y 3.17–3.20, via `--start_ranges`) in every check.
 2. Trace where object references, destination signs and completion flags are bound. Verify the original order before defining its reverse.
 3. Create an ordered list of object and destination pairs. Reuse original per-object motions. Keep fork left and knife right regardless of order. Choose once per episode and reset all order state.
 4. Pilot reversed order first. If stable, consider a deterministic nearer-first rule with a documented tie break and logged choices. Inspect interference with the already placed object.
