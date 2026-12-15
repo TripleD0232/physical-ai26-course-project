@@ -423,6 +423,19 @@ def main():
             },
         )
     episode_steps, episode_fell, episode_t0 = 0, False, time.time()
+    # Start and final object positions per attempt (env frame), so failed attempts, which are not saved, can be
+    # told apart (never grasped, dropped, misplaced) from the attempt log alone.
+    from simulator.utils.rollout_log import object_positions
+
+    logged_objects = list(getattr(env_cfg, "tracked_object_names", [])) + list(getattr(env_cfg, "fixed_object_names", []))
+    all_env_ids = list(range(env.num_envs))
+    start_positions = None
+
+    def _positions():
+        if attempt_log is None or not logged_objects:
+            return None
+        return {n: [[round(v, 4) for v in xyz] for xyz in xyzs] for n, xyzs in object_positions(env.scene, all_env_ids, logged_objects).items()}
+
     stop_reason = "app_closed"
     try:
         while simulation_app.is_running() and not simulation_app.is_exiting() and not interrupted:
@@ -441,6 +454,7 @@ def main():
                             sm_ok = zeros if sm_mask is None else sm_mask
                             success_override = task_ok if args_cli.accept_on == "task" else (task_ok & sm_ok)
                     policy_info = sm.episode_info() if hasattr(sm, "episode_info") else None
+                    final_positions = _positions()
                     first_attempt = cnt
                     (
                         next_episode_idx,
@@ -482,6 +496,8 @@ def main():
                                 episode_s=round(time.time() - episode_t0, 3),
                                 dataset_total_episodes=exported,
                                 policy_info=policy_info,
+                                start_pos={n: v[env_id] for n, v in (start_positions or {}).items()},
+                                final_pos={n: v[env_id] for n, v in (final_positions or {}).items()},
                             )
                     episode_steps, episode_fell, episode_t0 = 0, False, time.time()
                     if should_break:
@@ -493,6 +509,8 @@ def main():
                             print("Start Recording!!!")
                         start_record_state = True
 
+                    if episode_steps == 0:
+                        start_positions = _positions()
                     sm.pre_step(env)
                     actions = sm.get_action(env)
                     env.step(actions)
