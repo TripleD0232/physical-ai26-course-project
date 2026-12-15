@@ -21,5 +21,6 @@ PDF §§2.1, 3, 5–7 require one predefined task, demonstration collection, tra
 
 - **2026-12-15 · Team fork.** https://github.com/TripleD0232/physical-ai26-course-project (default branch `main`). The course repository is `upstream`, fetch only. Role assignments are recorded in the GitHub Issues.
 - **2026-12-15 · "Standard" means the evaluation distribution.** The course task config's default collection ranges did not cover the evaluation's start positions, lighting or wording. The task config now samples exactly what `eval/cutlery_arrangement_eval.py` samples, checked by `tests/team/test_collection_matches_eval.py`. The baseline, standard expansion, variants and teleop all use it. Targeted additions use approved sub-ranges inside it, and the evaluation file stays unchanged.
+- **2026-12-15 · Hugging Face organization: `pai26NTUteam1`.** Datasets and models are shared there. Destinations per contributor are assigned in the Issues. Nothing is uploaded until a pilot upload and a clean download have been checked.
 
 Start with OWNERSHIP.md for people, INTERFACES.md for contracts and the two protocols for decisions. No implementation or benchmark is implied by this plan.
