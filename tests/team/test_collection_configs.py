@@ -99,3 +99,43 @@ def test_cli_reports_status(capsys):
     assert cc.main([str(p) for p in CONFIGS]) == 0
     out = capsys.readouterr().out
     assert out.count("ok ") == len(CONFIGS)
+
+
+# ---- targeted configs use the generator's start-range rules ----------------------
+
+
+def _targeted(**target):
+    t = dict({"object": "knife", "x_bounds_m": [6.92, 6.96], "y_bounds_m": [3.10, 3.20], "evidence": "#4 comment"}, **target)
+    return _approved("targeted_expansion.yaml", attempt_cap=80, sampling={"distribution": "targeted", "targets": [t]})
+
+
+def test_targeted_config_inside_the_standard_box_is_valid_and_gives_the_generator_value():
+    cfg = _targeted()
+    assert cc.validate(cfg) == []
+    assert cc.start_ranges_request(cfg) == {"knife": {"x": [6.92, 6.96], "y": [3.10, 3.20]}}
+
+
+def test_targeted_config_outside_the_standard_box_is_rejected():
+    errors = cc.validate(_targeted(x_bounds_m=[6.80, 6.90]))
+    assert any("leaves the standard" in e for e in errors), errors
+
+
+def test_targeted_config_with_one_object_twice_is_rejected():
+    cfg = _targeted()
+    cfg["sampling"]["targets"].append(dict(cfg["sampling"]["targets"][0]))
+    assert any("only one target" in e for e in cc.validate(cfg))
+
+
+def test_standard_config_has_no_start_ranges_request():
+    assert cc.start_ranges_request({"sampling": {"distribution": "standard", "targets": []}}) is None
+
+
+def test_cli_prints_the_generator_value(tmp_path, capsys):
+    import json
+
+    import yaml
+
+    path = tmp_path / "targeted.yaml"
+    path.write_text(yaml.safe_dump(_targeted()))
+    assert cc.main(["--start-ranges-arg", str(path)]) == 0
+    assert json.loads(capsys.readouterr().out) == {"knife": {"x": [6.92, 6.96], "y": [3.1, 3.2]}}
