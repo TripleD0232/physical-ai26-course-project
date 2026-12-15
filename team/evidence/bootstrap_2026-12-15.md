@@ -50,7 +50,7 @@ Full flag tables and command checks: [cli_verification_2026-12-15.md](cli_verifi
 |---|---|---|
 | `make test-team` | general env, this branch | 49 passed (selector, configs, task-vs-eval alignment) |
 | `make test` (course suite) | general env, course `main` | 134 passed, 2 failed: `test_episode_buffers…` (libtorchcodec needs ffmpeg, absent on that machine: environmental) and `test_rollout_writes_log_after_each_reset` (pre-existing, #10) |
-| `make test` (course suite) | general env, this branch | see the PR |
+| `make test` (course suite) | general env, this branch | 134 passed, the same 2 failures as course `main`. One course expectation (cutlery wording weights 0.99/0.01) was updated to the team decision; every other assertion is unchanged. |
 | Bad choices to `generate.py` in the simulator shell: unknown name, bad params, dev policy without opt-in, wrong task, params on the original | simulator env | 5 of 5 exit 2 with an argparse error in 0.2–0.3 s, before Isaac Sim starts |
 
 ## Pilot (run)
