@@ -191,10 +191,11 @@ def reconcile(records: list[dict], attempt_logs: list[Path]) -> dict:
     return out
 
 
-def decode_first_last(dataset_dir: Path, repo_id: str, ranges: list[tuple[int, int]]) -> dict[int, dict]:
+def decode_first_last(dataset_dir: Path, repo_id: str, ranges: list[tuple[int, int]],
+                      video_backend: str | None = None) -> dict[int, dict]:
     from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
-    ds = LeRobotDataset(repo_id, root=dataset_dir)
+    ds = LeRobotDataset(repo_id, root=dataset_dir, video_backend=video_backend)
     keys = [k for k, v in ds.meta.features.items() if v.get("dtype") == "video"]
     out = {}
     for e, (lo, hi) in enumerate(ranges):
@@ -204,7 +205,8 @@ def decode_first_last(dataset_dir: Path, repo_id: str, ranges: list[tuple[int, i
 
 
 def validate(dataset_dir: Path, config: dict | None = None, attempt_logs: list[Path] | None = None,
-             decode: bool = True, repo_id: str | None = None) -> tuple[dict, list[dict]]:
+             decode: bool = True, repo_id: str | None = None,
+             video_backend: str | None = None) -> tuple[dict, list[dict]]:
     import pandas as pd
 
     info = json.loads((dataset_dir / "meta" / "info.json").read_text())
@@ -216,7 +218,8 @@ def validate(dataset_dir: Path, config: dict | None = None, attempt_logs: list[P
     boxes = start_boxes(config)
     groups = [g.sort_values("frame_index") for _, g in df.groupby("episode_index", sort=True)]
     ranges = [(int(g["index"].iloc[0]), int(g["index"].iloc[-1]) + 1) for g in groups]
-    frames = decode_first_last(dataset_dir, repo_id or f"{dataset_dir.parent.name}/{dataset_dir.name}", ranges) if decode else {}
+    rid = repo_id or f"{dataset_dir.parent.name}/{dataset_dir.name}"
+    frames = decode_first_last(dataset_dir, rid, ranges, video_backend) if decode else {}
     records = []
     for e, g in enumerate(groups):
         rec = check_episode(g, fps, boxes, frames.get(e) if decode else None, tasks)
@@ -247,6 +250,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--attempt_log", type=Path, nargs="*", default=[], help="Attempt logs of the runs, in order.")
     parser.add_argument("--out", type=Path, help="Output directory (default outputs/qa/<dataset name>).")
     parser.add_argument("--no-decode", action="store_true", help="Skip decoding the first and last video frames.")
+    parser.add_argument("--video_backend", choices=("torchcodec", "pyav"), default=None,
+                        help="LeRobot video decoder (default: LeRobot's choice). Use pyav in the simulator shell, whose "
+                        "pinned torchcodec 0.10 does not load with torch 2.7.")
     args = parser.parse_args(argv)
     if not (args.dataset / "meta" / "info.json").exists():
         parser.error(f"{args.dataset} is not a LeRobot dataset (no meta/info.json)")
@@ -257,7 +263,8 @@ def main(argv: list[str] | None = None) -> int:
         config = collection_config.load(args.config)
     out = args.out or ROOT / "outputs" / "qa" / args.dataset.name
     out.mkdir(parents=True, exist_ok=True)
-    summary, records = validate(args.dataset, config, args.attempt_log, decode=not args.no_decode, repo_id=args.repo_id)
+    summary, records = validate(args.dataset, config, args.attempt_log, decode=not args.no_decode, repo_id=args.repo_id,
+                                video_backend=args.video_backend)
     (out / "qa_episodes.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
     (out / "qa_summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     print(f"{args.dataset.name}: {summary['episodes']} episodes, {summary['frames']} frames; "
