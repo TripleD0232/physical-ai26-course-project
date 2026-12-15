@@ -16,3 +16,16 @@
     - Baseline batch config after pilot review.
     - Targeted-range override for `generate.py` before Dec 18.
     - Validate, index and build modules.
+
+- **2026-12-15 (evening) · data · collection tooling** (branch `feat/targeted-start-ranges`, draft PR #9 on top of #1)
+  - **Completed:**
+    - `generate.py --start_ranges`: targeted start boxes in env-frame metres, only inside the evaluation box.
+    - `scripts/team/collect.py`: an approved config runs to its target or caps, with a SIGINT stop and a manifest.
+    - The attempt log now records start and final object positions, so failures can be classified.
+    - `scripts/team/validate_dataset.py`: per-episode QA, dataset checks, reconciliation with the attempt log.
+  - **Tests:** `make test-team` 118 passed. Simulator shell: 5/5 bad `--start_ranges` values rejected before Isaac Sim starts.
+  - **Pilot so far:** the original policy succeeded on 2 of 7 attempts under the evaluation-matched starts, at about 3–4 min per attempt on a CPU-contended workstation. Batches move to an idle simulation workstation (install running).
+  - **Next:**
+    - Run a smoke batch through `collect.py` with a narrowed knife box, then QA on the recorded data.
+    - Classify the original policy's failures from the attempt positions.
+    - Choose `accept_on` for the baseline.
