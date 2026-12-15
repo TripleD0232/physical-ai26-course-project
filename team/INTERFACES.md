@@ -38,7 +38,7 @@ Run from the repository root. Each invocation performs one stage. A config path 
 |---|---|---|---|
 | `scripts/datagen/generate.py --scripted_policy … --attempt_log …` | **implemented** (data) | — | policy choice → raw dataset and attempt log |
 | `scripts/team/collection_config.py <yaml…>` | **implemented** (data) | configs/collection | config → validation report |
-| collect | proposed (data) | configs/collection | approved config → generate.py run, stop at target, manifest |
+| `scripts/team/collect.py <approved.yaml> [--num_envs N] [--dry-run]` | **implemented** (data) | configs/collection | approved config → generate.py runs per seed, SIGINT stop at target or cap, `outputs/collection/<name>/manifest.json` |
 | validate_dataset | proposed (data) | configs/collection | pinned raw publication from collection manifest → QA records |
 | index_datasets | proposed (data) | configs/datasets | pinned sources and QA → episode catalog |
 | build_dataset | proposed (data) | configs/datasets | catalog and selection → curated HF dataset and lineage |
@@ -46,7 +46,7 @@ Run from the repository root. Each invocation performs one stage. A config path 
 | evaluate | proposed (evaluation) | configs/experiments | pinned checkpoint and phase → rollout JSONL |
 | analyze | proposed (evaluation) | configs/experiments | dataset and specs, optionally rollout log → coverage, comparison and summaries |
 
-Proposed modules use `python scripts/team/<module>.py --config <path>`. Teleop keeps the course GUI; record the equivalent collection metadata by hand. No wrapper depends on another owner's internals.
+Proposed modules use `python scripts/team/<module>.py --config <path>`; the implemented ones take the config path as their first argument. Teleop keeps the course GUI; record the equivalent collection metadata by hand. No wrapper depends on another owner's internals.
 
 ## YAML and records
 
