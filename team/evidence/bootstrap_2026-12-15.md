@@ -55,7 +55,41 @@ Full flag tables and command checks: [cli_verification_2026-12-15.md](cli_verifi
 
 ## Pilot (run)
 
-Pending: bounded headless pilot, course original vs `selector_example`, seed 1001, 10 attempts each. Results are added here when it finishes.
+Headless, one env, `--record --use_lerobot_recorder --attempt_log`, commit `9b3163e`, on a lab workstation (RTX 3090) shared with another user's CPU-heavy jobs (load average about 50 on 10 cores).
+
+| Arm | Command (abridged) | Attempts | Saved | Official success | Wall time |
+|---|---|---|---|---|---|
+| course original | `generate.py --task …Cutlery… --num_demos 10 --seed 1001 … --lerobot_dataset_repo_id pai_pilot/cutlery_original_s1001` | 10 | 4 | 4 (no saved episode failed the official check) | 40.5 min |
+| `selector_example` | the same plus `--scripted_policy selector_example` | 10 | 4 | 4 | 38.1 min |
+
+- **Equivalence (run):**
+  - The two arms succeeded on the same attempts: 2, 6, 8 and 10.
+  - The 4 paired saved episodes have identical first-frame object positions, light, task text and frame counts.
+  - The first 30 actions differ by at most 0.0.
+- **Dataset (run):**
+  - LeRobot reopen: v3.0, 60 fps, 4 episodes × 1445 frames (the 1450 steps minus the 5 skipped after reset).
+  - Two cameras, `observation.images.wrist` and `observation.images.front`, 480×640. First and last frames decode and are not blank.
+  - Custom columns present: `object_position.{fork,knife}`, `lighting.rect_light`, `object_color.{fork,knife}`.
+  - Both task phrasings occur.
+- **QA (run):** `scripts/team/validate_dataset.py`, on the stacked PR, accepted 4/4. The official success recomputed from the last frames is 4/4. The attempt log reconciles: 4 accepted attempts = 4 episodes.
+- **Store (run):** `store.py ingest` in the general env wrote a store with 4 episodes in 4.5 s; a count query returns 4.
+- **Video decoding in the simulator shell:** the shell pins `torchcodec==0.10.0` with `torch==2.7.0`, and torchcodec fails to load there (undefined `c10_cuda_check_implementation`). Decode with `video_backend="pyav"` in that shell, or use the general env, whose torchcodec 0.5 matches torch 2.7.
+
+### Follow-up runs on an idle workstation (RTX 3080 Ti), stacked PR code
+
+| Run | Policy | Starts | Attempts | Official success | Time per attempt |
+|---|---|---|---|---|---|
+| 4 envs × 2 rounds, seed 3001 | course original | standard (= evaluation) | 8 | 5 | 98 s (one env: about 122 s) |
+| `collect.py` smoke, seed 2001 | course original | knife x 6.90–6.93, y 3.17–3.20 | 4 | 0 | 122 s |
+| phase probe, 2 envs, seed 2001 | course original (dev probe) | same far-knife box | 4 | 0 | — |
+| reach-fix trial, 2 envs, seed 2001 (same starts as the probe) | lift pulled back to y ≤ 3.06 (dev only) | same far-knife box | 4 | **4** | — |
+
+- **The course policy fails when the knife starts far from the robot.**
+  - With known starts, every success had the knife at y ≤ 3.146 and every failure at y ≥ 3.168.
+  - The phase probe shows why. The straight-up lift puts the gripper about 0.77 m out from the base at 1.05 m height, the Franka's reach limit. From there the arm cannot follow the move to the plate: it sinks to z ≈ 0.77 m, stalls near y 3.0 and drops the knife on the plate. The fork phase then starts from that pose and misses the fork by 8–11 cm.
+  - The evaluation samples the knife's y uniformly in 3.10–3.20, so about 40% of evaluation starts are in this region.
+- **Throughput is CPU-bound:** 4 envs use 5.5 GB of GPU memory at about 11% utilization, and the per-attempt time drops only from about 122 s to 98 s.
+- **The tmux environment can block the renderer:** the first smoke run hung because a tmux server started from a Conda shell passed `__EGL_VENDOR_LIBRARY_DIRS`, and Isaac Sim's Vulkan driver failed with `ERROR_INCOMPATIBLE_DRIVER`. This is now documented in the teleop guide.
 
 ## Remaining blockers and owners
 
