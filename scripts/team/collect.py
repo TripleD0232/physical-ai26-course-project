@@ -143,7 +143,7 @@ def run_batch(cfg: dict, config_path: Path, out_dir: Path, dataset_dir: Path, nu
                                            "check its console log, never kill -9 a recording run")
             lines = _read_lines(log_path)
             run_lines = [d for d in lines if d.get("type") == "attempt"]
-            close = next((d for d in lines if d.get("type") == "close"), {})
+            close = next((d for d in lines if d.get("type") == "summary"), {})
             run.update(exit_code=child.returncode, finished_utc=_now(), attempts=len(run_lines),
                        accepted=sum(1 for d in run_lines if d.get("accepted")),
                        generator_stop_reason=close.get("stop_reason"),

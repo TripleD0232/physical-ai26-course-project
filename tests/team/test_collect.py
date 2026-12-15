@@ -19,6 +19,8 @@ import collection_config  # noqa: E402
 FAKE_GENERATOR = textwrap.dedent(
     """
     import json, os, signal, sys, time
+    sys.path.insert(0, os.environ["SIM_SRC"])
+    from simulator.datagen.attempt_log import AttemptLog  # the generator's own log writer
     args = sys.argv[1:]
     get = lambda flag: args[args.index(flag) + 1]
     log, n = get("--attempt_log"), int(get("--num_demos"))
@@ -32,17 +34,16 @@ FAKE_GENERATOR = textwrap.dedent(
     signal.signal(signal.SIGINT, lambda *_: stop.__setitem__("flag", True))
     base = int(open(os.path.join(dataset, "count")).read()) if resumed else 0
     saved = 0
-    with open(log, "w") as fh:
-        fh.write(json.dumps({"type": "header", "argv": args}) + "\\n"); fh.flush()
-        reason = "completed"
-        for i in range(n):
-            time.sleep(0.15)
-            if stop["flag"]:
-                reason = "interrupted"; break
-            ok = pattern[i % len(pattern)] == "1"
-            saved += ok
-            fh.write(json.dumps({"type": "attempt", "attempt": i + 1, "accepted": ok}) + "\\n"); fh.flush()
-        fh.write(json.dumps({"type": "close", "stop_reason": reason, "dataset_total_episodes": base + saved}) + "\\n")
+    log = AttemptLog(log, {"argv": args})
+    reason = "completed"
+    for i in range(n):
+        time.sleep(0.15)
+        if stop["flag"]:
+            reason = "interrupted"; break
+        ok = pattern[i % len(pattern)] == "1"
+        saved += ok
+        log.attempt(attempt=i + 1, accepted=ok)
+    log.close(stop_reason=reason, dataset_total_episodes=base + saved)
     open(os.path.join(dataset, "count"), "w").write(str(base + saved))
     """
 )
@@ -102,6 +103,7 @@ def fake(tmp_path, monkeypatch):
     gen = tmp_path / "fake_generate.py"
     gen.write_text(FAKE_GENERATOR)
     monkeypatch.setenv("HF_LEROBOT_HOME", str(tmp_path / "datasets"))
+    monkeypatch.setenv("SIM_SRC", str(ROOT / "packages" / "simulator" / "src"))
     cfg_path = tmp_path / "batch.yaml"
     cfg_path.write_text("name: test\n")
 

@@ -161,7 +161,7 @@ def test_validate_reads_a_dataset_and_reconciles_with_the_attempt_log(tmp_path):
              {"type": "attempt", "accepted": False, "sm_success": False, "task_success": False},
              {"type": "attempt", "accepted": True, "sm_success": True, "task_success": False,
               "start_pos": {"fork": [7.051, 3.05, 0.75], "knife": [6.95, 3.15, 0.75]}},
-             {"type": "close", "stop_reason": "completed"}]
+             {"type": "summary", "stop_reason": "completed"}]
     log.write_text("".join(json.dumps(x) + "\n" for x in lines))
     summary, records = vd.validate(root, None, [log], decode=False)
     assert summary["dataset_ok"] and summary["episodes"] == 2 and summary["frames"] == 60
