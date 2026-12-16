@@ -1,6 +1,6 @@
 # Policy learning · Issue #3
 
-2026-12-16 · @ChanHungYu · branch `feat/policy-training` · implementation for review
+2026-12-16 · @ChanHungYu · branch `feat/policy-training` · [PR #14](https://github.com/TripleD0232/physical-ai26-course-project/pull/14) for review
 
 Diffusion Policy predicts action sequences from two RGB cameras and the joint state. The pilot uses the LeRobot 0.4.4 diffusion preset with 2 observation steps, a 16-step prediction horizon and 8 executed actions per inference. Proposed smoke test: 100 updates, batch size 2, seed 42, final checkpoint. The comparative budget depends on measured throughput. Source checks: course revision `60e3e6e` (training guide and rollout adapter) and the 0.4.4 wheel (dataset revision forwarding, diffusion config, trainer and W&B flags).
 
