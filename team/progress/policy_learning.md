@@ -18,3 +18,9 @@ The pilot input is the 53-episode first part, `pai26NTUteam1/cutlery_baseline_st
 ## Handoff
 
 Policy owner: confirm W&B entity/project, visibility, pilot minutes and local GPU slot on #3. After approval, benchmark locally and verify checkpoint plus processors in a fresh process on a recorded observation (one finite 8-value action). Publish a checked model SHA for the separate evaluation server. Evaluation owns Isaac Sim rollout. Use a pinned curated dataset and agreed equal update budget for the full comparison.
+
+## 2026-12-17 · local diffusion smoke test
+
+GPU 0, RTX 3080 Ti, offline W&B, 30 approved local minutes, zero credits. The first attempt stopped after 31 seconds before update 1. TorchCodec reported no valid stream for the AV1 recordings. PyAV decoded a frame from all three camera files. A fresh run with `--dataset.video_backend=pyav --wandb.mode=offline` completed 100 updates at batch size 2 on the pinned p1 revision. All logged losses were finite (range 0.829–1.350, final 1.247). The progress bar reached step 100 in 11 seconds; wall time including data loading and checkpoint save was 38 seconds. Peak sampled device memory was 6,280 MiB at 2-second sampling intervals.
+
+Reloaded the step-100 local checkpoint and both processors in a fresh process and decoded row 0 with PyAV. Diffusion inference returned a finite tensor of shape (1, 8). Local run directory: `outputs/train/diffusion_gpu0_pyav`. Offline logs and verification: `outputs/pilot-offline`. No HF model release or simulator evaluation.
