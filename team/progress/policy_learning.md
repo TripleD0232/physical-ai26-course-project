@@ -32,3 +32,14 @@ ACT and π0.5 completed 100 updates each on the same pinned p1, with PyAV and of
 The isolated π0.5 environment used the patched Transformers revision dcddb970176382c0fcf4521b0c0e6fc15894dfe0. uv rejected an archive URL lacking an extension; the GitHub .tar.gz URL for that commit worked. π0.5's loader warned about a missing embedding name; safetensors metadata maps that name to the tied language-model head. All serialized tensors compared equal after reload. LeRobot omitted list-valued per-dimension loss from W&B and logged the scalar loss. Local evidence: `outputs/act-pilot` and `outputs/pi05-pilot`.
 
 The owner approved one longer local development run with a four-hour hard cap. Started a fresh diffusion run on GPU 0 using p1 only, seed 42, batch 2, 100,000-update target and checkpoints every 10,000. Start 00:49:59 Taipei, Dec 17. Output and local completion report: `outputs/diffusion-night`. This is a development checkpoint for eventual server evaluation.
+
+### Sequential overnight queue · Dec 17
+
+The policy owner approved two additional local GPU 0 slots of up to one hour each after Diffusion. The detached session `act-then-pi05` waits for the Diffusion trainer to exit, runs ACT, checks its latest checkpoint, then runs π0.5 last and checks its latest checkpoint. Each slot caps training at 3,380 seconds and verification at 200 seconds within the hour. Both use the same pinned p1 dataset, seed 42, PyAV and offline W&B. These exploratory runs start from scratch and use different update budgets.
+
+| Policy | Target updates | Batch | Checkpoint interval | Configuration |
+|---|---:|---:|---:|---|
+| ACT | 40,000 | 2 | 10,000 | Chunk 100, execute 8 actions |
+| π0.5 | 8,000 | 1 | 2,000 | Expert-only, bfloat16, gradient checkpointing, patched Transformers from pilot |
+
+Queue log and results are local under `outputs/night-queue`. Completion reporter posts the trainer exit, latest checkpoint and reload/action check to #3. At setup both jobs were queued and Diffusion was still training.
