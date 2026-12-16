@@ -139,3 +139,19 @@ def test_cli_prints_the_generator_value(tmp_path, capsys):
     path.write_text(yaml.safe_dump(_targeted()))
     assert cc.main(["--start-ranges-arg", str(path)]) == 0
     assert json.loads(capsys.readouterr().out) == {"knife": {"x": [6.92, 6.96], "y": [3.1, 3.2]}}
+
+
+BATCHES = sorted((ROOT / "configs" / "collection" / "batches").glob("*.yaml"))
+
+
+@pytest.mark.parametrize("path", BATCHES, ids=lambda p: p.stem)
+def test_batch_copies_are_approved_valid_and_uniquely_named(path):
+    cfg = cc.load(path)
+    assert cc.validate(cfg) == []
+    assert cfg["status"] == "approved"
+    assert cfg["name"] == path.stem
+
+
+def test_batch_destinations_are_unique():
+    dests = [cc.load(p)["destination"] for p in BATCHES]
+    assert len(dests) == len(set(dests))

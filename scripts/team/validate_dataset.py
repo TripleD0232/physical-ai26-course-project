@@ -11,7 +11,8 @@ length (1 frame to the 40 s graded limit), timestamps (contiguous at the dataset
 gripper in [-1, 1]), state (finite), cameras (first and last frame of every video decode and are not blank),
 start_in_box (first recorded object positions inside the config's start box, standard or targeted, within
 ``START_TOLERANCE_M``), final_in_squares (official success recomputed from the last recorded positions, with the
-plate at its fixed start), lighting (inside the evaluation ranges), colors_constant and task_text (one of the
+plate where it ended, as the evaluation does: its final position from the attempt log when the episodes and accepted
+attempts pair up, else its fixed start), lighting (inside the evaluation ranges), colors_constant and task_text (one of the
 task's phrasings). An episode is ``accepted`` when every check passes. ``qa_summary.json`` holds the dataset
 checks (format version, fps, required features), the counts, failures by check, and the reconciliation with the
 attempt logs (accepted attempts = saved episodes; start positions agree in order).
@@ -24,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import itertools
+import math
 import json
 import sys
 from datetime import datetime, timezone
@@ -101,7 +103,8 @@ def task_texts() -> set[str]:
     return {TASK_TEMPLATE.format(**dict(zip(names, combo))) for combo in itertools.product(*forms)}
 
 
-def check_episode(ep: "pd.DataFrame", fps: int, boxes, video_frames=None, tasks: dict[int, str] | None = None) -> dict:  # noqa: F821
+def check_episode(ep: "pd.DataFrame", fps: int, boxes, video_frames=None, tasks: dict[int, str] | None = None,  # noqa: F821
+                  plate_xy: tuple[float, float] | None = None) -> dict:
     """Checks for one episode's rows (sorted by frame_index). video_frames: {key: (first, last)} CHW float arrays."""
     checks: dict[str, dict] = {}
     n = len(ep)
@@ -127,8 +130,13 @@ def check_episode(ep: "pd.DataFrame", fps: int, boxes, video_frames=None, tasks:
             if not (lo - START_TOLERANCE_M <= v <= hi + START_TOLERANCE_M):
                 outside[f"{o}.{a}"] = round(float(v), 4)
     checks["start_in_box"] = {"ok": not outside, "outside": outside}
-    succ = official_success({o: tuple(last[o][:2]) for o in last})
-    checks["final_in_squares"] = {"ok": succ["success"], **succ}
+    # The evaluation measures the squares from the plate's current position (eval file, success term), and the
+    # robot can push the plate. The dataset does not record the plate, so its final position comes from the attempt log.
+    plate = tuple(plate_xy) if plate_xy is not None else PLATE_XY
+    succ = official_success({o: tuple(last[o][:2]) for o in last}, plate)
+    checks["final_in_squares"] = {"ok": succ["success"], **succ, "plate_xy": [round(float(v), 4) for v in plate],
+                                  "plate_source": "attempt_log" if plate_xy is not None else "fixed_start",
+                                  "plate_moved_m": round(math.dist(plate, PLATE_XY), 4)}
 
     light_cols = [c for c in ep.columns if c.startswith("lighting.")]
     light_bad = {}
@@ -200,6 +208,17 @@ def reconcile(records: list[dict], attempt_logs: list[Path]) -> dict:
     return out
 
 
+def final_plates(attempt_logs: list[Path], n_episodes: int) -> list[tuple[float, float]] | None:
+    """Final plate xy of each accepted attempt, in episode order; None unless they pair up one to one."""
+    lines = itertools.chain.from_iterable(
+        [json.loads(x) for x in p.read_text().splitlines() if x.strip()] for p in attempt_logs)
+    accepted = [d for d in lines if d.get("type") == "attempt" and d.get("accepted")]
+    plates = [(d.get("final_pos") or {}).get("plate") for d in accepted]
+    if len(plates) != n_episodes or any(p is None for p in plates):
+        return None
+    return [(float(p[0]), float(p[1])) for p in plates]
+
+
 def decode_first_last(dataset_dir: Path, repo_id: str, ranges: list[tuple[int, int]],
                       video_backend: str | None = None) -> dict[int, dict]:
     from lerobot.datasets.lerobot_dataset import LeRobotDataset
@@ -229,9 +248,10 @@ def validate(dataset_dir: Path, config: dict | None = None, attempt_logs: list[P
     ranges = [(int(g["index"].iloc[0]), int(g["index"].iloc[-1]) + 1) for g in groups]
     rid = repo_id or f"{dataset_dir.parent.name}/{dataset_dir.name}"
     frames = decode_first_last(dataset_dir, rid, ranges, video_backend) if decode else {}
+    plates = final_plates(attempt_logs or [], len(groups))
     records = []
     for e, g in enumerate(groups):
-        rec = check_episode(g, fps, boxes, frames.get(e) if decode else None, tasks)
+        rec = check_episode(g, fps, boxes, frames.get(e) if decode else None, tasks, plates[e] if plates else None)
         records.append({"episode_index": int(g["episode_index"].iloc[0]), **rec})
     failures: dict[str, int] = {}
     for r in records:
