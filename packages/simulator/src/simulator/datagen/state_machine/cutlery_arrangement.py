@@ -66,7 +66,10 @@ _GRASP_RETREAT_PER_OBJECT: dict[str, float] = {
     "knife": 0.025,
 }
 
-_PLACE_OFFSET = 0.10
+# Team change (2026-12-16, team/PROJECT.md): course value 0.10 put the cutlery 2 cm short of the
+# evaluation squares, whose centres are 0.12 m from the plate (eval side_offset); forks landed just
+# outside in 12 of 116 baseline attempts. Aim at the square centre instead.
+_PLACE_OFFSET = 0.12
 
 _SUCCESS_MAX_DIST_XY = 0.15
 
