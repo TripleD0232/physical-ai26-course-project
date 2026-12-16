@@ -1,0 +1,17 @@
+name: baseline_diffusion_pilot
+status: template
+assignment: '#3'
+dataset:
+  repo_id: pai26NTUteam1/cutlery_baseline_std_20261216_p1
+  revision: "1032924b207ee9b7f4e3f0a11b97eed2838eb5d0"  # v3.0
+training:
+  policy_type: diffusion
+  recipe: {n_obs_steps: 2, horizon: 16, n_action_steps: 8}
+  steps: 100
+  batch_size: 2
+  seed: 42
+  checkpoint_rule: final
+model_destination: null  # Assigned at publication after checkpoint verification
+wandb: {entity: null, project: null}
+minutes_cap: null
+credit_cap: 0

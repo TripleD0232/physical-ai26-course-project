@@ -1,12 +1,20 @@
-# Policy learning · progress
+# Policy learning · Issue #3
 
-Initial template · no execution evidence recorded.
+2026-12-16 · @ChanHungYu · branch `feat/policy-training` · implementation for review
 
-- Date, owner, status and current assignment
-- Completed work and decisions
-- Branch, commit and PR
-- HF repo and revision, W&B or result links
-- Test commands, outcomes, limitations and evidence
-- Actual counts, teleop accepted out of 10, elapsed time and credits
-- Blockers, requested dependencies and responsible role
-- Next action, recipient and due date
+Diffusion Policy predicts action sequences from two RGB cameras and the joint state. The pilot uses the LeRobot 0.4.4 diffusion preset with 2 observation steps, a 16-step prediction horizon and 8 executed actions per inference. Proposed smoke test: 100 updates, batch size 2, seed 42, final checkpoint. The comparative budget depends on measured throughput. Source checks: course revision `60e3e6e` (training guide and rollout adapter) and the 0.4.4 wheel (dataset revision forwarding, diffusion config, trainer and W&B flags).
+
+The pilot input is the 53-episode first part, `pai26NTUteam1/cutlery_baseline_std_20261216_p1`. HF metadata for tag `v3.0` resolved to `1032924b207ee9b7f4e3f0a11b97eed2838eb5d0`. Data owns the curated baseline combining both parts.
+
+## Verification
+
+- `python3 scripts/team/train.py --config configs/experiments/baseline_pilot_training.yaml --dry-run` rendered the pinned command. The template exposes pending W&B settings and time cap. Execution requires an approved copy.
+- `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q tests/team/test_train.py` passed all 12 policy tests, including subprocess status propagation with a fake trainer.
+- The host lacks uv. A temporary Python 3.11 environment runs the same pytest suite directly. Its initial PyArrow required a newer NumPy, causing two Parquet tests to fail. No shared test edits.
+- After installing the lockfile NumPy, pandas and PyArrow versions in the temporary environment, `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q tests/team` passed all 142 tests. Host Torch warned about its NumPy bridge in one selector test.
+- Local hardware: Ubuntu 24.04, two RTX 3080 Ti GPUs, 12 GiB each, driver 565.57.01. Pilot uses one GPU. Available hours are unconfirmed.
+- Training updates executed: 0. Credits spent: 0. No measured training time, loss, throughput, peak memory, checkpoint, W&B run, or teleop episodes from this work.
+
+## Handoff
+
+Policy owner: confirm W&B entity/project, visibility, pilot minutes and local GPU slot on #3. After approval, benchmark locally and verify checkpoint plus processors in a fresh process on a recorded observation (one finite 8-value action). Publish a checked model SHA for the separate evaluation server. Evaluation owns Isaac Sim rollout. Use a pinned curated dataset and agreed equal update budget for the full comparison.
