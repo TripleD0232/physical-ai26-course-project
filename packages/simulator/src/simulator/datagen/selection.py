@@ -93,6 +93,21 @@ SCRIPTED_POLICIES: dict[str, PolicyEntry] = {
             "and is never counted as a data collection method."
         ),
     ),
+    # Registered 2026-12-17 after review of PR #15 (Issue #6). "original" order is accepted by the class for
+    # paired dev checks but left out here, so baseline episodes cannot be saved under this name.
+    "sequence_variation": PolicyEntry(
+        factory=f"{VARIANTS_PACKAGE}.sequence_variation:SequenceVariationStateMachine",
+        tasks=(CUTLERY_TASK,),
+        params={
+            "order": ParamSpec(
+                str,
+                default="reverse_original",
+                choices=("reverse_original",),
+                help="Utensil order: reverse_original = fork first, then knife (the original does knife first).",
+            ),
+        },
+        description="Sequence variant: the team baseline with the two utensils handled in the other order.",
+    ),
 }
 
 

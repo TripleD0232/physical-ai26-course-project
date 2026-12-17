@@ -26,13 +26,13 @@ Do not combine `cutlery_baseline_train_v1` with `_p1` or `_p2`: v1 already conta
 | `cutlery_baseline_std_20261216_p1` | raw batch, part 1 | 53 | `1032924b207ee9b7f4e3f0a11b97eed2838eb5d0` | Source of v1; fine for smoke tests. |
 | `cutlery_baseline_std_20261216_p2` | raw batch, part 2 | 51 | `7b96fcd1609ac8b3ce07640dc9920ec6cce0dedb` | Source of v1. |
 | `pilot_fixcheck_original_s4001` | pilot (reach-fix check) | 12 | `72b76dd7869717035baf1e8316e2e41b07b22a6a` | Held-out check only; never train on it. |
-| `cutlery_teleop_collector01_20261216` | teleop, collector_01 | in progress | not uploaded | Not ready. Listed here once QA passes. |
 
 ### `cutlery_baseline_train_v1`: the baseline training set
 
 - **What it is:** every episode of baseline batch 1, part 1 then part 2, merged unchanged. Built by `scripts/team/build_dataset.py configs/datasets/builds/baseline_train_v1.yaml`, which downloads both parts at the revisions above, merges them, and checks every episode's length, task, actions and states against its source. The build manifest maps each episode to its source: episodes 0–52 are p1 episodes 0–52; episodes 53–103 are p2 episodes 0–50.
 - **How the episodes were made:** the team baseline policy, i.e. the course scripted state machine plus the reach fix (team/PROJECT.md). Start positions, lighting and task wording are drawn from the evaluation's own distribution. Only attempts that passed both the state machine's check and the official success check were saved (116 attempts → 104 episodes), and all 104 passed QA (`scripts/team/validate_dataset.py`).
 - **Format:** 60 fps, about 1,445 frames (24 s) per episode, 150,280 frames in all. Cameras `observation.images.front` and `observation.images.wrist` (480×640). `action` has 8 values: 7 absolute joint targets and 1 gripper command (docs/data_collection.md). `observation.state` has 9: the 7 joint positions and the 2 finger positions.
+- **Rejected by the newer `one_at_a_time` check (2026-12-17):** episodes 71, 81 and 96, where the fork moved 3–10 cm while the knife was handled. Exclude them when training (`episodes=[i for i in range(104) if i not in (71, 81, 96)]`); the next curated version will leave them out.
 - **Known quirk:** in 4 episodes the robot pushed the plate 1.1–5.6 cm (v1 episodes 69, 71, 89, 96 = p2 episodes 16, 18, 36, 43). They still succeed by the official rule, which measures from where the plate ends up. Keep them by default; drop them with `episodes=[...]` if you want only clean demonstrations.
 - **Splits:** none inside v1. Success is measured by simulation rollouts, not on held-out frames. For an offline validation loss use `pilot_fixcheck_original_s4001`.
 
@@ -43,6 +43,22 @@ The two halves of baseline batch 1, collected in parallel on 2026-12-16 (seeds 1
 ### `pilot_fixcheck_original_s4001`: the reach-fix check
 
 12 episodes recorded on 2026-12-15 to check the reach fix on fresh starts (seed 4001). Same policy and distribution as the baseline, but different starts and no overlap with v1, which is what makes it usable as a small held-out set. Too small to train on.
+
+## Planned and in progress
+
+Not ready for training until they have a row in the catalog above. The data owner posts on Issue #3 (policy) whenever a dataset gets a catalog row, so the policy owner only needs to follow #3 and this file.
+
+| Destination (`pai26NTUteam1/…`) | What | Owner | Seed | Status |
+|---|---|---|---|---|
+| `cutlery_teleop_collector01_20261216` | 10 keyboard teleop demos | TripleD0232 (collector_01) | 61001 | pilot under way |
+| `cutlery_teleop_collector02_<date>` | 10 keyboard teleop demos | ChanHungYu (collector_02) | 62001 | not started |
+| `cutlery_teleop_collector03_<date>` | 10 keyboard teleop demos | Joycelyn-Chen (collector_03) | 63001 | not started |
+| `cutlery_teleop_collector04_<date>` | 10 keyboard teleop demos | yrzheng0419 (collector_04) | 64001 | assigned |
+| `cutlery_teleop_collector05_<date>` | 10 keyboard teleop demos | lannight93816 (collector_05) | 65001 | assigned |
+| `cutlery_teleop_collector06_<date>` | 10 keyboard teleop demos | derickkeat (collector_06) | 66001 | after a working simulator |
+| `pilot_sequence_variation_20261217` | sequence-variant pilot clips for review | lannight93816 | 6001, 6002 | assigned |
+
+Teleop rules: `<date>` is the recording day (yyyymmdd); one batch per member, `--resume` on the same batch for later sessions; the seed is the batch's starting seed. Collector IDs 02 and 03 follow the Issue order and are confirmed when those members start.
 
 ## Naming
 

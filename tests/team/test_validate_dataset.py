@@ -54,13 +54,18 @@ def _episode(n=30, ep=0, start_index=0, **over):
     fork0, knife0 = over.pop("fork0", (7.05, 3.05, 0.75)), over.pop("knife0", (6.95, 3.15, 0.75))
     fork1, knife1 = over.pop("fork1", (6.88, 2.90, 0.75)), over.pop("knife1", (7.12, 2.90, 0.75))
     rows = []
+
+    def carried(p0, p1, i, lo, hi):  # moves (lifted 10 cm) only during frames [lo, hi), as the robot carries it
+        t = min(max((i - lo) / max(hi - lo - 1, 1), 0.0), 1.0)
+        p = np.add(np.multiply(1 - t, p0), np.multiply(t, p1))
+        return list(np.add(p, [0.0, 0.0, 0.10 if lo < i < hi - 1 else 0.0]))
+
     for i in range(n):
-        t = i / (n - 1)
         rows.append({
             "index": start_index + i, "episode_index": ep, "frame_index": i, "timestamp": i / 60, "task_index": 0,
             "action": [0.1] * 7 + [1.0], "observation.state": [0.0] * 9,
-            "object_position.fork": list(np.add(np.multiply(1 - t, fork0), np.multiply(t, fork1))),
-            "object_position.knife": list(np.add(np.multiply(1 - t, knife0), np.multiply(t, knife1))),
+            "object_position.fork": carried(fork0, fork1, i, n // 10, n // 2),
+            "object_position.knife": carried(knife0, knife1, i, n // 2 + 1, n - 1),
             "lighting.rect_light": [5000.0, 4500.0], "object_color.fork": [1.0, 0.4, 0.7],
         })
     df = pd.DataFrame(rows)
@@ -207,3 +212,58 @@ def test_validate_uses_the_logged_plate(tmp_path):
     assert fis["plate_source"] == "attempt_log" and fis["plate_moved_m"] == 0.12
     assert fis["fork_in"] is True
     json.dumps(records)
+
+
+
+
+def _timeline(double=False, knock=0.0, slide=0.0, n=1445):
+    """Scripted timeline: knife handled in frames 0-719, fork in 720-1444 (the original order)."""
+    fork = np.tile([7.05, 3.05, 0.75], (n, 1))
+    knife = np.tile([6.95, 3.15, 0.75], (n, 1))
+    knife[300:700, 0] += np.linspace(0, 0.17, 400)
+    knife[700:, 0] = knife[699, 0]
+    fork[1000:1400, 0] -= np.linspace(0, 0.17, 400)
+    fork[1400:, 0] = fork[1399, 0]
+    if double:
+        fork[300:700, 0] += np.linspace(0, 0.17, 400)
+        fork[700:, 0] = fork[699, 0]
+    if knock:
+        fork[400:, 1] += knock
+    if slide:
+        knife[1100:, 1] += slide
+    return {"fork": fork, "knife": knife}
+
+
+def test_scripted_timeline_constants_match_the_state_machine():
+    import ast
+    sm = (ROOT / "packages/simulator/src/simulator/datagen/state_machine/cutlery_arrangement.py").read_text()
+    durs = next(ast.literal_eval(n.value) for n in ast.parse(sm).body if isinstance(n, ast.Assign)
+                and getattr(n.targets[0], "id", "") == "_PHASE_DURATIONS_PER_OBJECT")
+    cfg = (ROOT / "packages/simulator/src/simulator/tasks/template/single_arm_franka_cfg.py").read_text()
+    assert "self.num_rerenders_on_reset = 5" in cfg
+    assert vd.FIRST_HALF_FRAMES == sum(durs) - 5 and vd.SCRIPTED_EPISODE_FRAMES == 2 * sum(durs) - 5
+
+
+def test_one_at_a_time_accepts_the_normal_timeline():
+    out = vd.one_at_a_time(_timeline())
+    assert out["ok"] and out["checked"] and out["first"] == "knife" and out["fork_moved_in_first_half_m"] == 0.0
+
+
+def test_one_at_a_time_rejects_a_double_grasp():
+    out = vd.one_at_a_time(_timeline(double=True))
+    assert not out["ok"]
+
+
+@pytest.mark.parametrize("knock,ok", [(0.019, True), (0.03, False)])
+def test_one_at_a_time_knock_threshold_is_two_cm(knock, ok):
+    assert vd.one_at_a_time(_timeline(knock=knock))["ok"] is ok
+
+
+def test_one_at_a_time_reports_but_does_not_judge_a_placed_utensil_moving():
+    out = vd.one_at_a_time(_timeline(slide=0.05))
+    assert out["ok"] and out["knife_moved_after_placed_m"] == 0.05
+
+
+def test_one_at_a_time_skips_teleop_lengths():
+    out = vd.one_at_a_time({o: p[:900] for o, p in _timeline(double=True).items()})
+    assert out["ok"] and not out["checked"]
