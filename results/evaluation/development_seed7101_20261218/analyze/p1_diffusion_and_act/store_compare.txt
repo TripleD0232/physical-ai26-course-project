@@ -1,0 +1,163 @@
+Store   : stores/cutlery_baseline_std_20261216_p1
+Spec    : object_pose
+Rollout : rollout_seed7101  (eval/cutlery_arrangement_eval.py, seed 7101)
+Runs    : 50 finished, 8 succeeded
+
+[fork] your area x=7.000..7.100 y=3.000..3.100, cell 0.03333 x 0.03333, 3x3 cells, >= 3 episodes each
+  covered: 8/9 sampled cells, 46/50 runs (92%)
+  success: 8/46 covered vs 0/4 not covered
+
+[knife] your area x=6.900..7.000 y=3.100..3.200, cell 0.03333 x 0.03333, 3x3 cells, >= 3 episodes each
+  covered: 9/9 sampled cells, 50/50 runs (100%)
+  success: 8/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: object_pose): 46/50 runs (92%)
+  success 8/46 in distribution vs 0/4 outside
+
+Record more episodes here (1 more at least; cells with failed rollout runs first):
+  fork cell (i=0, j=1) x=[7.000, 7.033] y=[3.033, 3.067] centre (7.017, 3.050): has 2, needs 1 more; 4 rollout run(s) started here, 4 failed
+
+WARNING   'fork': 1 of 9 sampled cell(s) are not covered by the dataset (4 run(s), 4 failed)  [fork/cell/(0, 1)]
+
+RESULT: the dataset does NOT cover every rollout run; see above
+
+================================================================================
+
+Store   : stores/cutlery_baseline_std_20261216_p1
+Spec    : object_pose
+Rollout : rollout_seed7101  (eval/cutlery_arrangement_eval.py, seed 7101)
+Runs    : 50 finished, 2 succeeded
+
+[fork] your area x=7.000..7.100 y=3.000..3.100, cell 0.03333 x 0.03333, 3x3 cells, >= 3 episodes each
+  covered: 8/9 sampled cells, 46/50 runs (92%)
+  success: 2/46 covered vs 0/4 not covered
+
+[knife] your area x=6.900..7.000 y=3.100..3.200, cell 0.03333 x 0.03333, 3x3 cells, >= 3 episodes each
+  covered: 9/9 sampled cells, 50/50 runs (100%)
+  success: 2/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: object_pose): 46/50 runs (92%)
+  success 2/46 in distribution vs 0/4 outside
+
+Record more episodes here (1 more at least; cells with failed rollout runs first):
+  fork cell (i=0, j=1) x=[7.000, 7.033] y=[3.033, 3.067] centre (7.017, 3.050): has 2, needs 1 more; 4 rollout run(s) started here, 4 failed
+
+WARNING   'fork': 1 of 9 sampled cell(s) are not covered by the dataset (4 run(s), 4 failed)  [fork/cell/(0, 1)]
+
+RESULT: the dataset does NOT cover every rollout run; see above
+
+================================================================================
+
+Store   : stores/cutlery_baseline_std_20261216_p1
+Spec    : image_augmentation
+Rollout : rollout_seed7101  (eval/cutlery_arrangement_eval.py, seed 7101)
+Runs    : 50 finished, 8 succeeded
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K, 3x3 cells, >= 3 episodes each
+  covered: 43/50 runs (86%)
+  success: 7/43 covered vs 1/7 not covered
+
+In distribution (covered on every axis: image_augmentation): 43/50 runs (86%)
+  success 7/43 in distribution vs 1/7 outside
+
+Lighting: where to record more episodes:
+  rect_light: record more episodes with intensity 4333.33..6166.67 and 4166.67..5333.33 K (has 2, needs 3; 7 run(s), 6 failed)
+
+WARNING   'rect_light': 7 run(s) started with lighting the dataset does not cover (6 failed)  [rect_light/cell/(1, 1)]
+
+RESULT: the dataset does NOT cover every rollout run; see above
+
+================================================================================
+
+Store   : stores/cutlery_baseline_std_20261216_p1
+Spec    : image_augmentation
+Rollout : rollout_seed7101  (eval/cutlery_arrangement_eval.py, seed 7101)
+Runs    : 50 finished, 2 succeeded
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K, 3x3 cells, >= 3 episodes each
+  covered: 43/50 runs (86%)
+  success: 1/43 covered vs 1/7 not covered
+
+In distribution (covered on every axis: image_augmentation): 43/50 runs (86%)
+  success 1/43 in distribution vs 1/7 outside
+
+Lighting: where to record more episodes:
+  rect_light: record more episodes with intensity 4333.33..6166.67 and 4166.67..5333.33 K (has 2, needs 3; 7 run(s), 6 failed)
+
+WARNING   'rect_light': 7 run(s) started with lighting the dataset does not cover (6 failed)  [rect_light/cell/(1, 1)]
+
+RESULT: the dataset does NOT cover every rollout run; see above
+
+================================================================================
+
+Store   : stores/cutlery_baseline_std_20261216_p1
+Spec    : object_property
+Rollout : rollout_seed7101  (eval/cutlery_arrangement_eval.py, seed 7101)
+Runs    : 50 finished, 8 succeeded
+
+[fork] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "fork" (name)                   26 / 20   seen    7/24
+  "pink object" (color)           27 / 20   seen    1/26
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 8/50 seen vs 0/0 unseen or unrecognized references
+
+[knife] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "knife" (name)                  26 / 20   seen    7/24
+  "orange object" (color)         27 / 20   seen    1/26
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 8/50 seen vs 0/0 unseen or unrecognized references
+
+In distribution (covered on every axis: object_property): 50/50 runs (100%)
+  success 8/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/cutlery_baseline_std_20261216_p1
+Spec    : object_property
+Rollout : rollout_seed7101  (eval/cutlery_arrangement_eval.py, seed 7101)
+Runs    : 50 finished, 2 succeeded
+
+[fork] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "fork" (name)                   26 / 20   seen    1/24
+  "pink object" (color)           27 / 20   seen    1/26
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 2/50 seen vs 0/0 unseen or unrecognized references
+
+[knife] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "knife" (name)                  26 / 20   seen    1/24
+  "orange object" (color)         27 / 20   seen    1/26
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 2/50 seen vs 0/0 unseen or unrecognized references
+
+In distribution (covered on every axis: object_property): 50/50 runs (100%)
+  success 2/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : rollout_seed7101
+Specs   : object_pose, object_pose, image_augmentation, image_augmentation, object_property, object_property
+
+In distribution on every axis (object_pose, image_augmentation, object_property): 41/50 runs (82%)
+  success 7/41 in distribution vs 1/9 outside
+
+RESULT: the dataset does NOT cover every rollout run on every axis
+
+Findings written to stores/cutlery_baseline_std_20261216_p1/findings/
+Figures written to stores/cutlery_baseline_std_20261216_p1/figures/compare/ (6):
+  stores/cutlery_baseline_std_20261216_p1/figures/compare/object_pose__rollout_seed7101__fork.png
+  stores/cutlery_baseline_std_20261216_p1/figures/compare/object_pose__rollout_seed7101__knife.png
+  stores/cutlery_baseline_std_20261216_p1/figures/compare/object_pose__rollout_seed7101__fork.png
+  stores/cutlery_baseline_std_20261216_p1/figures/compare/object_pose__rollout_seed7101__knife.png
+  stores/cutlery_baseline_std_20261216_p1/figures/compare/image_augmentation__rollout_seed7101__rect_light.png
+  stores/cutlery_baseline_std_20261216_p1/figures/compare/image_augmentation__rollout_seed7101__rect_light.png

@@ -89,7 +89,7 @@ def tcp_figure(runs: dict[str, list[dict]], out: Path, n: int = 8) -> bool:
     have = {k: v for k, v in have.items() if v}
     if not have:
         return False
-    fig, axes = plt.subplots(1, len(have), figsize=(4.2 * len(have), 4.4), squeeze=False)
+    fig, axes = plt.subplots(1, len(have), figsize=(4.2 * len(have), 4.4), squeeze=False, sharex=True, sharey=True)
     for ax, (lab, eps) in zip(axes[0], have.items()):
         g = eps[0]["geometry"]
         side, half = g.get("side_offset_m", 0.12), g.get("half_size_m", 0.05)
