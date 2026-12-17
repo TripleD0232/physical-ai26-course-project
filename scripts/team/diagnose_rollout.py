@@ -9,6 +9,7 @@ episode, keyed by the same global episode index:
 
 - per object (fork, knife): closest gripper-TCP distance (ee_frame end_effector: panda_hand + 10.34 cm), highest lift above its start height, first step it moved,
   its last position before the episode ended (relative to the plate) and whether that was inside its target square;
+- the front camera's first and last frame of every episode, ``<timestamp>_frames/ep<NNN>_{start,end}.png``;
 - the plate's drift, the end step, and a ``stage`` per object:
   ``not_reached`` (TCP never within REACH_M and the object never moved MOVE_M), ``reached`` (never lifted LIFT_M), ``lifted`` (ended outside its target),
   ``placed`` (ended inside it), ``off_table`` (ended below the table top).
@@ -42,6 +43,7 @@ class Tracker:
         self.side, self.half = float(term["side_offset"]), float(term["half_size"])
         self.hand = 0 if "ee_frame" in env.scene.keys() else None  # target frame 0 is end_effector (the TCP)
         self.episode_start = 0
+        self.frame_dir: Path | None = None
 
     def _state(self):
         s = self.env.scene
@@ -49,10 +51,18 @@ class Tracker:
         st["hand"] = None if self.hand is None else s["ee_frame"].data.target_pos_w[:, self.hand].clone()
         return st
 
-    def start(self, episode_start: int):
+    @staticmethod
+    def _front(obs):
+        img = (obs or {}).get("policy", {}).get("front") if isinstance(obs, dict) else None
+        return None if img is None else img.clone()
+
+    def start(self, episode_start: int, obs=None):
         import torch
 
         self.episode_start = episode_start
+        self.start_img = self._front(obs)
+        self.last_img = self.start_img
+        self.end_img = [None] * self.env.num_envs
         n = self.env.num_envs
         self.start_state = self._state()
         self.last = self.start_state
@@ -62,7 +72,7 @@ class Tracker:
         self.max_lift = {o: torch.zeros(n, device=self.env.device) for o in OBJECTS}
         self.first_move = {o: [None] * n for o in OBJECTS}
 
-    def after_step(self, terminated, truncated):
+    def after_step(self, terminated, truncated, obs=None):
         import torch
 
         now = self._state()
@@ -83,13 +93,16 @@ class Tracker:
             if d and self.ended[e] is None:
                 self.ended[e] = (self.steps, {k: (None if v is None else v[e].tolist()) for k, v in self.last.items()},
                                  bool(terminated[e]))
+                self.end_img[e] = None if self.last_img is None else self.last_img[e].clone()
         self.last = now
+        self.last_img = self._front(obs)
 
     def record(self, slot: int) -> dict:
         if self.ended[slot] is None:  # still running when the round stopped (aborted)
             self.ended[slot] = (self.steps, {k: (None if v is None else v[slot].tolist()) for k, v in self.last.items()},
                                 False)
         step, last, terminated = self.ended[slot]
+        self._save_frames(slot)
         plate, start_plate = last["plate"], self.start_state["plate"][slot].tolist()
         out = {"end_step": step, "end_s": round(step * self.env.step_dt, 2), "terminated": terminated,
                "plate_drift_m": round(_dist2(plate, start_plate), 4), "objects": {}}
@@ -119,6 +132,25 @@ class Tracker:
         return out
 
 
+    def _save_frames(self, slot: int) -> None:
+        if self.frame_dir is None:
+            return
+        try:
+            import numpy as np
+            from PIL import Image
+
+            end = self.end_img[slot] if self.end_img[slot] is not None else (
+                None if self.last_img is None else self.last_img[slot])
+            for tag, img in (("start", None if self.start_img is None else self.start_img[slot]), ("end", end)):
+                if img is None:
+                    continue
+                a = img.detach().float().cpu().numpy()
+                a = (a * 255.0 if a.max() <= 1.0 else a).clip(0, 255).astype(np.uint8)
+                Image.fromarray(a[..., :3]).save(self.frame_dir / f"ep{self.episode_start + slot:03d}_{tag}.png")
+        except Exception as exc:  # frames are a convenience; never stop the rollout for them
+            print(f"[diagnose] frame not saved: {exc}", flush=True)
+
+
 def _dist2(a, b) -> float:
     return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
 
@@ -141,16 +173,23 @@ def main() -> None:
 
             def tracked_step(actions):
                 result = step(actions)
-                box["tracker"].after_step(result[2], result[3])
+                try:
+                    box["tracker"].after_step(result[2], result[3], result[0])
+                except Exception as exc:  # diagnostics must never change the official rollout
+                    if not box.get("warned"):
+                        print(f"[diagnose] tracking failed, diagnostics incomplete: {exc!r}", flush=True)
+                        box["warned"] = True
                 return result
 
             env.step = tracked_step
-        box["tracker"].start(episode_start)
+        box["tracker"].start(episode_start, out[0] if isinstance(out, tuple) else None)
         return out
 
     def open_rollout_log(env_cfg, task_id, env):
         writer = open_log(env_cfg, task_id, env)
         path = writer.path.with_suffix(".diag.jsonl")
+        box["tracker"].frame_dir = writer.path.parent / f"{writer.path.stem}_frames"
+        box["tracker"].frame_dir.mkdir(exist_ok=True)
         diag = path.open("w")
         diag.write(json.dumps({"type": "header", "rollout_log": writer.path.name, "reach_m": REACH_M, "lift_m": LIFT_M,
                                "move_m": MOVE_M, "table_top_z": TABLE_TOP_Z, "hand_point": "tcp",
@@ -161,8 +200,11 @@ def main() -> None:
         def write(episode, status, factors, instruction=None):
             write_episode(episode, status, factors, instruction)
             t = box["tracker"]
-            diag.write(json.dumps({"type": "episode", "episode": episode, "status": status,
-                                   **t.record(episode - t.episode_start)}) + "\n")
+            try:
+                rec = t.record(episode - t.episode_start)
+            except Exception as exc:  # noqa: BLE001 - keep the official log going
+                rec = {"error": repr(exc)}
+            diag.write(json.dumps({"type": "episode", "episode": episode, "status": status, **rec}) + "\n")
 
         writer.write_episode = write
         writer.flush = lambda: (flush(), diag.flush())

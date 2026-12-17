@@ -448,6 +448,10 @@ def run_all(cfg: dict, config_path: Path, run_dir: Path, model_dir: Path | None,
                 if diag.is_file():
                     shutil.copyfile(diag, run_dir / f"diagnostics_seed{seed}.jsonl")
                     run["diagnostics_copy"] = f"diagnostics_seed{seed}.jsonl"
+                frames = log.parent / f"{log.stem}_frames"
+                if frames.is_dir():
+                    shutil.copytree(frames, run_dir / f"frames_seed{seed}")
+                    run["frames_copy"] = f"frames_seed{seed}"
                 if header.get("seed") != seed:
                     manifest["errors"].append(f"seed {seed}: log header seed is {header.get('seed')!r}")
                 if header.get("eval_sha256") not in (None, task_sha):
