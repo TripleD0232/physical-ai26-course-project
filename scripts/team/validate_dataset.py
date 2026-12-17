@@ -12,8 +12,8 @@ gripper in [-1, 1]), state (finite), cameras (first and last frame of every vide
 start_in_box (first recorded object positions inside the config's start box, standard or targeted, within
 ``START_TOLERANCE_M``), final_in_squares (official success recomputed from the last recorded positions, with the
 plate where it ended, as the evaluation does: its final position from the attempt log when the episodes and accepted
-attempts pair up, else its fixed start), one_at_a_time (while one utensil is carried, the other moves at most ``OTHER_MOVE_MAX_M``; rejects double grasps
-and knocks, team decision 2026-12-17), lighting (inside the evaluation ranges), colors_constant and task_text (one of the
+attempts pair up, else its fixed start), one_at_a_time (never both utensils carried at once, and neither moved more than ``OTHER_MOVE_MAX_M`` before its own
+first carry: rejects double grasps and knocks, team decision 2026-12-17), lighting (inside the evaluation ranges), colors_constant and task_text (one of the
 task's phrasings). An episode is ``accepted`` when every check passes. ``qa_summary.json`` holds the dataset
 checks (format version, fps, required features), the counts, failures by check, and the reconciliation with the
 attempt logs (accepted attempts = saved episodes; start positions agree in order).
@@ -52,9 +52,9 @@ CODEBASE_VERSION = "v3.0"
 FPS = 60
 ACTION_DIM = 8
 START_TOLERANCE_M = 0.01  # objects may settle during the 5 frames skipped after each reset
-# one_at_a_time (team decision 2026-12-17, team/PROJECT.md): while one utensil is carried (lifted more than
-# CARRY_LIFT_M above its first recorded height), the other may move at most OTHER_MOVE_MAX_M in xy. Catches a
-# double grasp (both lifted together) and knocking the other utensil during a carry.
+# one_at_a_time (team decision 2026-12-17, team/PROJECT.md): no frame with both utensils carried (lifted more than
+# CARRY_LIFT_M above their first recorded height): a double grasp; and no utensil moved more than OTHER_MOVE_MAX_M
+# in xy before its own first carry: knocked while waiting.
 CARRY_LIFT_M = 0.03
 OTHER_MOVE_MAX_M = 0.02
 BLANK_STD = 1e-3
@@ -111,25 +111,25 @@ def task_texts() -> set[str]:
 
 
 def one_at_a_time(pos: dict[str, np.ndarray]) -> dict:
-    """pos: {"fork": (n, 3), "knife": (n, 3)} per-frame positions. For each carry segment of one utensil (frames lifted
-    more than CARRY_LIFT_M above its first height), the other's largest xy move from where it was when the carry began."""
-    worst = {}
-    for o, other in (("fork", "knife"), ("knife", "fork")):
-        lifted = pos[o][:, 2] - pos[o][0, 2] > CARRY_LIFT_M
-        moved, i, n = 0.0, 0, len(lifted)
-        while i < n:
-            if not lifted[i]:
-                i += 1
-                continue
-            j = i
-            while j < n and lifted[j]:
-                j += 1
-            ref = pos[other][i, :2]
-            moved = max(moved, float(np.linalg.norm(pos[other][i:j, :2] - ref, axis=1).max()))
-            i = j
-        worst[f"{other}_moved_while_{o}_carried_m"] = round(moved, 4)
-    return {"ok": all(v <= OTHER_MOVE_MAX_M for v in worst.values()), **worst}
-
+    """pos: {"fork": (n, 3), "knife": (n, 3)} per-frame positions. A utensil counts as carried while it is more than
+    CARRY_LIFT_M above its first recorded height. Rejects (a) both utensils carried in the same frame (double grasp)
+    and (b) a utensil moving more than OTHER_MOVE_MAX_M in xy before its own first carry (knocked while waiting).
+    Movement of a utensil after it was placed is reported (``moved_after_placed_m``), not judged."""
+    lifted = {o: pos[o][:, 2] - pos[o][0, 2] > CARRY_LIFT_M for o in pos}
+    both = int(np.sum(lifted["fork"] & lifted["knife"]))
+    waiting, after = {}, {}
+    for o in pos:
+        idx = np.flatnonzero(lifted[o])
+        first = int(idx[0]) if idx.size else len(lifted[o])
+        before = pos[o][:first, :2]
+        waiting[o] = round(float(np.linalg.norm(before - pos[o][0, :2], axis=1).max()) if len(before) else 0.0, 4)
+        if idx.size and idx[-1] + 1 < len(lifted[o]):
+            rest = pos[o][idx[-1] + 1:, :2]
+            after[o] = round(float(np.linalg.norm(rest - rest[0], axis=1).max()), 4)
+        else:
+            after[o] = 0.0
+    ok = both == 0 and all(v <= OTHER_MOVE_MAX_M for v in waiting.values())
+    return {"ok": ok, "frames_both_carried": both, "moved_while_waiting_m": waiting, "moved_after_placed_m": after}
 
 def check_episode(ep: "pd.DataFrame", fps: int, boxes, video_frames=None, tasks: dict[int, str] | None = None,  # noqa: F821
                   plate_xy: tuple[float, float] | None = None) -> dict:

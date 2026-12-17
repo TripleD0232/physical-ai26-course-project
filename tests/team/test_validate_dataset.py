@@ -54,13 +54,18 @@ def _episode(n=30, ep=0, start_index=0, **over):
     fork0, knife0 = over.pop("fork0", (7.05, 3.05, 0.75)), over.pop("knife0", (6.95, 3.15, 0.75))
     fork1, knife1 = over.pop("fork1", (6.88, 2.90, 0.75)), over.pop("knife1", (7.12, 2.90, 0.75))
     rows = []
+
+    def carried(p0, p1, i, lo, hi):  # moves (lifted 10 cm) only during frames [lo, hi), as the robot carries it
+        t = min(max((i - lo) / max(hi - lo - 1, 1), 0.0), 1.0)
+        p = np.add(np.multiply(1 - t, p0), np.multiply(t, p1))
+        return list(np.add(p, [0.0, 0.0, 0.10 if lo < i < hi - 1 else 0.0]))
+
     for i in range(n):
-        t = i / (n - 1)
         rows.append({
             "index": start_index + i, "episode_index": ep, "frame_index": i, "timestamp": i / 60, "task_index": 0,
             "action": [0.1] * 7 + [1.0], "observation.state": [0.0] * 9,
-            "object_position.fork": list(np.add(np.multiply(1 - t, fork0), np.multiply(t, fork1))),
-            "object_position.knife": list(np.add(np.multiply(1 - t, knife0), np.multiply(t, knife1))),
+            "object_position.fork": carried(fork0, fork1, i, n // 10, n // 2),
+            "object_position.knife": carried(knife0, knife1, i, n // 2 + 1, n - 1),
             "lighting.rect_light": [5000.0, 4500.0], "object_color.fork": [1.0, 0.4, 0.7],
         })
     df = pd.DataFrame(rows)
@@ -209,8 +214,10 @@ def test_validate_uses_the_logged_plate(tmp_path):
     json.dumps(records)
 
 
-def _carry(n=40, double=False, knock=0.0):
-    """Fork carried in frames 10-19, knife in 25-34; with double the knife rides along with the fork."""
+
+def _carry(n=40, double=False, knock=0.0, slide=0.0):
+    """Fork carried in frames 10-19, knife in 25-34. double: the knife rides along with the fork. knock: the knife is
+    pushed in y at frame 15, before its own carry. slide: the fork slides in x after it was placed (frame 30 on)."""
     fork = np.tile([7.05, 3.05, 0.75], (n, 1))
     knife = np.tile([6.95, 3.15, 0.75], (n, 1))
     fork[10:20, 2] += 0.10
@@ -219,26 +226,31 @@ def _carry(n=40, double=False, knock=0.0):
     knife[25:35, 2] += 0.10
     if double:
         knife[10:20, 2] += 0.10
-        knife[10:20, 0] -= np.linspace(0, 0.15, 10)
-        knife[20:, 0] = knife[19, 0]
     if knock:
         knife[15:, 1] += knock
+    if slide:
+        fork[30:, 0] += slide
     return {"fork": fork, "knife": knife}
 
 
 def test_one_at_a_time_accepts_separate_carries():
     out = vd.one_at_a_time(_carry())
-    assert out["ok"] and out["knife_moved_while_fork_carried_m"] == 0.0
+    assert out["ok"] and out["frames_both_carried"] == 0 and out["moved_while_waiting_m"]["knife"] == 0.0
 
 
 def test_one_at_a_time_rejects_a_double_grasp():
     out = vd.one_at_a_time(_carry(double=True))
-    assert not out["ok"] and out["knife_moved_while_fork_carried_m"] > 0.1
+    assert not out["ok"] and out["frames_both_carried"] == 10
 
 
 @pytest.mark.parametrize("knock,ok", [(0.019, True), (0.03, False)])
-def test_one_at_a_time_threshold_is_two_cm(knock, ok):
+def test_one_at_a_time_knock_threshold_is_two_cm(knock, ok):
     assert vd.one_at_a_time(_carry(knock=knock))["ok"] is ok
+
+
+def test_one_at_a_time_reports_but_does_not_judge_a_placed_utensil_moving():
+    out = vd.one_at_a_time(_carry(slide=0.05))
+    assert out["ok"] and out["moved_after_placed_m"]["fork"] == 0.05
 
 
 def test_one_at_a_time_runs_in_check_episode():
