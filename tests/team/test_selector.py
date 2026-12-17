@@ -109,7 +109,7 @@ def test_selector_example_only_delegates_to_the_original():
     [
         ("bogus_policy", None, "unknown scripted policy 'bogus_policy'"),
         ("Bad-Name", None, "invalid scripted policy name"),
-        ("trajectory_variation", None, "unknown scripted policy"),  # pending until registered
+        ("grasp_variation", None, "unknown scripted policy"),  # pending until registered
         ("selector_example", '{"x": 1}', "does not accept"),
         ("selector_example", "not json", "not valid JSON"),
         ("selector_example", "[1, 2]", "must be a JSON object"),

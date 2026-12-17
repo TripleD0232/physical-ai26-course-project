@@ -68,7 +68,7 @@ def test_a_complete_approved_copy_is_valid():
         ({"destination": "no-slash"}, "Hugging Face dataset repo ID"),
         ({"collector": "Alice Wang"}, "neutral collector ID"),
         ({"policy": "bogus"}, "unknown policy"),
-        ({"policy": "trajectory_variation"}, "not registered yet"),
+        ({"policy": "grasp_variation"}, "not registered yet"),
         ({"parameters": {"lift_offset_m": 0.02}}, "does not accept"),
         ({"status": "running"}, "status must be"),
         ({"extra_flag": "--headless"}, "unknown field"),

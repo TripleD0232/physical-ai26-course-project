@@ -1,0 +1,13 @@
+# Curated baseline training set v2 = v1 without the 3 episodes the one_at_a_time QA check rejects
+# (team decision 2026-12-17: drop behaviour we don't want the policy to learn).
+# Excluded p2 episodes 18, 28, 43 = v1 episodes 71, 81, 96 (fork knocked while the knife was handled).
+name: baseline_train_v2
+output: pai26NTUteam1/cutlery_baseline_train_v2
+sources:
+  - repo_id: pai26NTUteam1/cutlery_baseline_std_20261216_p1
+    revision: 1032924b207ee9b7f4e3f0a11b97eed2838eb5d0
+    episodes: 53
+  - repo_id: pai26NTUteam1/cutlery_baseline_std_20261216_p2
+    revision: 7b96fcd1609ac8b3ce07640dc9920ec6cce0dedb
+    episodes: 51
+    exclude: [18, 28, 43]

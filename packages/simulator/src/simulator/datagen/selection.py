@@ -93,6 +93,44 @@ SCRIPTED_POLICIES: dict[str, PolicyEntry] = {
             "and is never counted as a data collection method."
         ),
     ),
+    # Registered 2026-12-17 after review of PR #15 (Issue #6). "original" order is accepted by the class for
+    # paired dev checks but left out here, so baseline episodes cannot be saved under this name.
+    "sequence_variation": PolicyEntry(
+        factory=f"{VARIANTS_PACKAGE}.sequence_variation:SequenceVariationStateMachine",
+        tasks=(CUTLERY_TASK,),
+        params={
+            "order": ParamSpec(
+                str,
+                default="reverse_original",
+                choices=("reverse_original",),
+                help="Utensil order: reverse_original = fork first, then knife (the original does knife first).",
+            ),
+        },
+        description="Sequence variant: the team baseline with the two utensils handled in the other order.",
+    ),
+    "trajectory_variation": PolicyEntry(
+        factory=f"{VARIANTS_PACKAGE}.trajectory_variation:TrajectoryVariationStateMachine",
+        tasks=(CUTLERY_TASK,),
+        params={
+            "lift_offset_low_m": ParamSpec(
+                float,
+                default=0.0,
+                low=-0.05,
+                high=0.03,
+                unit=" m",
+                help="Lower bound of the per-episode carry-height offset added to the lift and transport targets.",
+            ),
+            "lift_offset_high_m": ParamSpec(
+                float,
+                default=0.0,
+                low=-0.05,
+                high=0.03,
+                unit=" m",
+                help="Upper bound of the offset; equal to the lower bound for one fixed offset.",
+            ),
+        },
+        description="Trajectory variant: the team baseline with a per-episode carry-height offset after the grasp.",
+    ),
 }
 
 
