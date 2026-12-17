@@ -22,7 +22,8 @@ during phase 4 (target = plate + 0.2 m + offset); in phase 3 it mainly tilts the
 reach cap is active. The measured peak height and path length are logged so the pilot shows the real effect.
 
 Logged per attempt through ``episode_info()``: the bounds, the RNG episode and seed, each env's sampled offset,
-and per utensil the peak end-effector height (env frame) and the end-effector path length over phases 3-4.
+and per utensil the peak end-effector height (env frame), the end-effector height at the end of the transport
+phase (the carry height over the plate, which the offset sets directly) and the path length over phases 3-4.
 Measurements only read simulator state.
 
 Bounds: the offset is limited to ``LIFT_OFFSET_LIMITS_M`` (+-0.05 m). Lower carries approach the release height
@@ -159,10 +160,13 @@ class TrajectoryVariationStateMachine(CutleryArrangementStateMachine):
             "rng_seed": None if self._rng is None or self._rng.episode < 0 else self._rng.seed,
             "lift_offset_m": None if self._offset is None else _round_list(self._offset),
             "peak_ee_z_m": {},
+            "transport_end_ee_z_m": {},
             "carry_path_m": {},
         }
         for obj, peak in self._peak_z.items():
             info["peak_ee_z_m"][obj] = _round_list(peak)
+        for obj, z in self._transport_end_z.items():
+            info["transport_end_ee_z_m"][obj] = _round_list(z)
         for obj, path in self._path_len.items():
             info["carry_path_m"][obj] = _round_list(path)
         return info
@@ -201,6 +205,7 @@ class TrajectoryVariationStateMachine(CutleryArrangementStateMachine):
         self._peak_z: dict[str, torch.Tensor] = {}
         self._path_len: dict[str, torch.Tensor] = {}
         self._last_ee: dict[str, torch.Tensor] = {}
+        self._transport_end_z: dict[str, torch.Tensor] = {}
 
     def _measure(self, env) -> None:
         if self._episode_done:
@@ -219,3 +224,5 @@ class TrajectoryVariationStateMachine(CutleryArrangementStateMachine):
             self._peak_z[obj] = z.clone()
             self._path_len[obj] = torch.zeros_like(z)
         self._last_ee[obj] = ee
+        if phase == TRANSPORT_PHASE:
+            self._transport_end_z[obj] = z.clone()  # overwritten every step: the last one is the end height

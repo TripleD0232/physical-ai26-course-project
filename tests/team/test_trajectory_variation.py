@@ -297,9 +297,12 @@ def test_episode_info_is_json_and_measures_the_carry(mods, monkeypatch):
     assert info["policy"] == "trajectory_variation"
     assert info["lift_offset_m"] == [0.04, 0.04]
     assert info["rng_episode"] == 0 and isinstance(info["rng_seed"], int)
-    assert set(info["peak_ee_z_m"]) == set(info["carry_path_m"]) == {"fork", "knife"}
+    for key in ("peak_ee_z_m", "transport_end_ee_z_m", "carry_path_m"):
+        assert set(info[key]) == {"fork", "knife"}
     for obj in ("fork", "knife"):
         for z0, z1 in zip(base["peak_ee_z_m"][obj], info["peak_ee_z_m"][obj]):
+            assert z1 == pytest.approx(z0 + 0.04, abs=2e-4)
+        for z0, z1 in zip(base["transport_end_ee_z_m"][obj], info["transport_end_ee_z_m"][obj]):
             assert z1 == pytest.approx(z0 + 0.04, abs=2e-4)
         assert all(p > 0 for p in info["carry_path_m"][obj])
 
@@ -311,6 +314,7 @@ def test_reset_clears_the_episode_and_draws_anew(mods, monkeypatch):
     sm.reset()
     cleared = sm.episode_info()
     assert cleared["lift_offset_m"] is None and cleared["peak_ee_z_m"] == {} and cleared["carry_path_m"] == {}
+    assert cleared["transport_end_ee_z_m"] == {}
     assert cleared["rng_episode"] == 1
     assert not sm.is_episode_done and sm._event == 0 and sm._current_object_idx == 0
     run_episode(sm, env)
