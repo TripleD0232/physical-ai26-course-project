@@ -60,6 +60,7 @@ def _cfg(path=DEV, **changes):
     cfg = copy.deepcopy(evaluate.load(path))
     cfg.update(status="approved", policy_type="lerobot-act",
                checkpoint={"repo_id": "pai-test/baseline_act", "revision": REV})
+    cfg["evaluation"]["num_envs"] = 1  # exact-flag tests must not follow the committed throughput setting
     for k, v in changes.items():
         if k in evaluate.EVAL_KEYS:
             cfg["evaluation"][k] = v
