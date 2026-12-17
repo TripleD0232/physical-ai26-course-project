@@ -7,6 +7,8 @@ General shell (LeRobot 0.4.4). Each source is downloaded at its pinned Hub revis
 ``<work>/<output repo id>``, and checked: episode count per source, frame count, features, and for every output
 episode its length, task, actions and states equal to the source episode's. ``<work>/<name>_manifest.json`` maps each
 output episode to its source (repo ID, revision, source episode index), the episode identity of team/INTERFACES.md.
+A source may list ``exclude``: source episode indices to leave out (LeRobot's ``delete_episodes`` makes a filtered
+copy under ``<work>/filtered`` first); the manifest keeps the original source indices.
 ``--push`` uploads the verified result privately (creates the ``v3.0`` tag); without it nothing leaves the machine.
 Sources are only read. Exit code 0 when verified (and pushed), 1 on a failed check, 2 for a bad config.
 """
@@ -36,12 +38,18 @@ def load_config(path: str | Path) -> dict:
         raise ValueError("sources must not be empty")
     seen = set()
     for s in cfg["sources"]:
-        if set(s) != {"repo_id", "revision", "episodes"}:
-            raise ValueError(f"each source needs exactly repo_id, revision, episodes: {s}")
+        if not {"repo_id", "revision", "episodes"} <= set(s) <= {"repo_id", "revision", "episodes", "exclude"}:
+            raise ValueError(f"each source needs repo_id, revision, episodes (and optionally exclude): {s}")
         if len(str(s["revision"])) != 40:
             raise ValueError(f"revision must be a full 40-character commit: {s['repo_id']}")
         if not isinstance(s["episodes"], int) or s["episodes"] < 1:
             raise ValueError(f"episodes must be a positive integer: {s['repo_id']}")
+        ex = s.get("exclude", [])
+        if (not isinstance(ex, list) or not all(isinstance(i, int) and not isinstance(i, bool) for i in ex)
+                or len(set(ex)) != len(ex) or any(not 0 <= i < s["episodes"] for i in ex)):
+            raise ValueError(f"exclude must be distinct episode indices within 0..episodes-1: {s['repo_id']}")
+        if len(ex) >= s["episodes"]:
+            raise ValueError(f"exclude leaves no episodes: {s['repo_id']}")
         if s["repo_id"] in seen or s["repo_id"] == cfg["output"]:
             raise ValueError(f"duplicate source or source equals output: {s['repo_id']}")
         seen.add(s["repo_id"])
@@ -52,7 +60,10 @@ def lineage(sources: list[dict]) -> list[dict]:
     """Output episode i -> (source repo ID, revision, source episode index), in config order."""
     out = []
     for s in sources:
+        skip = set(s.get("exclude", []))
         for k in range(s["episodes"]):
+            if k in skip:
+                continue
             out.append({"episode_index": len(out), "source_repo_id": s["repo_id"],
                         "source_revision": s["revision"], "source_episode_index": k})
     return out
@@ -69,7 +80,8 @@ def verify(merged, sources: dict, lin: list[dict]) -> list[str]:
     errors = []
     if merged.meta.total_episodes != len(lin):
         errors.append(f"episodes {merged.meta.total_episodes} != {len(lin)}")
-    want_frames = sum(ds.meta.total_frames for ds in sources.values())
+    want_frames = sum(int(len(_episode_frames(sources[r["source_repo_id"]], r["source_episode_index"])))
+                      for r in lin)
     if merged.meta.total_frames != want_frames:
         errors.append(f"frames {merged.meta.total_frames} != {want_frames}")
     for rid, ds in sources.items():
@@ -106,7 +118,7 @@ def main(argv=None) -> int:
         print(f"bad config: {e}", file=sys.stderr)
         return 2
 
-    from lerobot.datasets.dataset_tools import merge_datasets
+    from lerobot.datasets.dataset_tools import delete_episodes, merge_datasets
     from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
     work = Path(args.work)
@@ -121,7 +133,17 @@ def main(argv=None) -> int:
             print(f"{s['repo_id']}: {ds.meta.total_episodes} episodes, config says {s['episodes']}", file=sys.stderr)
             return 1
         sources[s["repo_id"]] = ds
-    merged = merge_datasets(list(sources.values()), output_repo_id=cfg["output"], output_dir=out_dir)
+    single_filtered = len(cfg["sources"]) == 1 and bool(cfg["sources"][0].get("exclude"))
+    parts = []
+    for s in cfg["sources"]:
+        ds = sources[s["repo_id"]]
+        if s.get("exclude"):
+            target = out_dir if single_filtered else work / "filtered" / s["repo_id"]
+            rid = cfg["output"] if single_filtered else f"{s['repo_id']}_filtered"
+            ds = delete_episodes(ds, sorted(s["exclude"]), output_dir=target, repo_id=rid)
+        parts.append(ds)
+    if not single_filtered:
+        merge_datasets(parts, output_repo_id=cfg["output"], output_dir=out_dir)
     merged = LeRobotDataset(cfg["output"], root=out_dir)  # reopen from disk
     lin = lineage(cfg["sources"])
     errors = verify(merged, sources, lin)
