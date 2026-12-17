@@ -1,0 +1,44 @@
+# Evaluation results (evaluation, Issue #4)
+
+One folder per summary, written by `scripts/team/analyze.py` from rollout logs that `scripts/team/evaluate.py` produced. Nothing here yet: no checkpoint has been evaluated.
+
+## How a result is made
+
+```bash
+# simulator shell (source scripts/sim_env.sh), from the repository root
+python scripts/team/evaluate.py configs/experiments/<approved development copy>.yaml --dry-run    # checks + exact commands
+python scripts/team/evaluate.py configs/experiments/<approved development copy>.yaml --smoke 3    # phase 0: 3 episodes
+python scripts/team/evaluate.py configs/experiments/<approved development copy>.yaml              # seed 7101, 50 trials
+python scripts/team/evaluate.py configs/experiments/<approved final copy>.yaml                    # seeds 9101, 9102 (held out)
+
+# general shell
+uv run python scripts/team/analyze.py configs/experiments/<copy>.yaml \
+    --manifest <label>=outputs/evaluation/<name>/<run id>/manifest.json \
+    --store stores/cutlery_baseline_train_v1 --exclude-episodes 71,81,96
+```
+
+`evaluate.py` writes `outputs/evaluation/<name>/<run id>/` (git-ignored): `manifest.json` (config, code SHA, eval file SHA-256, checkpoint repo/revision/local folder and file hashes, policy type, seeds, rounds, envs, action horizon, GPU and driver, times, exit codes, errors, smoke flag) plus each seed's console log and a copy of its rollout log. Archive the manifest and logs with the result before re-running anything.
+
+## What a folder holds
+
+| File | Content |
+|---|---|
+| `summary.md` | Success / finished trials with 95% Wilson intervals, per seed, per object start cell (fork, knife; 3 × 3 from `my_specs/object_pose.ttl`, top row = largest y, so the knife's far row y 3.167–3.20 is its own row), per light bin (3 × 3 from `my_specs/image_augmentation.ttl`), per wording (name vs color); comparisons between checkpoints |
+| `summary.json` | The same numbers, machine-readable |
+| `cells_<label>.png` | Heatmaps of successes / runs per cell (+y up) |
+| `success_by_label.png` | Overall rate and Wilson interval per checkpoint (when comparing) |
+| `failure_review_<label>.csv` | Every failed episode with its start factors and empty `stage` columns for a human review |
+| `store_compare.txt`, `run_outcomes_by_cell.csv`, `dataset_cells.csv` | With `--store`: the official `store.py compare` report, `queries/run_outcomes_by_cell.rq`, and dataset episodes per cell with and without the excluded episodes |
+
+## Rules the tools enforce
+
+- The official `eval/cutlery_arrangement_eval.py` and its graded 40 s only; config keys are never passed as raw rollout flags.
+- Development summaries refuse any seed a final config holds out (9101, 9102). Smoke manifests are refused unless `--allow-smoke`, and smoke runs on a final config are refused.
+- Aborted episodes are reported and left out of every denominator. Rollout's own printed "Final success rate" divides by `--eval_rounds`, so it counts aborts as failures; the summary notes any difference.
+- Two checkpoints are called paired only when every shared (seed, episode) starts with the same positions (0.1 mm), lighting and instruction. Then the summary gives the discordant counts and the exact McNemar p-value; otherwise it says unpaired and gives a Newcombe interval for independent samples.
+
+## Known limits
+
+- **Failure stage is not in the rollout log.** The log records only status and start factors per episode; a failure is always the 40 s time-out. Missed grasp, drop and misplacement need a video or GUI review (the review CSV), or extra logging of final object poses or per-step object heights and gripper commands, which rollout.py does not do.
+- **Training excluded episodes 71, 81 and 96** of `cutlery_baseline_train_v1` (team/DATASETS.md), but the store holds all 104. `compare` cannot exclude episodes, so `--exclude-episodes` recounts the position cells without them and lists any cell that drops below its minimum. Lighting and wording counts are not recounted. Once the curated dataset exists, ingest it into its own store and compare against that instead.
+- `store.py compare --json` fails with the lighting or wording spec (`Decimal is not JSON serializable`, seen 2026-12-17), so `analyze.py` keeps the text report only.

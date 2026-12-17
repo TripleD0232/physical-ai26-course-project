@@ -16,7 +16,7 @@ evaluation:
   episode_length_s: 40
   seeds: [9101, 9102] # rollout --seed; unused by any collection batch
   rounds_per_seed: 50 # rollout --eval_rounds per seed
-  num_envs: 1
+  num_envs: 4 # 4 parallel envs: ~46 s per episode on an L40S vs ~104 s with 1 (dry run 2026-12-17); same factors per episode
   action_horizon: null # checkpoint default unless the training manifest sets one
 rollout_log: null # outputs/rollout/<timestamp>.jsonl, one per seed
 minutes_cap: null
