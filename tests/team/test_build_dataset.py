@@ -65,3 +65,31 @@ def test_bad_configs_are_rejected(tmp_path, change):
 def test_good_config_loads_and_bad_config_exits_2(tmp_path):
     assert bd.load_config(_write(tmp_path, "x", GOOD))["output"] == "o/x"
     assert bd.main([str(_write(tmp_path, "y", GOOD)), "--work", str(tmp_path / "w")]) == 2
+
+
+def test_train_v2_is_v1_without_the_three_knocked_episodes():
+    v1 = bd.lineage(bd.load_config(ROOT / "configs" / "datasets" / "builds" / "baseline_train_v1.yaml")["sources"])
+    v2 = bd.lineage(bd.load_config(ROOT / "configs" / "datasets" / "builds" / "baseline_train_v2.yaml")["sources"])
+    key = lambda r: (r["source_repo_id"], r["source_revision"], r["source_episode_index"])  # noqa: E731
+    dropped = [r["episode_index"] for r in v1 if key(r) not in {key(x) for x in v2}]
+    assert dropped == [71, 81, 96]  # the one_at_a_time rejections named in team/DATASETS.md
+    assert len(v2) == 101 and [r["episode_index"] for r in v2] == list(range(101))
+
+
+def test_lineage_skips_excluded_episodes_and_keeps_source_indices():
+    lin = bd.lineage([{"repo_id": "o/a", "revision": "a" * 40, "episodes": 2},
+                      {"repo_id": "o/b", "revision": "b" * 40, "episodes": 4, "exclude": [0, 2]}])
+    assert [(r["episode_index"], r["source_repo_id"], r["source_episode_index"]) for r in lin] == [
+        (0, "o/a", 0), (1, "o/a", 1), (2, "o/b", 1), (3, "o/b", 3)]
+
+
+@pytest.mark.parametrize("exclude", [[3], [-1], [1, 1], [0, 1, 2], "1", [True], [0.5]])
+def test_bad_exclude_is_rejected(tmp_path, exclude):
+    cfg = {**GOOD, "sources": [{"repo_id": "o/a", "revision": "a" * 40, "episodes": 3, "exclude": exclude}]}
+    with pytest.raises(ValueError):
+        bd.load_config(_write(tmp_path, "x", cfg))
+
+
+def test_good_exclude_loads(tmp_path):
+    cfg = {**GOOD, "sources": [{"repo_id": "o/a", "revision": "a" * 40, "episodes": 3, "exclude": [2, 0]}]}
+    assert bd.load_config(_write(tmp_path, "x", cfg))["sources"][0]["exclude"] == [2, 0]

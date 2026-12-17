@@ -24,14 +24,14 @@ python scripts/teleop.py --task HCIS-CutleryArrangement-SingleArm-v0 \
 | B | Begin control and recording after each reset |
 | W / S | Forward / backward |
 | A / D | Left / right (see note below the table) |
-| K / J | Up / down |
-| H / L | Pitch − / + |
-| U / I | Roll − / + |
-| E / Q | Yaw − / + |
+| J / K | Up / down |
+| H / L | Roll − / + |
+| U / I | Pitch − / + |
+| Q / E | Yaw − / + |
 | C / M | Open / close |
 | N / R | Save and reset / discard and reset |
 
-Notes from the source: only N and R are bound in this repository; B is handled by leisaac and is documented, not verified here. `franka_keyboard.py` maps A and D with the opposite sign to its own on-screen table, so the first time, tap A and D to see which way the hand moves, and trust the window. The standard start positions now match the evaluation's (PROJECT.md).
+Notes from the source (key table checked against `franka_keyboard.py`, 2026-12-17; thanks to collector_03): only N and R are bound in this repository; B is handled by leisaac and is documented, not verified here. `franka_keyboard.py` maps A and D with the opposite sign to its own on-screen table, so the first time, tap A and D to see which way the hand moves, and trust the window. The standard start positions now match the evaluation's (PROJECT.md).
 
 **Finish within 40 seconds** of pressing B: QA rejects longer episodes (the graded episode limit). Practise before recording. **Don't touch the plate:** teleop has no attempt log, so QA measures the squares from the plate's start position; press R if the plate moves. Lift one utensil at a time and don't knock the other (team decision 2026-12-17).
 
