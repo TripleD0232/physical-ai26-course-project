@@ -207,3 +207,40 @@ def test_validate_uses_the_logged_plate(tmp_path):
     assert fis["plate_source"] == "attempt_log" and fis["plate_moved_m"] == 0.12
     assert fis["fork_in"] is True
     json.dumps(records)
+
+
+def _carry(n=40, double=False, knock=0.0):
+    """Fork carried in frames 10-19, knife in 25-34; with double the knife rides along with the fork."""
+    fork = np.tile([7.05, 3.05, 0.75], (n, 1))
+    knife = np.tile([6.95, 3.15, 0.75], (n, 1))
+    fork[10:20, 2] += 0.10
+    fork[10:20, 0] -= np.linspace(0, 0.15, 10)
+    fork[20:, 0] = fork[19, 0]
+    knife[25:35, 2] += 0.10
+    if double:
+        knife[10:20, 2] += 0.10
+        knife[10:20, 0] -= np.linspace(0, 0.15, 10)
+        knife[20:, 0] = knife[19, 0]
+    if knock:
+        knife[15:, 1] += knock
+    return {"fork": fork, "knife": knife}
+
+
+def test_one_at_a_time_accepts_separate_carries():
+    out = vd.one_at_a_time(_carry())
+    assert out["ok"] and out["knife_moved_while_fork_carried_m"] == 0.0
+
+
+def test_one_at_a_time_rejects_a_double_grasp():
+    out = vd.one_at_a_time(_carry(double=True))
+    assert not out["ok"] and out["knife_moved_while_fork_carried_m"] > 0.1
+
+
+@pytest.mark.parametrize("knock,ok", [(0.019, True), (0.03, False)])
+def test_one_at_a_time_threshold_is_two_cm(knock, ok):
+    assert vd.one_at_a_time(_carry(knock=knock))["ok"] is ok
+
+
+def test_one_at_a_time_runs_in_check_episode():
+    rec = vd.check_episode(_episode(), 60, STD, _frames(), TASKS)
+    assert rec["checks"]["one_at_a_time"]["ok"]
