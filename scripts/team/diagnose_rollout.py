@@ -48,10 +48,18 @@ class Tracker:
         self.frame_dir: Path | None = None
 
     def _state(self):
+        """Positions and joints of every env as numpy arrays: one device-to-host copy per step."""
+        import torch
+
         s = self.env.scene
-        st = {name: s[name].data.root_pos_w.clone() for name in (*OBJECTS, "plate")}
-        st["hand"] = None if self.hand is None else s["ee_frame"].data.target_pos_w[:, self.hand].clone()
-        st["joints"] = s["robot"].data.joint_pos.clone()
+        parts = [s[name].data.root_pos_w for name in (*OBJECTS, "plate")]
+        if self.hand is not None:
+            parts.append(s["ee_frame"].data.target_pos_w[:, self.hand])
+        joints = s["robot"].data.joint_pos
+        flat = torch.cat([*parts, joints], dim=1).detach().cpu().numpy()
+        st = {name: flat[:, 3 * k:3 * k + 3] for k, name in enumerate((*OBJECTS, "plate"))}
+        st["hand"] = flat[:, 9:12] if self.hand is not None else None
+        st["joints"] = flat[:, -joints.shape[1]:]
         return st
 
     @staticmethod
@@ -60,7 +68,7 @@ class Tracker:
         return None if img is None else img.clone()
 
     def start(self, episode_start: int, obs=None):
-        import torch
+        import numpy as np
 
         self.episode_start = episode_start
         self.start_img = self._front(obs)
@@ -71,37 +79,37 @@ class Tracker:
         self.last = self.start_state
         self.steps = 0
         self.ended = [None] * n
-        self.min_hand = {o: torch.full((n,), float("inf"), device=self.env.device) for o in OBJECTS}
-        self.max_lift = {o: torch.zeros(n, device=self.env.device) for o in OBJECTS}
+        self.min_hand = {o: np.full(n, np.inf) for o in OBJECTS}
+        self.max_lift = {o: np.zeros(n) for o in OBJECTS}
         self.first_move = {o: [None] * n for o in OBJECTS}
         self.path = [[] for _ in range(n)]
 
     def after_step(self, terminated, truncated, obs=None):
-        import torch
+        import numpy as np
 
         now = self._state()
         self.steps += 1
-        done = (terminated | truncated).tolist()
-        live = torch.tensor([e is None and not d for e, d in zip(self.ended, done)], device=self.env.device)
+        term = terminated.detach().cpu().numpy()
+        done = term | truncated.detach().cpu().numpy()
+        live = np.array([e is None and not d for e, d in zip(self.ended, done)])
         for o in OBJECTS:
             if now["hand"] is not None:
-                d = torch.linalg.norm(now["hand"] - now[o], dim=1)
-                self.min_hand[o] = torch.where(live, torch.minimum(self.min_hand[o], d), self.min_hand[o])
+                d = np.linalg.norm(now["hand"] - now[o], axis=1)
+                self.min_hand[o] = np.where(live, np.minimum(self.min_hand[o], d), self.min_hand[o])
             lift = now[o][:, 2] - self.start_state[o][:, 2]
-            self.max_lift[o] = torch.where(live, torch.maximum(self.max_lift[o], lift), self.max_lift[o])
-            moved = torch.linalg.norm(now[o][:, :2] - self.start_state[o][:, :2], dim=1) > MOVE_M
-            for e in range(self.env.num_envs):
-                if bool(live[e]) and bool(moved[e]) and self.first_move[o][e] is None:
+            self.max_lift[o] = np.where(live, np.maximum(self.max_lift[o], lift), self.max_lift[o])
+            moved = np.linalg.norm(now[o][:, :2] - self.start_state[o][:, :2], axis=1) > MOVE_M
+            for e in np.flatnonzero(live & moved):
+                if self.first_move[o][e] is None:
                     self.first_move[o][e] = self.steps
         if now["hand"] is not None and self.steps % PATH_EVERY == 0:
-            rel = (now["hand"] - now["plate"]).tolist()
-            for e in range(self.env.num_envs):
-                if bool(live[e]):
-                    self.path[e].append([round(v, 3) for v in rel[e]])
-        for e, d in enumerate(done):
-            if d and self.ended[e] is None:
+            rel = (now["hand"] - now["plate"]).round(3).tolist()
+            for e in np.flatnonzero(live):
+                self.path[e].append(rel[e])
+        for e in np.flatnonzero(done):
+            if self.ended[e] is None:
                 self.ended[e] = (self.steps, {k: (None if v is None else v[e].tolist()) for k, v in self.last.items()},
-                                 bool(terminated[e]))
+                                 bool(term[e]))
                 self.end_img[e] = None if self.last_img is None else self.last_img[e].clone()
         self.last = now
         self.last_img = self._front(obs)
