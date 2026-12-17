@@ -1,4 +1,6 @@
 # Proposed only. Copy to a unique approved batch and resolve all limits.
+# Policy: SequenceVariationStateMachine (variants/sequence_variation.py). reverse_original = fork first, then
+# knife; the original handles the knife first. Destinations, grasps and phase timing are the original's.
 name: sequence_variation
 status: template
 assignment: null
