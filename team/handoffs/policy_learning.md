@@ -75,7 +75,7 @@ export TRAIN_PY="$PWD/.venv-pi05/bin/python"
 
 ### Run, monitor and recover
 
-Select `diffusion`, `act` or `pi05`. The first acceptance run uses a copy with a unique name, 100 steps and save frequency 50. Use a separately approved copy with the original step budget for full training. Fill in `status: approved`, the actual timezone-aware ISO rental start, approved minutes, hourly compute credits and total compute credit cap. Keep the same rental start across all jobs sharing one rental budget. For example, two jobs in a four-hour rental both use the same four-hour deadline. Fill in the W&B entity and project your collaborators can open. Log in privately with `wandb login` on the instance or inject `WANDB_API_KEY` through the platform secret mechanism available to your account. Keep login credentials out of DataDrive, YAML, tmux commands and Git.
+Select `diffusion`, `act` or `pi05`. The first acceptance run uses a copy with a unique name, 100 steps and save frequency 50. Use a separately approved copy with the original step budget for full training. Fill in `status: approved`, the actual timezone-aware ISO rental start, approved minutes, hourly compute credits and total compute credit cap. Keep the same rental start across all jobs sharing one rental budget. For example, two jobs in a four-hour rental both use the same four-hour deadline. All three Glows templates stream training curves to the [pai26_ntu_team1 W&B project](https://wandb.ai/pai26_ntu_team1/pai26_ntu_team1). Log in privately with `wandb login` on the instance or inject `WANDB_API_KEY` through the platform secret mechanism available to your account. Keep login credentials out of DataDrive, YAML, tmux commands and Git.
 
 ```bash
 POLICY=diffusion

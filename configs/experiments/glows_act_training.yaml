@@ -18,8 +18,8 @@ training:
 model_destination: null
 wandb:
   mode: online
-  entity: null  # W&B workspace with team access
-  project: cutlery-training
+  entity: pai26_ntu_team1
+  project: pai26_ntu_team1
 minutes_cap: null
 credit_cap: null
 platform: glows-4090
