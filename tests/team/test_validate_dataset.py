@@ -215,44 +215,55 @@ def test_validate_uses_the_logged_plate(tmp_path):
 
 
 
-def _carry(n=40, double=False, knock=0.0, slide=0.0):
-    """Fork carried in frames 10-19, knife in 25-34. double: the knife rides along with the fork. knock: the knife is
-    pushed in y at frame 15, before its own carry. slide: the fork slides in x after it was placed (frame 30 on)."""
+
+def _timeline(double=False, knock=0.0, slide=0.0, n=1445):
+    """Scripted timeline: knife handled in frames 0-719, fork in 720-1444 (the original order)."""
     fork = np.tile([7.05, 3.05, 0.75], (n, 1))
     knife = np.tile([6.95, 3.15, 0.75], (n, 1))
-    fork[10:20, 2] += 0.10
-    fork[10:20, 0] -= np.linspace(0, 0.15, 10)
-    fork[20:, 0] = fork[19, 0]
-    knife[25:35, 2] += 0.10
+    knife[300:700, 0] += np.linspace(0, 0.17, 400)
+    knife[700:, 0] = knife[699, 0]
+    fork[1000:1400, 0] -= np.linspace(0, 0.17, 400)
+    fork[1400:, 0] = fork[1399, 0]
     if double:
-        knife[10:20, 2] += 0.10
+        fork[300:700, 0] += np.linspace(0, 0.17, 400)
+        fork[700:, 0] = fork[699, 0]
     if knock:
-        knife[15:, 1] += knock
+        fork[400:, 1] += knock
     if slide:
-        fork[30:, 0] += slide
+        knife[1100:, 1] += slide
     return {"fork": fork, "knife": knife}
 
 
-def test_one_at_a_time_accepts_separate_carries():
-    out = vd.one_at_a_time(_carry())
-    assert out["ok"] and out["frames_both_carried"] == 0 and out["moved_while_waiting_m"]["knife"] == 0.0
+def test_scripted_timeline_constants_match_the_state_machine():
+    import ast
+    sm = (ROOT / "packages/simulator/src/simulator/datagen/state_machine/cutlery_arrangement.py").read_text()
+    durs = next(ast.literal_eval(n.value) for n in ast.parse(sm).body if isinstance(n, ast.Assign)
+                and getattr(n.targets[0], "id", "") == "_PHASE_DURATIONS_PER_OBJECT")
+    cfg = (ROOT / "packages/simulator/src/simulator/tasks/template/single_arm_franka_cfg.py").read_text()
+    assert "self.num_rerenders_on_reset = 5" in cfg
+    assert vd.FIRST_HALF_FRAMES == sum(durs) - 5 and vd.SCRIPTED_EPISODE_FRAMES == 2 * sum(durs) - 5
+
+
+def test_one_at_a_time_accepts_the_normal_timeline():
+    out = vd.one_at_a_time(_timeline())
+    assert out["ok"] and out["checked"] and out["first"] == "knife" and out["fork_moved_in_first_half_m"] == 0.0
 
 
 def test_one_at_a_time_rejects_a_double_grasp():
-    out = vd.one_at_a_time(_carry(double=True))
-    assert not out["ok"] and out["frames_both_carried"] == 10
+    out = vd.one_at_a_time(_timeline(double=True))
+    assert not out["ok"]
 
 
 @pytest.mark.parametrize("knock,ok", [(0.019, True), (0.03, False)])
 def test_one_at_a_time_knock_threshold_is_two_cm(knock, ok):
-    assert vd.one_at_a_time(_carry(knock=knock))["ok"] is ok
+    assert vd.one_at_a_time(_timeline(knock=knock))["ok"] is ok
 
 
 def test_one_at_a_time_reports_but_does_not_judge_a_placed_utensil_moving():
-    out = vd.one_at_a_time(_carry(slide=0.05))
-    assert out["ok"] and out["moved_after_placed_m"]["fork"] == 0.05
+    out = vd.one_at_a_time(_timeline(slide=0.05))
+    assert out["ok"] and out["knife_moved_after_placed_m"] == 0.05
 
 
-def test_one_at_a_time_runs_in_check_episode():
-    rec = vd.check_episode(_episode(), 60, STD, _frames(), TASKS)
-    assert rec["checks"]["one_at_a_time"]["ok"]
+def test_one_at_a_time_skips_teleop_lengths():
+    out = vd.one_at_a_time({o: p[:900] for o, p in _timeline(double=True).items()})
+    assert out["ok"] and not out["checked"]

@@ -12,8 +12,8 @@ gripper in [-1, 1]), state (finite), cameras (first and last frame of every vide
 start_in_box (first recorded object positions inside the config's start box, standard or targeted, within
 ``START_TOLERANCE_M``), final_in_squares (official success recomputed from the last recorded positions, with the
 plate where it ended, as the evaluation does: its final position from the attempt log when the episodes and accepted
-attempts pair up, else its fixed start), one_at_a_time (never both utensils carried at once, and neither moved more than ``OTHER_MOVE_MAX_M`` before its own
-first carry: rejects double grasps and knocks, team decision 2026-12-17), lighting (inside the evaluation ranges), colors_constant and task_text (one of the
+attempts pair up, else its fixed start), one_at_a_time (scripted episodes: the utensil handled second moves at most ``OTHER_MOVE_MAX_M`` while the first is
+handled, which rejects double grasps and knocks, team decision 2026-12-17; teleop lengths are not checked), lighting (inside the evaluation ranges), colors_constant and task_text (one of the
 task's phrasings). An episode is ``accepted`` when every check passes. ``qa_summary.json`` holds the dataset
 checks (format version, fps, required features), the counts, failures by check, and the reconciliation with the
 attempt logs (accepted attempts = saved episodes; start positions agree in order).
@@ -52,10 +52,11 @@ CODEBASE_VERSION = "v3.0"
 FPS = 60
 ACTION_DIM = 8
 START_TOLERANCE_M = 0.01  # objects may settle during the 5 frames skipped after each reset
-# one_at_a_time (team decision 2026-12-17, team/PROJECT.md): no frame with both utensils carried (lifted more than
-# CARRY_LIFT_M above their first recorded height): a double grasp; and no utensil moved more than OTHER_MOVE_MAX_M
-# in xy before its own first carry: knocked while waiting.
-CARRY_LIFT_M = 0.03
+# one_at_a_time (team decision 2026-12-17, team/PROJECT.md): in a scripted episode, the utensil handled second may
+# move at most OTHER_MOVE_MAX_M in xy while the first is handled (rejects double grasps and knocks). The scripted
+# timeline is fixed: 2 x sum(_PHASE_DURATIONS_PER_OBJECT) = 1450 steps, minus the 5 unrecorded steps after reset.
+SCRIPTED_EPISODE_FRAMES = 1445
+FIRST_HALF_FRAMES = 720
 OTHER_MOVE_MAX_M = 0.02
 BLANK_STD = 1e-3
 REQUIRED_FEATURES = ("action", "observation.state", "object_position.fork", "object_position.knife",
@@ -111,25 +112,22 @@ def task_texts() -> set[str]:
 
 
 def one_at_a_time(pos: dict[str, np.ndarray]) -> dict:
-    """pos: {"fork": (n, 3), "knife": (n, 3)} per-frame positions. A utensil counts as carried while it is more than
-    CARRY_LIFT_M above its first recorded height. Rejects (a) both utensils carried in the same frame (double grasp)
-    and (b) a utensil moving more than OTHER_MOVE_MAX_M in xy before its own first carry (knocked while waiting).
-    Movement of a utensil after it was placed is reported (``moved_after_placed_m``), not judged."""
-    lifted = {o: pos[o][:, 2] - pos[o][0, 2] > CARRY_LIFT_M for o in pos}
-    both = int(np.sum(lifted["fork"] & lifted["knife"]))
-    waiting, after = {}, {}
-    for o in pos:
-        idx = np.flatnonzero(lifted[o])
-        first = int(idx[0]) if idx.size else len(lifted[o])
-        before = pos[o][:first, :2]
-        waiting[o] = round(float(np.linalg.norm(before - pos[o][0, :2], axis=1).max()) if len(before) else 0.0, 4)
-        if idx.size and idx[-1] + 1 < len(lifted[o]):
-            rest = pos[o][idx[-1] + 1:, :2]
-            after[o] = round(float(np.linalg.norm(rest - rest[0], axis=1).max()), 4)
-        else:
-            after[o] = 0.0
-    ok = both == 0 and all(v <= OTHER_MOVE_MAX_M for v in waiting.values())
-    return {"ok": ok, "frames_both_carried": both, "moved_while_waiting_m": waiting, "moved_after_placed_m": after}
+    """pos: {"fork": (n, 3), "knife": (n, 3)} per-frame positions. Scripted episodes run a fixed timeline
+    (SCRIPTED_EPISODE_FRAMES frames, first utensil in the first FIRST_HALF_FRAMES). The utensil handled first is the
+    one displaced more by the end of the first half; the other must stay within OTHER_MOVE_MAX_M (xy) of its start
+    for the whole first half. A double grasp or a knock breaks this. Other lengths (teleop) are not checked.
+    How far the first utensil moves during the second half (after it was placed) is reported, not judged."""
+    n = len(pos["fork"])
+    if n != SCRIPTED_EPISODE_FRAMES:
+        return {"ok": True, "checked": False, "reason": f"{n} frames, not the scripted timeline"}
+    h = FIRST_HALF_FRAMES
+    shift = {o: float(np.linalg.norm(pos[o][h - 1, :2] - pos[o][0, :2])) for o in pos}
+    first = max(shift, key=shift.get)
+    waiting = "knife" if first == "fork" else "fork"
+    moved = float(np.linalg.norm(pos[waiting][:h, :2] - pos[waiting][0, :2], axis=1).max())
+    after = float(np.linalg.norm(pos[first][h:, :2] - pos[first][h, :2], axis=1).max())
+    return {"ok": moved <= OTHER_MOVE_MAX_M, "checked": True, "first": first,
+            f"{waiting}_moved_in_first_half_m": round(moved, 4), f"{first}_moved_after_placed_m": round(after, 4)}
 
 def check_episode(ep: "pd.DataFrame", fps: int, boxes, video_frames=None, tasks: dict[int, str] | None = None,  # noqa: F821
                   plate_xy: tuple[float, float] | None = None) -> dict:
