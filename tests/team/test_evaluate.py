@@ -72,10 +72,11 @@ def _cfg(path=DEV, **changes):
 # ---- config ------------------------------------------------------------------------------------
 
 
-def test_committed_copies_are_valid_templates_with_disjoint_seeds():
+def test_committed_copies_are_valid_with_disjoint_seeds():
     for p in (DEV, FINAL):
         cfg = evaluate.load(p)
-        assert cfg["status"] == "template" and evaluate.validate(cfg, evaluate.reserved_final_seeds(skip=p)) == []
+        assert evaluate.validate(cfg, evaluate.reserved_final_seeds(skip=p)) == []
+    assert evaluate.load(FINAL)["status"] == "template"  # held out until the final checkpoint is chosen
     reserved = evaluate.reserved_final_seeds()
     assert set(reserved) >= {9101, 9102} and 7101 not in reserved
 
@@ -149,9 +150,10 @@ def _write(tmp_path, cfg, name=None):
 
 
 def test_cli_refuses_templates_and_smoke_on_final(tmp_path, capsys):
-    assert evaluate.main([str(DEV)]) == 1
+    template = _write(tmp_path, _cfg(status="template", checkpoint={"repo_id": None, "revision": None}))
+    assert evaluate.main([str(template)]) == 1
     assert "template" in capsys.readouterr().err
-    assert evaluate.main([str(DEV), "--dry-run"]) == 0
+    assert evaluate.main([str(template), "--dry-run"]) == 0
     assert evaluate.main([str(_write(tmp_path, _cfg(FINAL))), "--smoke", "3", "--dry-run"]) == 1
     assert "held-out" in capsys.readouterr().err
     assert evaluate.main([str(_write(tmp_path, _cfg(episode_length_s=60))), "--dry-run"]) == 1
