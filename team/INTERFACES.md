@@ -42,7 +42,7 @@ Run from the repository root. Each invocation performs one stage. A config path 
 | `scripts/team/collect.py <approved.yaml> [--num_envs N] [--dry-run]` | **implemented** (data) | configs/collection | approved config → generate.py runs per seed, SIGINT stop at target or cap, `outputs/collection/<name>/manifest.json` |
 | `scripts/team/validate_dataset.py --dataset <dir> [--config <yaml>] [--attempt_log …]` | **implemented** (data) | configs/collection | recorded dataset (+ attempt logs) → per-episode QA records, official success recomputed with the plate where it ended |
 | index_datasets | proposed (data) | configs/datasets | pinned sources and QA → episode catalog |
-| build_dataset | proposed (data) | configs/datasets | catalog and selection → curated HF dataset and lineage |
+| build_dataset | implemented (data): `scripts/team/build_dataset.py` | configs/datasets/builds | pinned sources → merged, per-episode-verified HF dataset and lineage manifest; catalog in team/DATASETS.md |
 | train | proposed (policy) | configs/experiments | pinned dataset → checkpoint, processors and W&B record |
 | evaluate | proposed (evaluation) | configs/experiments | pinned checkpoint and phase → rollout JSONL |
 | analyze | proposed (evaluation) | configs/experiments | dataset and specs, optionally rollout log → coverage, comparison and summaries |
