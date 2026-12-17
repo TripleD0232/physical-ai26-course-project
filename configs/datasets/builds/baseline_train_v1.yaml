@@ -1,0 +1,10 @@
+# Curated training set v1: both parts of baseline batch 1, merged unchanged (team/DATASETS.md).
+name: baseline_train_v1
+output: pai26NTUteam1/cutlery_baseline_train_v1
+sources:  # order = output episode order; each pinned to its Hub commit (tag v3.0)
+  - repo_id: pai26NTUteam1/cutlery_baseline_std_20261216_p1
+    revision: 1032924b207ee9b7f4e3f0a11b97eed2838eb5d0
+    episodes: 53
+  - repo_id: pai26NTUteam1/cutlery_baseline_std_20261216_p2
+    revision: 7b96fcd1609ac8b3ce07640dc9920ec6cce0dedb
+    episodes: 51
