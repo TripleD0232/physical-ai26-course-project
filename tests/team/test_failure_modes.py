@@ -63,3 +63,15 @@ def test_old_hand_origin_logs_use_object_motion():
     assert fm.stage(ep, "fork") == "reached" and fm.stage(ep, "knife") == "not_reached"
     ep["geometry"]["hand_point"] = "tcp"
     assert fm.stage(ep, "fork") == "not_reached" and fm.stage(ep, "knife") == "reached"
+
+
+def test_figures_render(tmp_path):
+    from scripts.team import failure_figures as ff
+
+    a = _manifest(tmp_path, "a", [("succeeded", _obj("placed", (0, 0)), _obj("placed", (0, 0))),
+                                  ("failed", _obj("lifted"), _obj("not_reached"))])
+    out = tmp_path / "fig"
+    assert ff.main(["--manifest", f"a={a}", "--out", str(out)]) == 0
+    assert (out / "progress.png").is_file() and (out / "knife_progress_by_cell.png").is_file()
+    eps = fm.load_run(a)
+    assert [ff.level(e) for e in eps] == [5, 2]
