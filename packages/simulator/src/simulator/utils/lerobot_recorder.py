@@ -52,6 +52,10 @@ OBJECT_POSITION_KEY_PREFIX = "object_position."
 OBJECT_POSITION_NAMES = ["x", "y", "z"]
 
 
+IMAGE_WRITER_THREADS = 8
+"""Background threads that write camera frames while recording; 0 writes them inside the control loop."""
+
+
 def object_position_features(object_names: list[str]) -> dict[str, dict]:
     """LeRobot feature specs for the ``object_position.<name>`` columns."""
     return {
@@ -147,6 +151,11 @@ def _make_recorder_manager_class():
             # leisaac's handler raises NotImplementedError here; the collection scripts read it on resume.
             self._dataset_file_handler.get_num_episodes = lambda: dataset.meta.total_episodes
             self._buffers = EpisodeBuffers(dataset)
+            # Team change (2026-12-17, team/PROJECT.md): write camera frames in background threads instead of inside
+            # the control loop (teleop 6 -> 12 steps/s on an RTX 3090). EpisodeBuffers waits for them before it
+            # saves, discards or reuses an episode's image directory.
+            if IMAGE_WRITER_THREADS > 0 and dataset.image_writer is None:
+                dataset.start_image_writer(num_processes=0, num_threads=IMAGE_WRITER_THREADS)
 
         def record_post_step(self) -> None:
             """Add one frame per env to that env's episode buffer (after the first ``_skip_frames`` steps)."""
@@ -186,7 +195,8 @@ def _make_recorder_manager_class():
                 self._episodes[env_id] = EpisodeData()
 
         def finalize(self):
-            self._buffers.discard_all()  # episodes that never reached a reset
+            self._buffers.discard_all()  # episodes that never reached a reset (waits for queued frames)
+            self._dataset_file_handler._lerobot_dataset.stop_image_writer()
             super().finalize()
 
     return LeRobotRecorderManager
