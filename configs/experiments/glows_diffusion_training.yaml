@@ -1,0 +1,28 @@
+# Development settings. Copy and resolve the approved rental window before execution.
+name: glows_baseline_diffusion
+status: template
+assignment: '#3'
+dataset:
+  repo_id: pai26NTUteam1/cutlery_baseline_train_v1
+  revision: 7b6c877169cb939b3ad3e6c14918792bbbd5f81a
+training:
+  policy_type: diffusion
+  recipe:
+    n_obs_steps: 2
+    horizon: 16
+    n_action_steps: 8
+  steps: 100000
+  batch_size: 2
+  seed: 42
+  checkpoint_rule: final
+  save_freq: 10000
+model_destination: null
+wandb:
+  mode: online
+  entity: null  # W&B workspace with team access
+  project: cutlery-training
+minutes_cap: null
+credit_cap: null
+platform: glows-4090
+hourly_credits: null
+rental_started_at: null

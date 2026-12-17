@@ -43,3 +43,9 @@ The policy owner approved two additional local GPU 0 slots of up to one hour eac
 | π0.5 | 8,000 | 1 | 2,000 | Expert-only, bfloat16, gradient checkpointing, patched Transformers from pilot |
 
 Queue log and results are local under `outputs/night-queue`. Completion reporter posts the trainer exit, latest checkpoint and reload/action check to #3. At setup both jobs were queued and Diffusion was still training.
+
+## Glows.ai single RTX 4090 pipeline · Dec 17
+
+The three training templates now use the curated baseline v1 revision verified through the HF API (104 episodes). The policy handoff includes the Glows.ai instance setup, environment pins, operator budget, persistent storage, recovery and checkpoint delivery steps. Each template uses online W&B, the trainer's scalar metrics, and a run ID saved with the checkpoint. DataDrive holds the live URL, training state, logs and verified checkpoint metadata. Publication is a separate operator action.
+
+Local verification: all 148 team tests passed, including mocked online launch and same-run resume. The existing host Torch/NumPy warning appeared in a selector test. A real two-update ACT rehearsal on the lab 3080 Ti restored training state from the step-1 checkpoint in the pinned LeRobot environment, completed step 2 and passed the recorded-action check. It used offline logging, the cached pilot dataset and a simulated 4090 hardware check. Glows hardware, provider release, online teammate visibility and full-baseline training remain to be exercised on deployment. No instance provisioned and zero cloud credits spent.

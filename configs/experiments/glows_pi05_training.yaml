@@ -1,0 +1,28 @@
+# Development settings. Copy and resolve the approved rental window before execution.
+name: glows_baseline_pi05
+status: template
+assignment: '#3'
+dataset:
+  repo_id: pai26NTUteam1/cutlery_baseline_train_v1
+  revision: 7b6c877169cb939b3ad3e6c14918792bbbd5f81a
+training:
+  policy_type: pi05
+  recipe:
+    dtype: bfloat16
+    gradient_checkpointing: true
+    train_expert_only: true
+  steps: 8000
+  batch_size: 1
+  seed: 42
+  checkpoint_rule: final
+  save_freq: 2000
+model_destination: null
+wandb:
+  mode: online
+  entity: null  # W&B workspace with team access
+  project: cutlery-training
+minutes_cap: null
+credit_cap: null
+platform: glows-4090
+hourly_credits: null
+rental_started_at: null

@@ -80,3 +80,68 @@ def test_invalid_settings(approved, tmp_path, section, key, value):
     target[key] = value
     with pytest.raises(ValueError):
         train.command(approved, tmp_path, dry_run=True)
+
+
+@pytest.mark.parametrize("policy", ["diffusion", "act", "pi05"])
+def test_glows_recipe(policy, tmp_path):
+    config = yaml.safe_load((TEMPLATE.parent / f"glows_{policy}_training.yaml").read_text())
+    run, args = train.command(config, tmp_path, True)
+    assert f"--policy.type={policy}" in args
+    assert "--dataset.video_backend=pyav" in args
+    assert "--wandb.mode=online" in args
+    assert f"--dataset.root={run / 'dataset'}" in args
+    assert args.count(f"--save_freq={config['training']['save_freq']}") == 1
+    assert not run.exists()
+    with pytest.raises(ValueError, match="approved"):
+        train.command(config, tmp_path, False)
+
+
+def test_cloud_budget_is_bound_to_rental_start(monkeypatch):
+    config = dict(minutes_cap=60, hourly_credits=0.5, credit_cap=0.5,
+                  rental_started_at="2026-12-17T00:00:00+00:00")
+    start = train.datetime.fromisoformat(config["rental_started_at"]).timestamp()
+    monkeypatch.setattr(train.time, "time", lambda: start + 300)
+    assert train.cloud_deadline(config) == start + 3600
+    config["credit_cap"] = 0.25
+    with pytest.raises(ValueError, match="credit cap"):
+        train.cloud_deadline(config)
+
+
+def test_cloud_requires_datadrive(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["train", "--config", str(TEMPLATE.parent / "glows_act_training.yaml")])
+    with pytest.raises(SystemExit) as exc:
+        train.main()
+    assert exc.value.code == 2
+
+
+def test_cloud_persists_run_link_and_reuses_checkpoint_config(tmp_path, monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    config = yaml.safe_load((TEMPLATE.parent / "glows_act_training.yaml").read_text())
+    config.update(status="approved", credit_cap=1, hourly_credits=1, minutes_cap=10,
+                  rental_started_at=train.datetime.now().astimezone().isoformat())
+    config["wandb"]["entity"] = "course-team"
+    run, argv = train.command(config, tmp_path, False)
+    cuda = SimpleNamespace(device_count=lambda: 1, get_device_name=lambda _: "NVIDIA GeForce RTX 4090")
+    monkeypatch.setitem(sys.modules, "torch", SimpleNamespace(cuda=cuda))
+    monkeypatch.setattr(train.subprocess, "check_output", lambda *a, **k: "abc123")
+    invocations = []
+    def fake_run(args, **kwargs):
+        invocations.append(args)
+        assert kwargs["env"]["WANDB_MODE"] == "online"
+        return subprocess.CompletedProcess(args, 0)
+    monkeypatch.setattr(train.subprocess, "run", fake_run)
+    assert train.cloud_run(run, config, argv, "start") == 0
+    run_id = (run / "wandb-url.txt").read_text().strip().split("/")[-1]
+    assert f"--wandb.run_id={run_id}" in invocations[0]
+    checkpoint = run / "trainer/checkpoints/last"
+    trainer_config = checkpoint / "pretrained_model/train_config.json"
+    trainer_config.parent.mkdir(parents=True)
+    trainer_config.write_text(json.dumps({"wandb": {"run_id": run_id}}))
+    (checkpoint / "training_state").mkdir()
+    (checkpoint / "training_state/training_step.json").write_text('{"step": 1}')
+    assert train.cloud_run(run, config, argv, "resume") == 0
+    assert f"--config_path={trainer_config}" in invocations[2]
+    assert "--resume=true" in invocations[2]
+    assert (run / "wandb-url.txt").read_text().strip().endswith("/" + run_id)
