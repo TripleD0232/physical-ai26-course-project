@@ -1,5 +1,58 @@
 # Grasp variation · progress
 
+## 2026-12-18 · Paired local developer pilot
+
+[@derickkeat · Issue #7](https://github.com/TripleD0232/physical-ai26-course-project/issues/7#issuecomment-7811195816) · [PR #16 review](https://github.com/TripleD0232/physical-ai26-course-project/pull/16#issuecomment-7798175011)
+
+The +25 mm knife grasp changed the contact location. Both policies succeeded on the same 15 of 16 starts. This small pilot shows no gain in success. Moving the grasp toward the robot also shortens the reach. I recommend the knife-only setting for grasp diversity, pending peer review. These developer runs do not count toward a quota.
+
+| Starts | Seed | Policy | Attempts | State machine | Task | Saved | QA passed | Log elapsed (s) |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| Standard | 5601 | Original | 2 | 2 | 2 | 0 | — | 106.6 |
+| Standard | 5601 | Knife +0 mm | 2 | 2 | 2 | 0 | — | 98.5 |
+| Standard | 5602 | Original | 8 | 7 | 7 | 7 | 7 | 880.3 |
+| Standard | 5602 | Knife +25 mm | 8 | 7 | 7 | 7 | 7 | 825.5 |
+| Far knife | 5603 | Original | 8 | 8 | 8 | 8 | 8 | 870.0 |
+| Far knife | 5603 | Knife +25 mm | 8 | 8 | 8 | 8 | 8 | 839.0 |
+
+- Seed 5601 ran without recording. Both pairs had identical logged starts, final positions, success flags and step counts (1,450). The zero-offset unit test also checks actions across all phases.
+- Seeds 5602 and 5603 matched by attempt, environment and logged start positions. Across the 15 jointly saved pairs, first recorded utensil coordinates differed by at most 0.015 mm. Task text, colors and lighting matched. The variant logged a knife-only world shift of (0, −0.025, 0) m. Wrist views at frames 320 and 468 show contact closer to the handle through lift on standard attempt 1 and far attempt 4 (knife y = 3.1997 m).
+- Standard attempt 2 failed both times. The plate moved 383 mm with the original and 121 mm with the shift. The failed attempts have no recorded video, so the cause is unresolved. Neither run logged a fall abort.
+- Mean final xy distance to the respective square center, measured from the final plate on jointly saved pairs (original → shifted), was 23.7 → 22.7 mm for the knife and 13.1 → 20.8 mm for the fork on standard starts. On far starts it was 28.3 → 23.7 mm and 15.2 → 16.9 mm respectively. These are descriptive results from one seed per distribution.
+- **Review before training.** Waiting-fork motion was at most 1.9 mm, within the 20 mm QA limit. In both policies the placed knife subsequently moved over 20 mm in the same seven successes (one-based standard attempts 4, 5, 7 and far attempts 3, 5, 7, 8). This later movement is report-only. In standard attempt 5, front frame 1137 shows the knife tipping nearly upright during the fork lift. Flag these pairs for the coordinator. Keep raw episodes and QA decisions unchanged.
+
+### Paired camera frames
+
+The original is on the left and the +25 mm knife grasp is on the right. The lower panels show the wrist camera. Compare the blade visible above the fingers at [grasp on standard attempt 1](../../results/grasp_variation/standard_grasp.jpg) and [lift on far attempt 4](../../results/grasp_variation/far_lift.jpg).
+
+In the front views below, the orange knife tips up as the gripper lifts the pink fork on standard attempt 5. Both episodes still pass the final placement check.
+
+![Knife tipping nearly upright during the fork lift under both policies](../../results/grasp_variation/fork_lift.jpg)
+
+### Reproduction and evidence
+
+Local clean merge `36e5c8708ea38ecf4a9bf95d26bfdad27a597797` combines variant `a66fce9` with main `617c7e7`. Team tests passed (277). Arch Linux, RTX 3060 12 GB, NVIDIA 580.196.11, Isaac Sim 5.1, Python 3.11.18, zero cloud credits. The driver change restored the seed 1001 headless smoke test (1/1). The earlier seed 2001 far check (3/4 saved, 3/3 passed the earlier QA) is separate.
+
+Use the simulator shell with this checkout's `packages/simulator/src` first on `PYTHONPATH`. Each attempt log header preserves the full argument list. Use fresh output names for repeats.
+
+- Common command `python scripts/datagen/generate.py --task HCIS-CutleryArrangement-SingleArm-v0 --num_envs 2 --device cuda --enable_cameras --headless --num_demos N --seed SEED --attempt_log outputs/collection/NAME.jsonl` with N and SEED from the table.
+- Select `--scripted_policy original_scripted` or set `PAI_ALLOW_DEV_POLICY=1` and pass `--scripted_policy dev:simulator.datagen.state_machine.variants.grasp_variation:GraspVariationStateMachine --scripted_policy_params '{"utensil":"knife","local_handle_offset_m":0.025}'` (0.0 for seed 5601).
+- For 5602 and 5603 add `--record --use_lerobot_recorder --accept_on task --lerobot_dataset_repo_id pai_pilot/NAME`. Only 5603 adds `--start_ranges '{"knife":{"y":[3.17,3.20]}}'`. Names follow `pilot_grasp_{equiv,std,farknife}_{orig,v000,v025}_sSEED`. The completed far baseline ends in `_retry`. The first process exited 143 before logging any attempts. Its partial files were preserved and excluded. Both completed far runs exited 0 with a semaphore cleanup warning (908 and 902 s wall time, system-wide GPU peaks 10,179 and 10,445 MiB).
+- General shell QA used `python scripts/team/validate_dataset.py --dataset datasets/pai_pilot/NAME --attempt_log outputs/collection/NAME.jsonl --video_backend pyav`, adding `--config outputs/grasp_review/far_bounds.yaml` for the far box (knife x 6.90–7.00 m, y 3.17–3.20 m). All four datasets reconciled, with at most 0.7 mm between logged and first recorded xy. Official success was recomputed for all 30 saves (43,350 frames, 60 Hz). LeRobot loaded both cameras. Local `scripts/store.py ingest` and count queries returned 7, 7, 8 and 8 episodes.
+- Local evidence is under `outputs/collection/`, `outputs/qa/` and `outputs/grasp_review/` (paired CSVs, `std.mp4`, `farknife.mp4`, `knife_motion.mp4`). Full video decoding confirmed the expected frame counts in all eight camera streams. No HF upload or pinned remote reload. Peer clip review and registration by @TripleD0232 remain pending. Teleop is separate (collector_06, seed 66001, 0/10 in this worktree).
+
+The local far-range QA file contained the following settings. They describe validation bounds only.
+
+```yaml
+task: HCIS-CutleryArrangement-SingleArm-v0
+sampling:
+  distribution: targeted
+  targets:
+    - {object: knife, x_bounds_m: [6.9, 7.0], y_bounds_m: [3.17, 3.20]}
+```
+
+## Earlier implementation record
+
 - **2026-12-16 · grasp (`@derickkeat`, `collector_06`) · Issue [#7](https://github.com/TripleD0232/physical-ai26-course-project/issues/7)**
   - **Status:** implementation, collection template comments, and non-sim unit tests ready locally on branch `feat/grasp-variation` (base `origin/main` `d52570c`); PR not opened yet, simulator pilot pending host with compatible driver.
   - **Completed work and decisions:**
