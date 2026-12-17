@@ -18,3 +18,14 @@
   - **Next:**
     - Development rollout of the first baseline checkpoint, seed 7101, 50 trials; `compare`, per-cell outcomes, failure stages.
     - Dec 18: targeted request (assignments/TEMPLATE.md) from real failures.
+
+- **2026-12-17 · evaluation (@Joycelyn-Chen) · evaluate and analyze tools** (branch `feat/evaluation-tools`)
+  - **Status:** tools and tests done; nothing evaluated yet (no checkpoint, no working simulator here).
+  - **Completed:**
+    - `scripts/team/evaluate.py <config> [--dry-run] [--smoke N]` (simulator shell): validates the evaluation copy (approved, pinned checkpoint, `lerobot-<type>`, official eval file, graded 40 s, development seeds disjoint from final ones), downloads a Hub checkpoint at its commit into git-ignored `checkpoints/`, runs `scripts/rollout.py` once per seed with explicit flags, forwards Ctrl+C as SIGINT and waits, and writes `outputs/evaluation/<name>/<run id>/manifest.json` with copied rollout logs. Config path is the first argument, like the implemented team scripts.
+    - `scripts/team/analyze.py <config> --log|--manifest …` (general shell): Wilson intervals per seed, per fork/knife cell (grid read from the .ttl, knife far row separate), per light bin and per wording; aborted reported, not counted; paired check and exact McNemar between checkpoints; optional `store.py compare` + `run_outcomes_by_cell.rq`; recount of position cells without episodes 71, 81, 96. Refuses final seeds in a development summary and smoke manifests by default. [results/evaluation/README.md](../../results/evaluation/README.md).
+    - Finding: the rollout log has only status and start factors, so failure stages cannot be derived from it; `analyze.py` writes a review CSV of failed episodes instead.
+    - Finding: `store.py compare --json` fails with the lighting or wording spec (Decimal not JSON serializable); for the data owner.
+  - **Tests:** `make test-team` 258 passed (50 new). Dry run of `evaluate.py` on an uncommitted approved copy with a fake checkpoint. `analyze.py` end to end on two synthetic 50-episode logs against a copy of `stores/cutlery_baseline_train_v1`: per-cell counts match `run_outcomes_by_cell.rq`, no cell falls below 3 after excluding 71, 81, 96.
+  - **Credits used:** 0.
+  - **Next:** phase 0 smoke (`--smoke 3`) and the development rollout as soon as a checkpoint and a 580.x simulator machine exist.
