@@ -9,6 +9,7 @@ episode, keyed by the same global episode index:
 
 - per object (fork, knife): closest gripper-TCP distance (ee_frame end_effector: panda_hand + 10.34 cm), highest lift above its start height, first step it moved,
   its last position before the episode ended (relative to the plate) and whether that was inside its target square;
+- the gripper TCP path every PATH_EVERY steps (0.5 s), relative to the plate, and the arm joints at start and end;
 - the front camera's first and last frame of every episode, ``<timestamp>_frames/ep<NNN>_{start,end}.png``;
 - the plate's drift, the end step, and a ``stage`` per object:
   ``not_reached`` (TCP never within REACH_M and the object never moved MOVE_M), ``reached`` (never lifted LIFT_M), ``lifted`` (ended outside its target),
@@ -31,6 +32,7 @@ OBJECTS = ("fork", "knife")
 REACH_M = 0.05  # gripper TCP within 5 cm of the object origin
 LIFT_M = 0.03  # object raised 3 cm above its start height
 MOVE_M = 0.01  # object displaced 1 cm in the plane
+PATH_EVERY = 30  # steps between TCP path samples (0.5 s at 60 Hz)
 TABLE_TOP_Z = 0.70  # table top is ~0.71 m (eval file); below this the object fell off
 
 
@@ -49,6 +51,7 @@ class Tracker:
         s = self.env.scene
         st = {name: s[name].data.root_pos_w.clone() for name in (*OBJECTS, "plate")}
         st["hand"] = None if self.hand is None else s["ee_frame"].data.target_pos_w[:, self.hand].clone()
+        st["joints"] = s["robot"].data.joint_pos.clone()
         return st
 
     @staticmethod
@@ -71,6 +74,7 @@ class Tracker:
         self.min_hand = {o: torch.full((n,), float("inf"), device=self.env.device) for o in OBJECTS}
         self.max_lift = {o: torch.zeros(n, device=self.env.device) for o in OBJECTS}
         self.first_move = {o: [None] * n for o in OBJECTS}
+        self.path = [[] for _ in range(n)]
 
     def after_step(self, terminated, truncated, obs=None):
         import torch
@@ -89,6 +93,11 @@ class Tracker:
             for e in range(self.env.num_envs):
                 if bool(live[e]) and bool(moved[e]) and self.first_move[o][e] is None:
                     self.first_move[o][e] = self.steps
+        if now["hand"] is not None and self.steps % PATH_EVERY == 0:
+            rel = (now["hand"] - now["plate"]).tolist()
+            for e in range(self.env.num_envs):
+                if bool(live[e]):
+                    self.path[e].append([round(v, 3) for v in rel[e]])
         for e, d in enumerate(done):
             if d and self.ended[e] is None:
                 self.ended[e] = (self.steps, {k: (None if v is None else v[e].tolist()) for k, v in self.last.items()},
@@ -105,7 +114,10 @@ class Tracker:
         self._save_frames(slot)
         plate, start_plate = last["plate"], self.start_state["plate"][slot].tolist()
         out = {"end_step": step, "end_s": round(step * self.env.step_dt, 2), "terminated": terminated,
-               "plate_drift_m": round(_dist2(plate, start_plate), 4), "objects": {}}
+               "plate_drift_m": round(_dist2(plate, start_plate), 4), "objects": {},
+               "tcp_path_rel_plate": self.path[slot],
+               "joints_start": [round(v, 3) for v in self.start_state["joints"][slot].tolist()],
+               "joints_end": [round(v, 3) for v in last["joints"]]}
         for o, sign in (("fork", -1.0), ("knife", 1.0)):
             p = last[o]
             off = [p[0] - plate[0] - sign * self.side, p[1] - plate[1]]
@@ -123,6 +135,7 @@ class Tracker:
             else:
                 stage = "not_reached"
             out["objects"][o] = {
+                "start_rel_plate": [round(a - b, 4) for a, b in zip(self.start_state[o][slot].tolist(), start_plate)],
                 "stage": stage, "in_target": inside, "target_offset_m": [round(v, 4) for v in off],
                 "min_hand_dist_m": None if self.hand is None else round(min_hand, 4), "max_lift_m": round(lift, 4),
                 "first_move_s": None if self.first_move[o][slot] is None
