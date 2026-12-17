@@ -37,7 +37,15 @@ class EpisodeBuffers:
     def _image_dir(self, episode_index: int, key: str) -> Path:
         return self.dataset._get_image_file_path(episode_index, key, frame_index=0).parent
 
+    def _wait_for_images(self) -> None:
+        """Let the dataset's asynchronous image writer, if started, finish its queued frames. Team change 2026-12-17:
+        the recorder now writes camera frames in background threads, so a frame of a discarded episode could
+        otherwise land in its temporary directory after the removal and end up in the next episode there."""
+        if getattr(self.dataset, "image_writer", None) is not None:
+            self.dataset._wait_image_writer()
+
     def _remove_images(self, episode_index: int) -> None:
+        self._wait_for_images()
         for key in self._camera_keys():
             shutil.rmtree(self._image_dir(episode_index, key), ignore_errors=True)
 
@@ -66,8 +74,7 @@ class EpisodeBuffers:
             return False
         dataset = self.dataset
         temp, index = buffer["episode_index"], dataset.meta.total_episodes
-        if dataset.image_writer is not None:
-            dataset._wait_image_writer()
+        self._wait_for_images()
         for key in self._camera_keys():
             source, target = self._image_dir(temp, key), self._image_dir(index, key)
             shutil.rmtree(target, ignore_errors=True)
