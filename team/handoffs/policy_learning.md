@@ -31,7 +31,7 @@ Update `team/progress/policy_learning.md` and the Issue with actual evidence, pe
 
 ## Glows.ai deployment on one RTX 4090
 
-Use the curated 104-episode `pai26NTUteam1/cutlery_baseline_train_v1` at `7b6c877169cb939b3ad3e6c14918792bbbd5f81a`. Start with Diffusion. The ACT and π0.5 templates reproduce the overnight development recipes, with their own update counts. π0.5 initializes the course architecture from scratch and trains its expert with the vision-language backbone frozen. Simulation and task-success measurement belong on the evaluation server.
+Use the curated 101-episode `pai26NTUteam1/cutlery_baseline_train_v2` at `dd9894794ee991da07b33cc9d3772563d466d18d`. Start with Diffusion. The ACT and π0.5 templates reproduce the overnight development recipes, with their own update counts. π0.5 initializes the course architecture from scratch and trains its expert with the vision-language backbone frozen. Simulation and task-success measurement belong on the evaluation server.
 
 ### Before renting
 
@@ -75,7 +75,7 @@ export TRAIN_PY="$PWD/.venv-pi05/bin/python"
 
 ### Run, monitor and recover
 
-Select `diffusion`, `act` or `pi05`. The first acceptance run uses a copy with a unique name, 100 steps and save frequency 50. Use a separately approved copy with the original step budget for full training. Fill in `status: approved`, the actual timezone-aware ISO rental start, approved minutes, hourly compute credits and total compute credit cap. Keep the same rental start across all jobs sharing one rental budget. For example, two jobs in a four-hour rental both use the same four-hour deadline. All three Glows templates stream training curves to the [pai26_ntu_team1 W&B project](https://wandb.ai/pai26_ntu_team1/pai26_ntu_team1). Log in privately with `wandb login` on the instance or inject `WANDB_API_KEY` through the platform secret mechanism available to your account. Keep login credentials out of DataDrive, YAML, tmux commands and Git.
+Select `diffusion`, `act` or `pi05`. The first acceptance run uses a copy with a unique name, 100 steps and save frequency 50. When publishing, also set a distinct smoke-test model destination (e.g. `pai26NTUteam1/cutlery-diffusion-baseline-v2-smoke`). Use a separately approved copy with the original step budget for full training. Fill in `status: approved`, the actual timezone-aware ISO rental start, approved minutes, hourly compute credits and total compute credit cap. Keep the same rental start across all jobs sharing one rental budget. For example, two jobs in a four-hour rental both use the same four-hour deadline. All three Glows templates stream training curves to the [pai26_ntu_team1 W&B project](https://wandb.ai/pai26_ntu_team1/pai26_ntu_team1). Log in privately with `wandb login` on the instance or inject `WANDB_API_KEY` through the platform secret mechanism available to your account. Keep login credentials out of DataDrive, YAML, tmux commands and Git.
 
 ```bash
 POLICY=diffusion
@@ -128,3 +128,17 @@ PY
 ```
 
 Give evaluation the model repo and SHA (or verified directory), policy type, dataset SHA, action horizon and environment revision. π0.5 needs the patched Transformers version on the evaluation server. Confirm artifacts are readable on DataDrive, release the instance via **My Instance**, then check the billing end time and post actual credits and checkpoint details on Issue #3.
+
+### Instance disk with final private model export
+
+On the running Glows container without DataDrive, store the approved YAML on the instance and give each run a fresh private team model destination. For the full Diffusion run use `model_destination: pai26NTUteam1/cutlery-diffusion-baseline-v2-full`. Give a smoke test its own name and destination. Log in on the instance with an HF token that can create and write private models in the team. In the launch, resume and verify commands, use `--instance-disk /root/pai-work` in place of `--datadrive "$DRIVE"`. Monitor `/root/pai-work/outputs/train/$RUN_NAME`. The same approved credit and rental window apply.
+
+After final action verification the wrapper uploads weights and inference processors, verifies their bytes against a pinned Hub revision and writes `model_release.json`. Share the SHA with evaluation. If upload was interrupted during the approved window, rerun `--verify` on the intact instance to finish publication. Allow time for transfer and confirm the receipt before releasing the GPU. Intermediate checkpoints and optimizer, scheduler and RNG state live on the instance disk and disappear at release. For exact training recovery, copy a complete training checkpoint and run metadata before release.
+
+Evaluation can materialize any private release from its record on the destination server. Authenticate with team read access, set `MODEL_REPO` and `MODEL_SHA` from the receipt, and run:
+
+```bash
+.venv/bin/hf download "$MODEL_REPO" --repo-type model --revision "$MODEL_SHA" --local-dir "models/${MODEL_REPO##*/}/$MODEL_SHA"
+```
+
+Use the resulting directory as the course rollout checkpoint path and select the matching policy type. The p1 development models use 53 episodes. The current v2 Glows recipe uses 101 episodes.

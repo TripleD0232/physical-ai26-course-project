@@ -3,8 +3,8 @@ name: glows_baseline_pi05
 status: template
 assignment: '#3'
 dataset:
-  repo_id: pai26NTUteam1/cutlery_baseline_train_v1
-  revision: 7b6c877169cb939b3ad3e6c14918792bbbd5f81a
+  repo_id: pai26NTUteam1/cutlery_baseline_train_v2
+  revision: dd9894794ee991da07b33cc9d3772563d466d18d
 training:
   policy_type: pi05
   recipe:

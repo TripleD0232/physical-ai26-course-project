@@ -51,3 +51,17 @@ The three training templates now use the curated baseline v1 revision verified t
 Local verification: all 148 team tests passed, including mocked online launch and same-run resume. The existing host Torch/NumPy warning appeared in a selector test. A real two-update ACT rehearsal on the lab 3080 Ti restored training state from the step-1 checkpoint in the pinned LeRobot environment, completed step 2 and passed the recorded-action check. It used offline logging, the cached pilot dataset and a simulated 4090 hardware check. Glows hardware, provider release, online teammate visibility and full-baseline training remain to be exercised on deployment. No instance provisioned and zero cloud credits spent.
 
 The owner selected `pai26_ntu_team1/pai26_ntu_team1` for online tracking. The team already existed. The policy owner created the project and verified a [six-update ACT loss curve](https://wandb.ai/pai26_ntu_team1/pai26_ntu_team1/runs/a3ca734381c7) on the local GPU. The first history query returned no rows. A subsequent API history read confirmed six finite `train/loss` values at steps 1 through 6. All three Glows templates now name this team and project. All 148 team tests passed.
+
+## Private model releases and current baseline
+
+The three verified local development checkpoints are available for the evaluation handoff in #4. Start with Diffusion for the rollout pipeline check.
+
+| Policy type | Optimizer step | `n_action_steps` | Private pinned model |
+|---|---:|---:|---|
+| `diffusion` | 100,000 | 8 | [cutlery-diffusion-p1-development](https://huggingface.co/pai26NTUteam1/cutlery-diffusion-p1-development/tree/6ebf144629ffda373a69859e955dc644f456a3fd) |
+| `act` | 40,000 | 8 | [cutlery-act-p1-development](https://huggingface.co/pai26NTUteam1/cutlery-act-p1-development/tree/70356fb69d509bbc5d517bace7bb448f42a9f448) |
+| `pi05` | 8,000 | 50 | [cutlery-pi05-p1-development](https://huggingface.co/pai26NTUteam1/cutlery-pi05-p1-development/tree/d752df5cc5ef3bea5c842482a0694ecdc6c83433) |
+
+Each used all 53 episodes (0–52) of [cutlery_baseline_std_20261216_p1](https://huggingface.co/datasets/pai26NTUteam1/cutlery_baseline_std_20261216_p1/tree/1032924b207ee9b7f4e3f0a11b97eed2838eb5d0) and LeRobot 0.4.4. Each rollout loader needs the policy config, weights and both processors. π0.5 used expert-only updates with a randomly initialized frozen backbone and the patched Transformers revision `dcddb970176382c0fcf4521b0c0e6fc15894dfe0`. Verified all three Hub revisions against their local files. A clean Diffusion download reloaded on CPU and returned eight finite actions on a recorded observation. Simulator success remains to be measured.
+
+The pending Glows templates now pin the coordinator's v2 dataset (101 episodes). PR #14 supports instance-disk runs with a final-only private Hugging Face export after checkpoint verification. All 150 team tests passed, with the previously recorded host Torch/NumPy warning. No Glows training was started.

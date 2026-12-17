@@ -3,8 +3,8 @@ name: glows_baseline_diffusion
 status: template
 assignment: '#3'
 dataset:
-  repo_id: pai26NTUteam1/cutlery_baseline_train_v1
-  revision: 7b6c877169cb939b3ad3e6c14918792bbbd5f81a
+  repo_id: pai26NTUteam1/cutlery_baseline_train_v2
+  revision: dd9894794ee991da07b33cc9d3772563d466d18d
 training:
   policy_type: diffusion
   recipe:
@@ -16,7 +16,7 @@ training:
   seed: 42
   checkpoint_rule: final
   save_freq: 10000
-model_destination: null
+model_destination: pai26NTUteam1/cutlery-diffusion-baseline-v2-full  # use a fresh destination for a smoke test
 wandb:
   mode: online
   entity: pai26_ntu_team1

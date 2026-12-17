@@ -145,3 +145,50 @@ def test_cloud_persists_run_link_and_reuses_checkpoint_config(tmp_path, monkeypa
     assert f"--config_path={trainer_config}" in invocations[2]
     assert "--resume=true" in invocations[2]
     assert (run / "wandb-url.txt").read_text().strip().endswith("/" + run_id)
+
+
+def test_instance_disk_requires_explicit_team_model(tmp_path, monkeypatch):
+    cfg = yaml.safe_load((TEMPLATE.parent / "glows_diffusion_training.yaml").read_text())
+    config_path = tmp_path / "config.yaml"
+    args = ["train", "--config", str(config_path), "--instance-disk", str(tmp_path), "--dry-run"]
+    monkeypatch.setattr(sys, "argv", args)
+    for dest in (None, "somewhere/public-model"):
+        cfg["model_destination"] = dest
+        config_path.write_text(yaml.safe_dump(cfg))
+        with pytest.raises(SystemExit) as exc:
+            train.main()
+        assert exc.value.code == 2
+    cfg["model_destination"] = "pai26NTUteam1/cutlery-diffusion-baseline-v2-full"
+    config_path.write_text(yaml.safe_dump(cfg))
+    assert train.main() == 0
+
+
+def test_final_model_publish_and_retry(tmp_path, monkeypatch):
+    import hashlib
+    import json
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    source = tmp_path / "pretrained_model"
+    source.mkdir()
+    names = ["model.safetensors", "config.json", "policy_preprocessor.json", "policy_postprocessor.json"]
+    for name in names + ["train_config.json"]:
+        (source / name).write_bytes(name.encode())
+    entries = [SimpleNamespace(rfilename=n, lfs=SimpleNamespace(sha256=hashlib.sha256(n.encode()).hexdigest()))
+               for n in names]
+    repo = "pai26NTUteam1/test-private"
+    api = Mock()
+    empty = SimpleNamespace(sha="initial", private=True)
+    final = SimpleNamespace(sha="published", private=True, siblings=entries)
+    api.model_info.side_effect = [empty, empty, final, final, final]
+    api.upload_folder.return_value.oid = "published"
+    module = SimpleNamespace(HfApi=lambda:api, hf_hub_download=Mock())
+    monkeypatch.setitem(sys.modules, "huggingface_hub", module)
+    config = {"model_destination":repo, "dataset":{"repo_id":"example/pilot","revision":"a"*40}}
+    record = {"checkpoint":str(source), "policy":"diffusion", "step":100}
+    for _ in range(2):
+        train.publish_verified_model(tmp_path, config, record)
+    api.create_repo.assert_called_once_with(repo, repo_type="model", private=True)
+    assert api.upload_folder.call_count == 1
+    assert set(api.upload_folder.call_args.kwargs["allow_patterns"]) == set(names)
+    assert json.loads((tmp_path / "model_release.json").read_text())["revision"] == "published"

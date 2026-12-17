@@ -1,6 +1,7 @@
 """Train a course policy locally or on an approved single-4090 Glows.ai instance."""
 import argparse
 import fcntl
+import hashlib
 import json
 import math
 import os
@@ -98,6 +99,9 @@ def command(config, root, dry_run, existing=False):
     if save_freq > steps:
         raise ValueError("save_freq exceeds steps")
     if cloud:
+        if config.get("model_destination") is not None:
+            text_field(config["model_destination"], "private team model destination",
+                       r"pai26NTUteam1/[a-zA-Z0-9][a-zA-Z0-9_-]*")
         if wandb.get("mode", "online") != "online":
             raise ValueError("Glows training requires online W&B logging")
         cloud_deadline(config, preview)
@@ -129,6 +133,58 @@ def cloud_deadline(config, preview=False):
     if start.tzinfo is None or start.timestamp() > time.time():
         raise ValueError("rental_started_at must be the actual timezone-aware rental start")
     return start.timestamp() + 60 * config["minutes_cap"]
+
+
+def publish_verified_model(run, config, record):
+    """Export a verified final inference bundle to its own private team model repo."""
+    from huggingface_hub import HfApi, hf_hub_download
+
+    repo = text_field(config["model_destination"], "private team model destination",
+                      r"pai26NTUteam1/[a-zA-Z0-9][a-zA-Z0-9_-]*")
+    source = Path(record["checkpoint"])
+    files = [p for p in source.iterdir() if p.is_file() and
+             (p.name in {"config.json", "model.safetensors"} or
+              p.name.startswith(("policy_preprocessor", "policy_postprocessor")))]
+    required = {"config.json", "model.safetensors", "policy_preprocessor.json", "policy_postprocessor.json"}
+    if not required.issubset(p.name for p in files):
+        raise ValueError("final checkpoint is missing required model or processor files")
+    api = HfApi()
+    reservation = run / "model-repository.json"
+    if not reservation.exists():
+        api.create_repo(repo, repo_type="model", private=True)
+        initial = {"repo_id": repo, "parent": api.model_info(repo).sha}
+        reservation.write_text(json.dumps(initial))
+    initial = json.loads(reservation.read_text())
+    head = api.model_info(repo)
+    if not head.private or initial["repo_id"] != repo:
+        raise ValueError("expected the private model destination reserved for this run")
+    if head.sha == initial["parent"]:
+        revision = api.upload_folder(
+            repo_id=repo, repo_type="model", folder_path=source,
+            allow_patterns=[p.name for p in files], parent_commit=head.sha,
+            commit_message=f"Verified {record['policy']} checkpoint at step {record['step']}",
+            commit_description=f"Dataset {config['dataset']['repo_id']} at {config['dataset']['revision']}",
+        ).oid
+    else:
+        # A previous invocation may have committed before it could write its receipt.
+        revision = head.sha
+    pinned = api.model_info(repo, revision=revision, files_metadata=True)
+    if not pinned.private or pinned.sha != revision:
+        raise ValueError("pinned model verification requires a private repository and exact revision")
+    remote = {item.rfilename: item for item in pinned.siblings}
+    for path in files:
+        entry = remote[path.name]
+        if entry.lfs:
+            with path.open("rb") as stream:
+                matches = hashlib.file_digest(stream, "sha256").hexdigest() == entry.lfs.sha256
+        else:
+            copy = Path(hf_hub_download(repo, path.name, revision=revision))
+            matches = copy.read_bytes() == path.read_bytes()
+        if not matches:
+            raise ValueError(f"pinned Hub file differs: {path.name}")
+    release = {"repo_id": repo, "revision": revision, "step": record["step"], "dataset": config["dataset"]}
+    (run / "model_release.json").write_text(json.dumps(release, indent=2) + "\n")
+    print(f"Verified private model: https://huggingface.co/{repo}/tree/{revision}", flush=True)
 
 
 def verify_checkpoint(run, config):
@@ -166,6 +222,8 @@ def verify_checkpoint(run, config):
     record = {"checkpoint": model, "step": step, "policy": policy_type, "dataset": config["dataset"],
               "action": action.cpu().tolist(), "code_sha": (run / "code_sha").read_text().strip()}
     (run / "verification.json").write_text(json.dumps(record, indent=2) + "\n")
+    if config.get("model_destination"):
+        publish_verified_model(run, config, record)
 
 
 def cloud_run(run, config, argv, mode):
@@ -233,7 +291,9 @@ def main():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--config", type=Path)
     source.add_argument("--check-saved", type=Path, help=argparse.SUPPRESS)
-    parser.add_argument("--datadrive", type=Path, help="actual Glows.ai DataDrive mount point")
+    storage = parser.add_mutually_exclusive_group()
+    storage.add_argument("--instance-disk", type=Path, help="instance workspace with final private model export")
+    storage.add_argument("--datadrive", type=Path, help="actual Glows.ai DataDrive mount point")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--resume", action="store_true")
     modes.add_argument("--verify", action="store_true")
@@ -247,14 +307,17 @@ def main():
         cloud = config.get("platform") == "glows-4090"
         existing = args.resume or args.verify
         if cloud:
-            if not args.datadrive or not args.datadrive.is_absolute():
-                raise ValueError("supply the absolute --datadrive mount path")
-            root = args.datadrive.resolve()
-            if not args.dry_run and (root == Path("/") or subprocess.run(
+            storage_path = args.instance_disk or args.datadrive
+            if args.instance_disk and not config.get("model_destination"):
+                raise ValueError("--instance-disk requires a private team model_destination")
+            if not storage_path or not storage_path.is_absolute():
+                raise ValueError("supply an absolute storage path")
+            root = storage_path.resolve()
+            if args.datadrive and not args.dry_run and (root == Path("/") or subprocess.run(
                 ["findmnt", "-M", str(root)], stdout=subprocess.DEVNULL).returncode):
                 raise ValueError("DataDrive must be mounted at the supplied path")
         else:
-            if args.datadrive or existing:
+            if args.datadrive or args.instance_disk or existing:
                 raise ValueError("DataDrive, resume and verify require the Glows profile")
             root = ROOT
         run, argv = command(config, root, args.dry_run, existing)
