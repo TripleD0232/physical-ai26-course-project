@@ -57,6 +57,7 @@ Not ready for training until they have a row in the catalog above. The data owne
 | `cutlery_teleop_collector05_<date>` | 10 keyboard teleop demos | lannight93816 (collector_05) | 65001 | assigned |
 | `cutlery_teleop_collector06_<date>` | 10 keyboard teleop demos | derickkeat (collector_06) | 66001 | after a working simulator |
 | `pilot_sequence_variation_20261217` | sequence-variant pilot clips for review | lannight93816 | 6001, 6002 | assigned |
+| `cutlery_trajectory_variation_<date>` | registered trajectory-variant batch (−0.05…+0.03 m), standard starts, size set with the coordinator | yrzheng0419 (collector_04) | 54001 | registered, batch not started |
 
 Teleop rules: `<date>` is the recording day (yyyymmdd); one batch per member, `--resume` on the same batch for later sessions; the seed is the batch's starting seed. Collector IDs 02 and 03 follow the Issue order and are confirmed when those members start.
 
