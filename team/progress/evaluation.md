@@ -29,3 +29,12 @@
   - **Tests:** `make test-team` 258 passed (50 new). Dry run of `evaluate.py` on an uncommitted approved copy with a fake checkpoint. `analyze.py` end to end on two synthetic 50-episode logs against a copy of `stores/cutlery_baseline_train_v1`: per-cell counts match `run_outcomes_by_cell.rq`, no cell falls below 3 after excluding 71, 81, 96.
   - **Credits used:** 0.
   - **Next:** phase 0 smoke (`--smoke 3`) and the development rollout as soon as a checkpoint and a 580.x simulator machine exist.
+
+- **2026-12-17 · evaluation (@Joycelyn-Chen) · GlowsAI dry run** (branch `feat/evaluation-tools`)
+  - **Status:** the pipeline works on the real simulator; waiting for a checkpoint.
+  - **Setup:** GlowsAI `Isaac Sim 5.1.0 VNC` image (`img-87p9y3l2`, instance category `vm`), L40S PCIe 46 GB, driver 580.126.09, region TW-04. No RTX 4090 was available; a first RTX 6000 Ada request was cancelled while queued (no charge). `make install-sim` on the instance took about 17 min.
+  - **Run:** a throwaway ACT policy (300 steps on v1, trained locally, never published) through `evaluate.py --smoke 3` (seed 7101, 1 env) and `--smoke 4` (4 envs), then `analyze.py --allow-smoke --store <v2 store>` here. Manifests complete with no errors, logs consistent with their headers and with rollout's printed totals, `store.py compare` covered 3/3 runs on all three axes, failure review CSV written. 0/3 and 0/4 succeeded, as expected for the dummy (not a result).
+  - **Throughput:** about 104 s per failed (40 s) episode with 1 env, about 46 s with 4 envs; startup 45 s once shaders are cached (2.7 min the first time). Both evaluation configs now use `num_envs: 4`: a 50-episode seed takes about 40 min.
+  - **Pairing:** episodes 0–2 had identical start factors with 1 and 4 envs (positions within 0.001 mm, same light and wording), so runs with different `num_envs` stay paired.
+  - **Note:** a verification store cannot be renamed or copied under another folder name (`compare` then reports "Rollout must have exactly one training dataset"). Copy it under the same name.
+  - **Credits used:** about 0.44 (L40S, 0.83 credits/h, 16:22–16:54 Taipei); instance cancelled.
