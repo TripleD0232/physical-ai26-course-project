@@ -14,7 +14,7 @@ def _manifest(tmp_path, name, outcomes):
     d = tmp_path / name
     d.mkdir()
     log = [{"type": "header", "seed": 7101}]
-    diag = [{"type": "header", "side_offset_m": 0.12, "half_size_m": 0.05}]
+    diag = [{"type": "header", "side_offset_m": 0.12, "half_size_m": 0.05, "hand_point": "tcp"}]
     for ep, (status, fork, knife) in enumerate(outcomes):
         log.append({"type": "episode", "episode": ep, "status": status,
                     "factors": {"object_position": {"fork": [7.01, 3.09, 0.75], "knife": [6.95, 3.15, 0.75]},
@@ -55,3 +55,11 @@ def test_stages_patterns_and_common_failures(tmp_path):
 
 def test_third_cuts_ranges():
     assert [fm.third(v, 0.0, 3.0) for v in (0.0, 1.5, 2.99, 3.0)] == ["low", "mid", "high", "high"]
+
+
+def test_old_hand_origin_logs_use_object_motion():
+    ep = {"geometry": {"move_m": 0.01}, "diag": {"objects": {
+        "fork": {**_obj("not_reached"), "moved_m": 0.03}, "knife": {**_obj("reached"), "moved_m": 0.0}}}}
+    assert fm.stage(ep, "fork") == "reached" and fm.stage(ep, "knife") == "not_reached"
+    ep["geometry"]["hand_point"] = "tcp"
+    assert fm.stage(ep, "fork") == "not_reached" and fm.stage(ep, "knife") == "reached"

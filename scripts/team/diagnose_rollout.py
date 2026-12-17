@@ -7,10 +7,10 @@ rollout.py runs as is (same policy, same steps, same official outputs/rollout/<t
 reads simulator state after each env.step and writes outputs/rollout/<timestamp>.diag.jsonl, one record per counted
 episode, keyed by the same global episode index:
 
-- per object (fork, knife): closest hand distance, highest lift above its start height, first step it moved,
+- per object (fork, knife): closest gripper-TCP distance (ee_frame end_effector: panda_hand + 10.34 cm), highest lift above its start height, first step it moved,
   its last position before the episode ended (relative to the plate) and whether that was inside its target square;
 - the plate's drift, the end step, and a ``stage`` per object:
-  ``not_reached`` (hand never within REACH_M), ``reached`` (never lifted LIFT_M), ``lifted`` (ended outside its target),
+  ``not_reached`` (TCP never within REACH_M and the object never moved MOVE_M), ``reached`` (never lifted LIFT_M), ``lifted`` (ended outside its target),
   ``placed`` (ended inside it), ``off_table`` (ended below the table top).
 
 IsaacLab resets an env inside the step that ends it, so the "last position" is the one after the previous step
@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ROLLOUT = ROOT / "scripts" / "rollout.py"
 OBJECTS = ("fork", "knife")
-REACH_M = 0.05  # hand origin within 5 cm of the object origin
+REACH_M = 0.05  # gripper TCP within 5 cm of the object origin
 LIFT_M = 0.03  # object raised 3 cm above its start height
 MOVE_M = 0.01  # object displaced 1 cm in the plane
 TABLE_TOP_Z = 0.70  # table top is ~0.71 m (eval file); below this the object fell off
@@ -40,14 +40,13 @@ class Tracker:
         self.env = env
         term = env.cfg.terminations.success.params
         self.side, self.half = float(term["side_offset"]), float(term["half_size"])
-        ids, _ = env.scene["robot"].find_bodies("panda_hand")
-        self.hand = ids[0] if ids else None
+        self.hand = 0 if "ee_frame" in env.scene.keys() else None  # target frame 0 is end_effector (the TCP)
         self.episode_start = 0
 
     def _state(self):
         s = self.env.scene
         st = {name: s[name].data.root_pos_w.clone() for name in (*OBJECTS, "plate")}
-        st["hand"] = None if self.hand is None else s["robot"].data.body_pos_w[:, self.hand].clone()
+        st["hand"] = None if self.hand is None else s["ee_frame"].data.target_pos_w[:, self.hand].clone()
         return st
 
     def start(self, episode_start: int):
@@ -106,7 +105,7 @@ class Tracker:
                 stage = "placed"
             elif lift >= LIFT_M:
                 stage = "lifted"
-            elif min_hand <= REACH_M or self.hand is None:
+            elif min_hand <= REACH_M or _dist2(p, self.start_state[o][slot].tolist()) >= MOVE_M:
                 stage = "reached"
             else:
                 stage = "not_reached"
@@ -154,7 +153,7 @@ def main() -> None:
         path = writer.path.with_suffix(".diag.jsonl")
         diag = path.open("w")
         diag.write(json.dumps({"type": "header", "rollout_log": writer.path.name, "reach_m": REACH_M, "lift_m": LIFT_M,
-                               "move_m": MOVE_M, "table_top_z": TABLE_TOP_Z,
+                               "move_m": MOVE_M, "table_top_z": TABLE_TOP_Z, "hand_point": "tcp",
                                "side_offset_m": box["tracker"].side, "half_size_m": box["tracker"].half}) + "\n")
         print(f"[diagnose] per-episode diagnostics: {path}", flush=True)
         write_episode, flush, close = writer.write_episode, writer.flush, writer.close

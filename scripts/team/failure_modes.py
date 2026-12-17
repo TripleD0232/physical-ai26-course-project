@@ -85,16 +85,24 @@ def swapped(ep: dict) -> bool:
     return (abs(fx - 2 * side) <= half and abs(fy) <= half) or (abs(kx + 2 * side) <= half and abs(ky) <= half)
 
 
+def stage(ep: dict, obj: str) -> str:
+    """The object's stage. Logs without ``hand_point: tcp`` measured the hand from panda_hand's origin, ~10 cm above
+    the fingertips, so their not_reached/reached split is re-derived from whether the object moved."""
+    o = ep["diag"]["objects"][obj]
+    if o["stage"] in ("not_reached", "reached") and ep["geometry"].get("hand_point") != "tcp":
+        return "reached" if o["moved_m"] >= ep["geometry"].get("move_m", 0.01) else "not_reached"
+    return o["stage"]
+
+
 def pattern(ep: dict) -> str:
-    o = ep["diag"]["objects"]
-    return f"fork {o['fork']['stage']} / knife {o['knife']['stage']}"
+    return f"fork {stage(ep, 'fork')} / knife {stage(ep, 'knife')}"
 
 
 def summarize(label: str, eps: list[dict]) -> dict:
     n = len(eps)
     ok = sum(e["status"] == "succeeded" for e in eps)
     failed = [e for e in eps if e["status"] == "failed"]
-    stages = {obj: Counter(e["diag"]["objects"][obj]["stage"] for e in failed) for obj in OBJECTS}
+    stages = {obj: Counter(stage(e, obj) for e in failed) for obj in OBJECTS}
     moves = [min(t for t in (e["diag"]["objects"][o]["first_move_s"] for o in OBJECTS) if t is not None)
              for e in eps if any(e["diag"]["objects"][o]["first_move_s"] is not None for o in OBJECTS)]
     by_factor: dict[str, dict[str, Counter]] = defaultdict(lambda: defaultdict(Counter))
@@ -104,7 +112,7 @@ def summarize(label: str, eps: list[dict]) -> dict:
             if e["status"] == "failed":
                 by_factor[k][v]["failed"] += 1
                 for obj in OBJECTS:
-                    by_factor[k][v][f"{obj}_{e['diag']['objects'][obj]['stage']}"] += 1
+                    by_factor[k][v][f"{obj}_{stage(e, obj)}"] += 1
     return {
         "label": label, "episodes": n, "succeeded": ok, "failed": len(failed),
         "stage_counts_failed": {obj: {s: stages[obj].get(s, 0) for s in STAGES} for obj in OBJECTS},
@@ -115,7 +123,7 @@ def summarize(label: str, eps: list[dict]) -> dict:
         "success_end_s_median": (lambda t: t[len(t) // 2] if t else None)(
             sorted(e["diag"]["end_s"] for e in eps if e["status"] == "succeeded")),
         "near_misses": [{"episode": e["episode"], **{o: e["diag"]["objects"][o]["target_offset_m"] for o in OBJECTS}}
-                        for e in failed if any(e["diag"]["objects"][o]["stage"] == "lifted"
+                        for e in failed if any(stage(e, o) == "lifted"
                                                and max(map(abs, e["diag"]["objects"][o]["target_offset_m"])) < 0.10
                                                for o in OBJECTS)],
         "by_factor": {k: {v: dict(c) for v, c in vals.items()} for k, vals in by_factor.items()},
