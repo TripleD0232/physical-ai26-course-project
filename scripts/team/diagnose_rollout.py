@@ -154,7 +154,8 @@ def main() -> None:
         path = writer.path.with_suffix(".diag.jsonl")
         diag = path.open("w")
         diag.write(json.dumps({"type": "header", "rollout_log": writer.path.name, "reach_m": REACH_M, "lift_m": LIFT_M,
-                               "move_m": MOVE_M, "table_top_z": TABLE_TOP_Z}) + "\n")
+                               "move_m": MOVE_M, "table_top_z": TABLE_TOP_Z,
+                               "side_offset_m": box["tracker"].side, "half_size_m": box["tracker"].half}) + "\n")
         print(f"[diagnose] per-episode diagnostics: {path}", flush=True)
         write_episode, flush, close = writer.write_episode, writer.flush, writer.close
 
