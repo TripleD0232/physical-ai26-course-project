@@ -158,7 +158,7 @@ def test_zero_offset_reproduces_the_original_exactly(mods, monkeypatch):
     assert torch.equal(torch.rand(5), ref_next)  # same global draws: start positions would not shift
 
 
-@pytest.mark.parametrize("offset", [-0.05, -0.02, 0.03, 0.05])
+@pytest.mark.parametrize("offset", [-0.05, -0.02, 0.01, 0.03])
 def test_fixed_offset_changes_only_the_lift_and_transport_height(mods, monkeypatch, offset):
     torch.manual_seed(11)
     sm0, env0 = build(mods, ORIG, monkeypatch=monkeypatch)
@@ -179,7 +179,7 @@ def test_fixed_offset_changes_only_the_lift_and_transport_height(mods, monkeypat
 
 def test_reach_cap_still_holds_in_the_lift(mods, monkeypatch):
     original, _ = mods
-    sm, env = build(mods, VAR, 0.05, 0.05, monkeypatch=monkeypatch)
+    sm, env = build(mods, VAR, 0.03, 0.03, monkeypatch=monkeypatch)
     out, phases = run_episode(sm, env)
     lift = torch.tensor([p == 3 for p in phases])
     assert (out[lift][..., 1] <= ROBOT_ROOT[1] + original._LIFT_MAX_FORWARD_M + 1e-6).all()
@@ -192,7 +192,7 @@ def test_sampled_offsets_never_touch_the_global_generator(mods, monkeypatch):
     ref_next = torch.rand(5)
 
     torch.manual_seed(3)
-    sm1, env1 = build(mods, VAR, -0.05, 0.05, monkeypatch=monkeypatch)
+    sm1, env1 = build(mods, VAR, -0.05, 0.03, monkeypatch=monkeypatch)
     run_episode(sm1, env1)
     assert torch.equal(torch.rand(5), ref_next)
 
@@ -224,9 +224,9 @@ def test_offsets_are_reproducible_bounded_and_vary(mods, monkeypatch):
 
 def test_offsets_do_not_depend_on_global_torch_state(mods, monkeypatch):
     torch.manual_seed(0)
-    a, env_a = build(mods, VAR, -0.05, 0.05, n=3, seed=5, monkeypatch=monkeypatch)
+    a, env_a = build(mods, VAR, -0.05, 0.03, n=3, seed=5, monkeypatch=monkeypatch)
     torch.manual_seed(999)
-    b, env_b = build(mods, VAR, -0.05, 0.05, n=3, seed=5, monkeypatch=monkeypatch)
+    b, env_b = build(mods, VAR, -0.05, 0.03, n=3, seed=5, monkeypatch=monkeypatch)
     assert _offsets_over_episodes(a, env_a, 3) == _offsets_over_episodes(b, env_b, 3)
 
 
@@ -243,7 +243,8 @@ def test_equal_bounds_give_one_fixed_offset(mods, monkeypatch):
     "kwargs, match",
     [
         ({"lift_offset_low_m": -0.06}, "outside the allowed range"),
-        ({"lift_offset_high_m": 0.051}, "outside the allowed range"),
+        ({"lift_offset_high_m": 0.031}, "outside the allowed range"),
+        ({"lift_offset_high_m": 0.05}, "outside the allowed range"),
         ({"lift_offset_low_m": 0.02, "lift_offset_high_m": 0.01}, "must not exceed"),
         ({"lift_offset_high_m": True}, "must be a number"),
         ({"lift_offset_high_m": "0.02"}, "must be a number"),
@@ -289,26 +290,26 @@ def test_episode_info_is_json_and_measures_the_carry(mods, monkeypatch):
     sm0, env0 = build(mods, VAR, monkeypatch=monkeypatch)
     run_episode(sm0, env0)
     base = sm0.episode_info()
-    sm1, env1 = build(mods, VAR, 0.04, 0.04, monkeypatch=monkeypatch)
+    sm1, env1 = build(mods, VAR, 0.03, 0.03, monkeypatch=monkeypatch)
     run_episode(sm1, env1)
     info = sm1.episode_info()
 
     json.dumps(info)
     assert info["policy"] == "trajectory_variation"
-    assert info["lift_offset_m"] == [0.04, 0.04]
+    assert info["lift_offset_m"] == [0.03, 0.03]
     assert info["rng_episode"] == 0 and isinstance(info["rng_seed"], int)
     for key in ("peak_ee_z_m", "transport_end_ee_z_m", "carry_path_m"):
         assert set(info[key]) == {"fork", "knife"}
     for obj in ("fork", "knife"):
         for z0, z1 in zip(base["peak_ee_z_m"][obj], info["peak_ee_z_m"][obj]):
-            assert z1 == pytest.approx(z0 + 0.04, abs=2e-4)
+            assert z1 == pytest.approx(z0 + 0.03, abs=2e-4)
         for z0, z1 in zip(base["transport_end_ee_z_m"][obj], info["transport_end_ee_z_m"][obj]):
-            assert z1 == pytest.approx(z0 + 0.04, abs=2e-4)
+            assert z1 == pytest.approx(z0 + 0.03, abs=2e-4)
         assert all(p > 0 for p in info["carry_path_m"][obj])
 
 
 def test_reset_clears_the_episode_and_draws_anew(mods, monkeypatch):
-    sm, env = build(mods, VAR, -0.05, 0.05, n=2, monkeypatch=monkeypatch)
+    sm, env = build(mods, VAR, -0.05, 0.03, n=2, monkeypatch=monkeypatch)
     run_episode(sm, env)
     first = sm.episode_info()
     sm.reset()

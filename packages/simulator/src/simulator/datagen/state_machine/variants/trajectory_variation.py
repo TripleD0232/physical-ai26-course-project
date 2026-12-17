@@ -26,17 +26,18 @@ and per utensil the peak end-effector height (env frame), the end-effector heigh
 phase (the carry height over the plate, which the offset sets directly) and the path length over phases 3-4.
 Measurements only read simulator state.
 
-Bounds: the offset is limited to ``LIFT_OFFSET_LIMITS_M`` (+-0.05 m). Lower carries approach the release height
-(plate + 0.09 m) and the already-placed utensil; higher carries push the arm toward the reach limit that the
-team cap (``_LIFT_MAX_FORWARD_M``) was added for (team/evidence/bootstrap_2026-12-15.md: about 1.05 m high and
-0.77 m forward is the limit). These are starting bounds; the pilot with far-knife starts (y 3.17-3.20) decides
-the approved range.
+Bounds: the offset is limited to ``LIFT_OFFSET_LIMITS_M`` (-0.05 to +0.03 m), set from the Dec 16-17 dev pilot
+(team/progress/scripted_trajectory_variation.md). Far-knife starts (knife y 3.17-3.20), seeds 5401 and 5403, 8
+attempts per arm with paired starts: offset 0 gave 15/16 official successes, -0.05 gave 8/8 and a sampled range
+up to +0.032 gave 8/8, but a fixed +0.05 gave 8/16 (one aborted round where the plate fell off the table, and four
+attempts the state machine counted as done that failed the task check). Lower carries approach the release height
+(plate + 0.09 m); higher carries make the long descent to the release point less reliable.
 
 Development run (before registration)::
 
     PAI_ALLOW_DEV_POLICY=1 python scripts/datagen/generate.py --task HCIS-CutleryArrangement-SingleArm-v0 \\
       --scripted_policy dev:simulator.datagen.state_machine.variants.trajectory_variation:TrajectoryVariationStateMachine \\
-      --scripted_policy_params '{"lift_offset_low_m": -0.03, "lift_offset_high_m": 0.03}' \\
+      --scripted_policy_params '{"lift_offset_low_m": -0.05, "lift_offset_high_m": 0.03}' \\
       --attempt_log <new file> --num_demos 4 --seed <seed> --headless --enable_cameras
 """
 
@@ -55,7 +56,7 @@ from simulator.datagen.state_machine.variants.episode_rng import EpisodeRng
 POLICY_NAME = "trajectory_variation"
 
 # Hard limits for either bound, in metres. Registration should use the same values (see PARAMETERS).
-LIFT_OFFSET_LIMITS_M = (-0.05, 0.05)
+LIFT_OFFSET_LIMITS_M = (-0.05, 0.03)
 
 # Phases whose target height is offset: 3 = lift, 4 = move above the place target.
 LIFT_PHASE = 3
