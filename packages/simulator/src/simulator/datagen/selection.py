@@ -108,6 +108,29 @@ SCRIPTED_POLICIES: dict[str, PolicyEntry] = {
         },
         description="Sequence variant: the team baseline with the two utensils handled in the other order.",
     ),
+    "trajectory_variation": PolicyEntry(
+        factory=f"{VARIANTS_PACKAGE}.trajectory_variation:TrajectoryVariationStateMachine",
+        tasks=(CUTLERY_TASK,),
+        params={
+            "lift_offset_low_m": ParamSpec(
+                float,
+                default=0.0,
+                low=-0.05,
+                high=0.03,
+                unit=" m",
+                help="Lower bound of the per-episode carry-height offset added to the lift and transport targets.",
+            ),
+            "lift_offset_high_m": ParamSpec(
+                float,
+                default=0.0,
+                low=-0.05,
+                high=0.03,
+                unit=" m",
+                help="Upper bound of the offset; equal to the lower bound for one fixed offset.",
+            ),
+        },
+        description="Trajectory variant: the team baseline with a per-episode carry-height offset after the grasp.",
+    ),
 }
 
 
