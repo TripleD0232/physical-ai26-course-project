@@ -1,11 +1,15 @@
 # Proposed only. Copy to a unique approved batch and resolve all limits.
+# Policy: TrajectoryVariationStateMachine (variants/trajectory_variation.py). Each env and episode draws one
+# carry-height offset uniformly from [lift_offset_low_m, lift_offset_high_m] (metres, each within -0.05..+0.03)
+# and adds it to the lift and transport targets. Equal bounds give one fixed offset; 0 and 0 is the original.
+# Pilot (Dec 16-17, far-knife and standard starts) supports low -0.05, high +0.03; set them in the approved batch.
 name: trajectory_variation
 status: template
 assignment: null
 task: HCIS-CutleryArrangement-SingleArm-v0
 collector: null
 policy: trajectory_variation
-parameters: {lift_offset_m: null}
+parameters: {lift_offset_low_m: null, lift_offset_high_m: null}
 sampling:
   distribution: standard
   targets: []
