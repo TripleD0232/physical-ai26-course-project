@@ -1,0 +1,23 @@
+# Evaluation copy of baseline_standard.yaml (owner: evaluation, Issue #4). Proposed.
+# final: held out; never used for tuning, targeting or checkpoint choice (EXPERIMENT_PROTOCOL.md).
+# Becomes runnable when policy publishes the checkpoint: fill checkpoint, policy type and
+# action horizon from its training manifest, then set status: approved.
+name: baseline_standard_final
+status: template
+assignment: "#4"
+dataset: {repo_id: pai26NTUteam1/cutlery_baseline_train_v1, revision: 7b6c877169cb939b3ad3e6c14918792bbbd5f81a}
+training: null # see the policy owner's training copy and manifest
+checkpoint: {repo_id: null, revision: null}
+policy_type: null # lerobot-<type>, matching the checkpoint
+specs: [my_specs/object_pose.ttl, my_specs/image_augmentation.ttl, my_specs/object_property.ttl]
+evaluation:
+  phase: final
+  task_file: eval/cutlery_arrangement_eval.py # unchanged official evaluation
+  episode_length_s: 40
+  seeds: [9101, 9102] # rollout --seed; unused by any collection batch
+  rounds_per_seed: 50 # rollout --eval_rounds per seed
+  num_envs: 1
+  action_horizon: null # checkpoint default unless the training manifest sets one
+rollout_log: null # outputs/rollout/<timestamp>.jsonl, one per seed
+minutes_cap: null
+credit_cap: 0 # local only until separately approved
