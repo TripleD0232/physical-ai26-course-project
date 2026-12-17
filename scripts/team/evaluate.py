@@ -4,6 +4,7 @@
     python scripts/team/evaluate.py configs/experiments/<copy>.yaml --dry-run      # checks and exact commands only
     python scripts/team/evaluate.py configs/experiments/<development copy>.yaml --smoke 3   # phase 0 pipeline check
     python scripts/team/evaluate.py configs/experiments/<copy>.yaml               # every seed, rounds_per_seed each
+    python scripts/team/evaluate.py configs/experiments/<copy>.yaml --diagnose    # same, plus where failures stopped
 
 The config must be ``status: approved`` (``--dry-run`` also accepts a template), name its checkpoint and
 ``lerobot-<type>`` policy, and keep the official task file and its graded 40 s episode length. A Hub
@@ -18,7 +19,8 @@ forwarded to rollout as SIGINT and this script waits for it to exit; it never ki
 skipped after an interrupt.
 
 Outputs: ``outputs/evaluation/<name>/<run id>/`` with ``manifest.json``, one console log and one copied rollout
-log per seed. Every invocation gets a fresh run id; nothing is overwritten. Analysis is a separate step
+log per seed (``--diagnose``: also ``diagnostics_seed<seed>.jsonl`` from scripts/team/diagnose_rollout.py, which
+runs rollout.py unchanged). Every invocation gets a fresh run id; nothing is overwritten. Analysis is a separate step
 (``scripts/team/analyze.py``, general shell).
 """
 
@@ -49,6 +51,7 @@ sys.path.insert(0, str(ROOT / "packages" / "simulator" / "src"))
 from simulator.datagen.attempt_log import code_revision  # noqa: E402
 
 ROLLOUT = ROOT / "scripts" / "rollout.py"
+DIAGNOSE = ROOT / "scripts" / "team" / "diagnose_rollout.py"
 TASK_FILE = "eval/cutlery_arrangement_eval.py"
 EPISODE_LENGTH_S = 40  # graded length of the cutlery task (docs/rollout.md §1); never changed here
 PHASES = ("development", "final")
@@ -441,6 +444,10 @@ def run_all(cfg: dict, config_path: Path, run_dir: Path, model_dir: Path | None,
                            rollout_log_copy=copy.name, rollout_log_sha256=sha256(copy), counts=_log_counts(copy),
                            header_seed=header.get("seed"), header_eval_sha256=header.get("eval_sha256"),
                            header_episode_length_s=header.get("episode_length_s"))
+                diag = log.with_suffix(".diag.jsonl")
+                if diag.is_file():
+                    shutil.copyfile(diag, run_dir / f"diagnostics_seed{seed}.jsonl")
+                    run["diagnostics_copy"] = f"diagnostics_seed{seed}.jsonl"
                 if header.get("seed") != seed:
                     manifest["errors"].append(f"seed {seed}: log header seed is {header.get('seed')!r}")
                 if header.get("eval_sha256") not in (None, task_sha):
@@ -475,7 +482,7 @@ def _resolve_log(announced: str | None, before: set[Path], cwd: Path) -> Path | 
         p = p if p.is_absolute() else cwd / p
         if p.is_file():
             return p
-    new = sorted(set((cwd / "outputs" / "rollout").glob("*.jsonl")) - before)
+    new = sorted(p for p in set((cwd / "outputs" / "rollout").glob("*.jsonl")) - before if not p.name.endswith(".diag.jsonl"))
     return new[0] if len(new) == 1 else None
 
 
@@ -489,7 +496,11 @@ def main(argv: list[str] | None = None, python: str = sys.executable, rollout: P
     parser.add_argument("--dry-run", action="store_true", help="Validate and print the exact commands; start nothing.")
     parser.add_argument("--smoke", type=int, metavar="N",
                         help="Pipeline check: first seed only, N rounds; marked smoke in the manifest (development only).")
+    parser.add_argument("--diagnose", action="store_true",
+                        help="Run through scripts/team/diagnose_rollout.py: same rollout, plus per-episode failure stages.")
     args = parser.parse_args(argv)
+    if args.diagnose and rollout == ROLLOUT:
+        rollout = DIAGNOSE
 
     cfg = load(args.config)
     errors = validate(cfg, reserved_final_seeds(skip=args.config))
@@ -530,7 +541,8 @@ def main(argv: list[str] | None = None, python: str = sys.executable, rollout: P
     print(f"outputs outputs/evaluation/{cfg['name']}/<run id>/")
     shown = {**cfg, "policy_type": cfg["policy_type"] or "<lerobot-type>"}
     for seed, rounds in runs:
-        cmd = build_command(shown, seed, rounds, ckpt_arg, python="python", rollout=Path("scripts/rollout.py"))
+        shown_rollout = Path("scripts/team/diagnose_rollout.py") if args.diagnose else Path("scripts/rollout.py")
+        cmd = build_command(shown, seed, rounds, ckpt_arg, python="python", rollout=shown_rollout)
         print("  " + shlex.join(cmd))
     if args.dry_run:
         if importlib.util.find_spec("isaaclab") is None:

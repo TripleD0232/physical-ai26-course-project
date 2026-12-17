@@ -1,0 +1,21 @@
+# Development evaluation of the p1 act checkpoint (owner: evaluation, Issue #4). Handoff: #3, ChanHungYu, 2026-12-17 13:00 UTC.
+# Same seed and rounds as baseline_standard_development.yaml, so p1 and v2 results pair episode by episode.
+name: p1_act_development
+status: approved
+assignment: "#4"
+dataset: {repo_id: pai26NTUteam1/cutlery_baseline_std_20261216_p1, revision: 1032924b207ee9b7f4e3f0a11b97eed2838eb5d0} # 53 episodes
+training: null # see the policy owner's model card
+checkpoint: {repo_id: pai26NTUteam1/cutlery-act-p1-development, revision: 70356fb69d509bbc5d517bace7bb448f42a9f448} # step 40000
+policy_type: lerobot-act # chunk size 100, n action steps 8
+specs: [my_specs/object_pose.ttl, my_specs/image_augmentation.ttl, my_specs/object_property.ttl]
+evaluation:
+  phase: development
+  task_file: eval/cutlery_arrangement_eval.py # unchanged official evaluation
+  episode_length_s: 40
+  seeds: [7101]
+  rounds_per_seed: 50
+  num_envs: 4
+  action_horizon: null # checkpoint default
+rollout_log: null
+minutes_cap: 120
+credit_cap: 1.7 # GlowsAI L40S, approved by Joycelyn-Chen 2026-12-18

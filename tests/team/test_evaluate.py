@@ -52,6 +52,8 @@ FAKE_ROLLOUT = textwrap.dedent(
             break
     print(f"[Evaluation] Final success rate: {ok / rounds:.3f}  [{ok}/{rounds}]", flush=True)
     log.close()
+    if os.environ.get("FAKE_DIAG"):  # what diagnose_rollout.py adds next to the log
+        log.path.with_suffix(".diag.jsonl").write_text('{"type": "header"}\\n')
     """
 )
 
@@ -241,6 +243,22 @@ def test_manifest_records_runs_logs_and_provenance(fake):
     assert m["eval_file"]["sha256"] == evaluate.sha256(ROOT / evaluate.TASK_FILE)
     assert m["checkpoint"]["repo_id"] == "pai-test/baseline_act" and m["checkpoint"]["config_type"] == "act"
     assert json.loads((run_dir / "manifest.json").read_text())["totals"] == m["totals"]
+
+
+def test_diagnostics_file_is_copied_next_to_the_manifest(fake, monkeypatch):
+    run, _ = fake
+    monkeypatch.setenv("FAKE_DIAG", "1")
+    m, run_dir = run(_cfg(rounds_per_seed=2))
+    r = m["runs"][0]
+    assert m["complete"] and r["diagnostics_copy"] == "diagnostics_seed7101.jsonl"
+    assert (run_dir / r["diagnostics_copy"]).is_file() and r["rollout_log"].endswith(".jsonl")
+    assert not r["rollout_log"].endswith(".diag.jsonl")
+
+
+def test_cli_diagnose_dry_run_uses_the_wrapper(tmp_path, capsys):
+    assert evaluate.main([str(_write(tmp_path, _cfg())), "--dry-run", "--diagnose"]) == 0
+    out = capsys.readouterr().out
+    assert "scripts/team/diagnose_rollout.py" in out and "scripts/rollout.py" not in out
 
 
 def test_smoke_run_is_marked_and_uses_one_seed(fake):
