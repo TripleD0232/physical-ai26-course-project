@@ -3,6 +3,7 @@
 One folder per summary, written by `scripts/team/analyze.py` from rollout logs that `scripts/team/evaluate.py` produced.
 
 - [`development_seed7101_20261218/`](development_seed7101_20261218/README.md): Diffusion v2 0/50, Diffusion p1 8/50, ACT p1 2/50 (π0.5 blocked); failure stages with `evaluate.py --diagnose`, `failure_modes.py` and `failure_figures.py`.
+- [`v2_200k_seed7101_20261218/`](v2_200k_seed7101_20261218/README.md): Diffusion v2 at 200k updates 4/50 (100k: 0/50, paired p = 0.125; p1: 8/50); knife carried to the wrong side, knife knocked after placing.
 
 ## How a result is made
 

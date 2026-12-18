@@ -55,3 +55,10 @@
   - **Config:** `configs/experiments/v2_diffusion_200k_development.yaml` (template; fill `checkpoint.revision` from the handoff and set `status: approved`). Same seed and episodes as the 100k v2 (0/50) and p1 (8/50) runs, so the comparison is paired.
   - **Diagnostics:** the coordinator flagged 22 v2 episodes in which the fork lift levers the knife (#26). Each object now records when it was first set down in its target square (`placed_s`) and how far it moved in the plane afterwards (`moved_after_placed_m`, QA's 2 cm threshold). `failure_modes.py` reports how often that happened and how many of those episodes failed. Older logs are unaffected. `make test-team` 297 passed.
   - **Next:** evaluate 200k on seed 7101 with `--diagnose` once posted; v3 on 20–21 Dec, also checking knife disturbance; π0.5 still blocked on the PaliGemma licence.
+
+- **2026-12-18 · evaluation (@Joycelyn-Chen) · E0: Diffusion v2 200k, seed 7101** (branch `eval/v2-200k-prep`)
+  - **Result:** `cutlery-diffusion-baseline-v2-200k@e181899` 4/50 = 8% [3, 19]. Paired vs v2 100k (0/50): 4 vs 0 discordant, McNemar p = 0.125. Vs p1 (8/50): 3 vs 7, p = 0.34. [results/evaluation/v2_200k_seed7101_20261218](../../results/evaluation/v2_200k_seed7101_20261218/README.md).
+  - **Findings:** knife lifted 16/50 (100k: 7/50; p1: 16/50 at the same exposure, 2.6–2.7 passes). Fork never reached in 44/46 failures. New failure: knife carried to the fork's side in 5/50. The knife was knocked > 2 cm after placing in 3 of 9 placements, failing ep. 44 by 3 mm.
+  - **Reading:** exposure matters (supports R2's larger batch for v3), but v2 still trails p1 at matched exposure; the fork and recovery gaps remain.
+  - **Credits used:** ≈ 1.6 (L40S 0.83/h, 12:23–14:19 UTC); instance cancelled, SSH credentials removed.
+  - **Next:** E1 = T3 (v2 under R2) when it lands; T1 halfway/final, T2 final; held-out seeds last.
