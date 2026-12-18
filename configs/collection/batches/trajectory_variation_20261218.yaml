@@ -1,0 +1,21 @@
+# Feedback round 1 (#26 request 4): carry-height variation (trajectory_variation), standard starts.
+# Requested 50 episodes after QA. The Dec 16-17 pilot accepted 7/8 on standard starts with the sampled range,
+# so the target has headroom like the fork-first batch; rejected episodes stay in the raw batch and are
+# excluded when the training set is built.
+# Approved by the coordinator in #26 (decision comment, 2026-12-18): seed 54001, -0.05..+0.03 m.
+name: trajectory_variation_20261218
+status: approved
+assignment: "#26"
+task: HCIS-CutleryArrangement-SingleArm-v0
+collector: collector_04
+policy: trajectory_variation
+parameters: {lift_offset_low_m: -0.05, lift_offset_high_m: 0.03}
+sampling:
+  distribution: standard
+  targets: []
+seeds: [54001]
+success_target: 54
+attempt_cap: 72
+minutes_cap: 240
+accept_on: both
+destination: pai26NTUteam1/cutlery_trajectory_variation_20261218
