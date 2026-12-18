@@ -26,3 +26,10 @@
   - **Credits used:** 0.
   - **Pending:** clip review by the reviewer (clips are local until a Hugging Face destination is assigned), upload and pinned reload, teleop seed and destination.
   - **Next:** registration by data, then an approved pilot batch.
+- **2026-12-17:** pilot clips uploaded (private) to `pai26NTUteam1/pilot_sequence_variation_20261217`, revision `8a26f80`, tag `v3.0`; a fresh download is byte-identical and the QA from #18 accepts 15 of 16 (episode 15, the double grasp, is rejected by `one_at_a_time` as intended). Original-policy far-knife failures posted on PR #15.
+- **2026-12-18, feedback round 1 (#26 request 3): fork-first batch done.**
+  - Config `configs/collection/batches/sequence_variation_20261218.yaml` (PR #28): seed 55001, standard starts, `accept_on: both`, target 54, caps 72 attempts / 240 min. Run with `scripts/team/collect.py ... --num_envs 4` on one RTX 3090, commit `f88fdb5`, clean tree.
+  - Result: 55 accepted of 56 attempts in 76.5 min (the new background image writer makes recording about 3× faster than in the pilot). The one failure (attempt 31) knocked the knife 2.5 cm while handling the fork, then missed the knife grasp; it was not saved.
+  - QA (`validate_dataset.py`, `one_at_a_time` judged with fork first): 55 of 55 accepted, 79,475 frames, official success recomputed 55, logs and episodes reconcile.
+  - Uploaded (private) to `pai26NTUteam1/cutlery_sequence_variation_20261218`, revision `c551177d3d0af1f6d45500e10e66ee4f90dbeda1`, tag `v3.0`. A fresh download of that revision is byte-identical (8 of 8 files) and gives the same QA result.
+  - Teleop: 0 of 10 so far. Credits used: 0.
