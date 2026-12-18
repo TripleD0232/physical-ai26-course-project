@@ -1,0 +1,20 @@
+# Feedback round 1 (#26 request 5): knife starts at the low x edge of its area, fork over its full area.
+# Evidence: Diffusion p1 lifts the knife 15/25 near the middle of its x range vs 1/25 further out (seed 7101).
+# Approved by the data owner/coordinator in chat, 2026-12-18.
+name: knife_xedge_20261218_p1
+status: approved
+assignment: "#26"
+task: HCIS-CutleryArrangement-SingleArm-v0
+collector: collector_01
+policy: original_scripted
+parameters: {}
+sampling:
+  distribution: targeted
+  targets:
+    - {object: knife, x_bounds_m: [6.90, 6.93], y_bounds_m: [3.10, 3.20], evidence: "https://github.com/TripleD0232/physical-ai26-course-project/issues/26"}
+seeds: [18001]
+success_target: 30
+attempt_cap: 48
+minutes_cap: 180
+accept_on: both
+destination: pai26NTUteam1/cutlery_knife_xedge_20261218_p1
