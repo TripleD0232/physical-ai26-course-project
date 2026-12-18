@@ -31,7 +31,7 @@ Update `team/progress/policy_learning.md` and the Issue with actual evidence, pe
 
 ## Glows.ai deployment on one RTX 4090
 
-Use the curated 101-episode `pai26NTUteam1/cutlery_baseline_train_v2` at `dd9894794ee991da07b33cc9d3772563d466d18d`. Start with Diffusion. The ACT and π0.5 templates reproduce the overnight development recipes, with their own update counts. π0.5 initializes the course architecture from scratch and trains its expert with the vision-language backbone frozen. Simulation and task-success measurement belong on the evaluation server.
+Use the curated 101-episode `pai26NTUteam1/cutlery_baseline_train_v2` at `dd9894794ee991da07b33cc9d3772563d466d18d`. Start with Diffusion. The ACT template uses the overnight development recipe. The Glows π0.5 template follows the course RTX 4090 recipe at batch size 8 with BF16, gradient checkpointing and expert-only updates. Verify memory and throughput with a short batch-8 run on the target instance before choosing a full budget. π0.5 initializes the course architecture from scratch and trains its expert with the vision-language backbone frozen. Simulation and task-success measurement belong on the evaluation server.
 
 ### Before renting
 

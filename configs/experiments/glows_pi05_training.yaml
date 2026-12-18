@@ -12,7 +12,7 @@ training:
     gradient_checkpointing: true
     train_expert_only: true
   steps: 8000
-  batch_size: 1
+  batch_size: 8  # Course RTX 4090 recipe with BF16, checkpointing and expert-only updates
   seed: 42
   checkpoint_rule: final
   save_freq: 2000
