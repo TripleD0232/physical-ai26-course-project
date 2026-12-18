@@ -267,3 +267,17 @@ def test_one_at_a_time_reports_but_does_not_judge_a_placed_utensil_moving():
 def test_one_at_a_time_skips_teleop_lengths():
     out = vd.one_at_a_time({o: p[:900] for o, p in _timeline(double=True).items()})
     assert out["ok"] and not out["checked"]
+
+
+def test_moved_after_placed_is_flagged_not_rejected():
+    n, h = vd.SCRIPTED_EPISODE_FRAMES, vd.FIRST_HALF_FRAMES
+    knife = np.tile([6.95, 3.15, 0.71], (n, 1))
+    knife[h - 100 :, :2] = [7.105, 2.918]
+    knife[h + 300 :, 1] += 0.05  # levered by the fork lift, still inside its square
+    fork = np.tile([7.05, 3.05, 0.71], (n, 1))
+    fork[-100:, :2] = [6.90, 2.90]
+    check = vd.one_at_a_time({"fork": fork, "knife": knife})
+    assert check["ok"] and check["first"] == "knife"
+    record = {"checks": {"one_at_a_time": check}}
+    assert abs(vd.moved_after_placed(record) - 0.05) < 1e-3
+    assert vd.moved_after_placed({"checks": {"one_at_a_time": {"ok": True, "checked": False}}}) == 0.0

@@ -143,6 +143,12 @@ def one_at_a_time(pos: dict[str, np.ndarray]) -> dict:
     return {"ok": moved <= OTHER_MOVE_MAX_M, "checked": True, "first": first,
             f"{waiting}_moved_in_first_half_m": round(moved, 4), f"{first}_moved_after_placed_m": round(after, 4)}
 
+def moved_after_placed(record: dict) -> float:
+    """How far (xy, m) the first utensil moved after it was placed; 0 when not checked on the scripted timeline."""
+    c = record["checks"].get("one_at_a_time", {})
+    return float(c.get(f"{c.get('first')}_moved_after_placed_m", 0.0)) if c.get("checked") else 0.0
+
+
 def check_episode(ep: "pd.DataFrame", fps: int, boxes, video_frames=None, tasks: dict[int, str] | None = None,  # noqa: F821
                   plate_xy: tuple[float, float] | None = None) -> dict:
     """Checks for one episode's rows (sorted by frame_index). video_frames: {key: (first, last)} CHW float arrays."""
@@ -307,6 +313,9 @@ def validate(dataset_dir: Path, config: dict | None = None, attempt_logs: list[P
         "episodes": len(records), "frames": int(len(df)), "accepted": sum(r["accepted"] for r in records),
         "rejected_episodes": [r["episode_index"] for r in records if not r["accepted"]], "failures_by_check": failures,
         "official_success_recomputed": sum(r["checks"]["final_in_squares"]["ok"] for r in records),
+        # Flag, not a rejection (decision 2026-12-18): the first utensil moved more than OTHER_MOVE_MAX_M after it
+        # was placed, e.g. the knife levered up by the fork lift. Kept in training; listed so a cleaner set can drop them.
+        "flagged_moved_after_placed": [r["episode_index"] for r in records if moved_after_placed(r) > OTHER_MOVE_MAX_M],
     }
     if attempt_logs:
         summary["reconciliation"] = reconcile(records, attempt_logs)
@@ -340,6 +349,9 @@ def main(argv: list[str] | None = None) -> int:
     (out / "qa_summary.json").write_text(json.dumps(summary, indent=1, default=_json_default) + "\n")
     print(f"{args.dataset.name}: {summary['episodes']} episodes, {summary['frames']} frames; "
           f"QA accepted {summary['accepted']}; official success recomputed {summary['official_success_recomputed']}")
+    if summary["flagged_moved_after_placed"]:
+        print(f"flagged (kept): first utensil moved > {OTHER_MOVE_MAX_M} m after placing in episodes "
+              f"{summary['flagged_moved_after_placed']}")
     print(f"dataset checks: {'ok' if summary['dataset_ok'] else 'FAILED'} "
           + json.dumps({k: v for k, v in summary['dataset_checks'].items() if not v['ok']}))
     if summary["failures_by_check"]:
