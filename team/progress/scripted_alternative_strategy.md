@@ -23,7 +23,9 @@ python scripts/team/validate_dataset.py \
 
 LeRobot reopened both cameras. The log and recorded starts matched to within 3.3 mm at QA precision. Local store ingestion and the episode count query returned 51. Full decoding returned 73,695 frames per camera. The raw data, videos and stores stay out of Git. Local paths in the manifest and log have been shortened for publication. Collection and analysis used Codex assistance.
 
-The approved private destination is `pai26NTUteam1/cutlery_knife_regrasp_20261219`. At local QA completion, publication and a pinned download check were pending Hugging Face authentication. See [#26](https://github.com/TripleD0232/physical-ai26-course-project/issues/26) for the handoff.
+[Private raw dataset](https://huggingface.co/datasets/pai26NTUteam1/cutlery_knife_regrasp_20261219/tree/4c1482bb610ca6bc164dd5e739e0152a48bee1cb) · `pai26NTUteam1/cutlery_knife_regrasp_20261219` · tag `v3.0` · revision `4c1482bb610ca6bc164dd5e739e0152a48bee1cb`
+
+**Verified Dec 19 before 07:51 Taipei.** A fresh download at the pinned revision matched all 17 files by SHA-256. LeRobot reopened both cameras. QA reproduced 51 raw episodes, 73,695 frames, 50 accepted episodes, the exclusion of episode 30 and the same 15 later knife-motion flags. The six developer episodes remain local. [Handoff to data for v3](https://github.com/TripleD0232/physical-ai26-course-project/issues/26#issuecomment-7856688663) · [Grasp issue update](https://github.com/TripleD0232/physical-ai26-course-project/issues/7#issuecomment-7856688970).
 
 ## 2026-12-18 · Scripted knife recovery pilot
 
