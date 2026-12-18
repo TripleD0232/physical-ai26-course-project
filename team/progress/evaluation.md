@@ -49,3 +49,33 @@
   - **Blocked:** π0.5 needs the gated `google/paligemma-3b-pt-224` tokenizer (403); accept the licence on the evaluating account, install Transformers `dcddb97`, rerun `p1_pi05_development`.
   - **Credits used:** ≈3.9 (L40S 0.83/h, 2026-12-17 16:48–21:31 UTC); instance cancelled, SSH credentials removed.
   - **Next:** coordinator decides the targeted request (draft Issue); re-evaluate retrained checkpoints on seed 7101 with `--diagnose` (paired); π0.5 when unblocked; final held-out seeds only for the chosen final checkpoint.
+
+- **2026-12-18 · evaluation (@Joycelyn-Chen) · ready for the 200k and v3 checkpoints** (branch `eval/v2-200k-prep`)
+  - **Status:** waiting on `pai26NTUteam1/cutlery-diffusion-baseline-v2-200k` (ETA 17:00–17:20 Taipei, #3) and the v3 checkpoint (train 19–20 Dec, #26).
+  - **Config:** `configs/experiments/v2_diffusion_200k_development.yaml` (template; fill `checkpoint.revision` from the handoff and set `status: approved`). Same seed and episodes as the 100k v2 (0/50) and p1 (8/50) runs, so the comparison is paired.
+  - **Diagnostics:** the coordinator flagged 22 v2 episodes in which the fork lift levers the knife (#26). Each object now records when it was first set down in its target square (`placed_s`) and how far it moved in the plane afterwards (`moved_after_placed_m`, QA's 2 cm threshold). `failure_modes.py` reports how often that happened and how many of those episodes failed. Older logs are unaffected. `make test-team` 297 passed.
+  - **Next:** evaluate 200k on seed 7101 with `--diagnose` once posted; v3 on 20–21 Dec, also checking knife disturbance; π0.5 still blocked on the PaliGemma licence.
+
+- **2026-12-18 · evaluation (@Joycelyn-Chen) · E0: Diffusion v2 200k, seed 7101** (branch `eval/v2-200k-prep`)
+  - **Result:** `cutlery-diffusion-baseline-v2-200k@e181899` 4/50 = 8% [3, 19]. Paired vs v2 100k (0/50): 4 vs 0 discordant, McNemar p = 0.125. Vs p1 (8/50): 3 vs 7, p = 0.34. [results/evaluation/v2_200k_seed7101_20261218](../../results/evaluation/v2_200k_seed7101_20261218/README.md).
+  - **Findings:** knife lifted 16/50 (100k: 7/50; p1: 16/50 at the same exposure, 2.6–2.7 passes). Fork never reached in 44/46 failures. New failure: knife carried to the fork's side in 5/50. The knife was knocked > 2 cm after placing in 3 of 9 placements, failing ep. 44 by 3 mm.
+  - **Reading:** exposure matters (supports R2's larger batch for v3), but v2 still trails p1 at matched exposure; the fork and recovery gaps remain.
+  - **Credits used:** ≈ 1.6 (L40S 0.83/h, 12:23–14:19 UTC); instance cancelled, SSH credentials removed.
+  - **Next:** E1 = T3 (v2 under R2) when it lands; T1 halfway/final, T2 final; held-out seeds last.
+
+- **2026-12-18 · evaluation (@Joycelyn-Chen) · round-1 data vs the failures** (branch `eval/v2-200k-prep`)
+  - **Tool:** `scripts/team/data_coverage.py` measures, from per-frame object positions and gripper actions (no video):
+    - order and second subtask;
+    - re-grasps after a miss;
+    - knife start column;
+    - timing;
+    - carry height;
+    - knife knocked after release.
+  - **Result:** [results/evaluation/data_coverage_round1_20261218](../../results/evaluation/data_coverage_round1_20261218/README.md). All v3 sources so far, 361 episodes:
+    - fork after the knife 101 → 267 (52 from ACT's stall state);
+    - high-x knife starts 23 → 98;
+    - human timing 0 → 40;
+    - re-grasps 0 → 5, the main remaining gap;
+    - knocked knife 23% → 11%.
+  - **Found:** the collector 04 teleop batch is not in the catalog yet. The carry-height batch spreads carry height by only about ±1 cm more than v2.
+  - **Diagnostics:** gripper closes, misses (no lift within 2.5 s) and re-grasps per episode. "Set down" now requires the gripper command to be open (the same rule in the data tool). `failure_modes.py` reports re-grasps. `make test-team` 303 passed.

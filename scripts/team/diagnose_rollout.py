@@ -11,6 +11,11 @@ episode, keyed by the same global episode index:
   its last position before the episode ended (relative to the plate) and whether that was inside its target square;
 - the gripper TCP path every PATH_EVERY steps (0.5 s), relative to the plate, and the arm joints at start and end;
 - the front camera's first and last frame of every episode, ``<timestamp>_frames/ep<NNN>_{start,end}.png``;
+- per object, when it was first set down inside its target square (below LIFT_M above its start height, gripper
+  commanded open) and how far it moved in the plane after that (``moved_after_placed_m``, the rollout counterpart of QA's
+  ``flagged_moved_after_placed``, e.g. the knife levered up by the fork lift);
+- gripper: closes commanded by the policy, misses (a close after which neither utensil is lifted within MISS_S) and
+  whether a miss was followed by a lift (a re-grasp), as in scripts/team/data_coverage.py for the training data;
 - the plate's drift, the end step, and a ``stage`` per object:
   ``not_reached`` (TCP never within REACH_M and the object never moved MOVE_M), ``reached`` (never lifted LIFT_M), ``lifted`` (ended outside its target),
   ``placed`` (ended inside it), ``off_table`` (ended below the table top).
@@ -34,6 +39,7 @@ LIFT_M = 0.03  # object raised 3 cm above its start height
 MOVE_M = 0.01  # object displaced 1 cm in the plane
 PATH_EVERY = 30  # steps between TCP path samples (0.5 s at 60 Hz)
 TABLE_TOP_Z = 0.70  # table top is ~0.71 m (eval file); below this the object fell off
+MISS_S = 2.5  # a gripper close with no utensil lifted within this many seconds is a miss
 
 
 class Tracker:
@@ -82,9 +88,14 @@ class Tracker:
         self.min_hand = {o: np.full(n, np.inf) for o in OBJECTS}
         self.max_lift = {o: np.zeros(n) for o in OBJECTS}
         self.first_move = {o: [None] * n for o in OBJECTS}
+        self.placed_at = {o: [None] * n for o in OBJECTS}
+        self.rest_xy = {o: np.full((n, 2), np.nan) for o in OBJECTS}
+        self.after_placed = {o: np.zeros(n) for o in OBJECTS}
         self.path = [[] for _ in range(n)]
+        self.closed_hist: list = []  # per step: gripper commanded closed, per env
+        self.lifted_hist: list = []  # per step: either utensil above LIFT_M, per env
 
-    def after_step(self, terminated, truncated, obs=None):
+    def after_step(self, terminated, truncated, obs=None, actions=None):
         import numpy as np
 
         now = self._state()
@@ -92,6 +103,8 @@ class Tracker:
         term = terminated.detach().cpu().numpy()
         done = term | truncated.detach().cpu().numpy()
         live = np.array([e is None and not d for e, d in zip(self.ended, done)])
+        closed = None if actions is None else (actions[:, -1] < 0).detach().cpu().numpy()
+        any_lift = np.zeros(len(live), dtype=bool)
         for o in OBJECTS:
             if now["hand"] is not None:
                 d = np.linalg.norm(now["hand"] - now[o], axis=1)
@@ -102,6 +115,19 @@ class Tracker:
             for e in np.flatnonzero(live & moved):
                 if self.first_move[o][e] is None:
                     self.first_move[o][e] = self.steps
+            off = now[o][:, :2] - now["plate"][:, :2] - np.array([self.side if o == "knife" else -self.side, 0.0])
+            any_lift |= lift > LIFT_M
+            resting = (np.abs(off) <= self.half).all(axis=1) & (lift < LIFT_M)
+            if closed is not None:
+                resting &= ~closed  # still held is not set down
+            for e in np.flatnonzero(live & resting & np.isnan(self.rest_xy[o][:, 0])):
+                self.placed_at[o][e] = self.steps
+                self.rest_xy[o][e] = now[o][e, :2]
+            d = np.linalg.norm(now[o][:, :2] - self.rest_xy[o], axis=1)
+            upd = live & ~np.isnan(d)
+            self.after_placed[o][upd] = np.maximum(self.after_placed[o][upd], d[upd])
+        self.closed_hist.append(np.zeros(len(live), dtype=bool) if closed is None else closed)
+        self.lifted_hist.append(any_lift)
         if now["hand"] is not None and self.steps % PATH_EVERY == 0:
             rel = (now["hand"] - now["plate"]).round(3).tolist()
             for e in np.flatnonzero(live):
@@ -125,7 +151,7 @@ class Tracker:
                "plate_drift_m": round(_dist2(plate, start_plate), 4), "objects": {},
                "tcp_path_rel_plate": self.path[slot],
                "joints_start": [round(v, 3) for v in self.start_state["joints"][slot].tolist()],
-               "joints_end": [round(v, 3) for v in last["joints"]]}
+               "joints_end": [round(v, 3) for v in last["joints"]], "gripper": self._gripper(slot, step)}
         for o, sign in (("fork", -1.0), ("knife", 1.0)):
             p = last[o]
             off = [p[0] - plate[0] - sign * self.side, p[1] - plate[1]]
@@ -149,9 +175,26 @@ class Tracker:
                 "first_move_s": None if self.first_move[o][slot] is None
                 else round(self.first_move[o][slot] * self.env.step_dt, 2),
                 "moved_m": round(_dist2(p, self.start_state[o][slot].tolist()), 4),
+                "placed_s": None if self.placed_at[o][slot] is None
+                else round(self.placed_at[o][slot] * self.env.step_dt, 2),
+                "moved_after_placed_m": None if self.placed_at[o][slot] is None
+                else round(float(self.after_placed[o][slot]), 4),
             }
         return out
 
+
+    def _gripper(self, slot: int, step: int) -> dict:
+        import numpy as np
+
+        if not self.closed_hist:
+            return {"closes": 0, "misses": 0, "regrasp": False}
+        closed = np.array([c[slot] for c in self.closed_hist[:step]], dtype=bool)
+        lifted = np.array([v[slot] for v in self.lifted_hist[:step]], dtype=bool)
+        closes = ([0] if closed[:1].any() else []) + [int(i) + 1 for i in np.flatnonzero(~closed[:-1] & closed[1:])]
+        w = int(round(MISS_S / self.env.step_dt))
+        misses = [c for c in closes if not lifted[c:c + w].any()]
+        return {"closes": len(closes), "misses": len(misses),
+                "regrasp": any(lifted[m + w:].any() for m in misses)}
 
     def _save_frames(self, slot: int) -> None:
         if self.frame_dir is None:
@@ -195,7 +238,7 @@ def main() -> None:
             def tracked_step(actions):
                 result = step(actions)
                 try:
-                    box["tracker"].after_step(result[2], result[3], result[0])
+                    box["tracker"].after_step(result[2], result[3], result[0], actions)
                 except Exception as exc:  # diagnostics must never change the official rollout
                     if not box.get("warned"):
                         print(f"[diagnose] tracking failed, diagnostics incomplete: {exc!r}", flush=True)
@@ -213,7 +256,7 @@ def main() -> None:
         box["tracker"].frame_dir.mkdir(exist_ok=True)
         diag = path.open("w")
         diag.write(json.dumps({"type": "header", "rollout_log": writer.path.name, "reach_m": REACH_M, "lift_m": LIFT_M,
-                               "move_m": MOVE_M, "table_top_z": TABLE_TOP_Z, "hand_point": "tcp",
+                               "move_m": MOVE_M, "table_top_z": TABLE_TOP_Z, "hand_point": "tcp", "miss_s": MISS_S,
                                "side_offset_m": box["tracker"].side, "half_size_m": box["tracker"].half}) + "\n")
         print(f"[diagnose] per-episode diagnostics: {path}", flush=True)
         write_episode, flush, close = writer.write_episode, writer.flush, writer.close

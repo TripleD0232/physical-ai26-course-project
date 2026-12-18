@@ -1,0 +1,24 @@
+# Evaluation copy of baseline_standard.yaml (owner: evaluation, Issue #4).
+# development: failure inspection, targeting and checkpoint choice may use these trials.
+# Same data, recipe and episodes as baseline_standard_development.yaml (100k), only twice the updates: paired with
+# that run (0/50) and p1_diffusion_development (8/50) on seed 7101. Training run announced on #3 (ChanHungYu,
+# 2026-12-18 03:52 UTC; W&B run 4ee3fb3a882d): batch 2, seed 42, windows 2/16/8.
+name: v2_diffusion_200k_development
+status: approved
+assignment: "#4"
+dataset: {repo_id: pai26NTUteam1/cutlery_baseline_train_v2, revision: dd9894794ee991da07b33cc9d3772563d466d18d} # all 101 episodes
+training: null # see the policy owner's training copy and manifest
+checkpoint: {repo_id: pai26NTUteam1/cutlery-diffusion-baseline-v2-200k, revision: e181899afae29eafa530158acdb7f69548935750} # step 200000; handoff on #4 (ChanHungYu, 2026-12-18 08:59 UTC)
+policy_type: lerobot-diffusion # n_obs_steps 2, horizon 16, n_action_steps 8
+specs: [my_specs/object_pose.ttl, my_specs/image_augmentation.ttl, my_specs/object_property.ttl]
+evaluation:
+  phase: development
+  task_file: eval/cutlery_arrangement_eval.py # unchanged official evaluation
+  episode_length_s: 40
+  seeds: [7101] # rollout --seed; unused by any collection batch
+  rounds_per_seed: 50 # rollout --eval_rounds per seed
+  num_envs: 4 # same as the paired runs
+  action_horizon: null # checkpoint default unless the training manifest sets one
+rollout_log: null # outputs/rollout/<timestamp>.jsonl, one per seed
+minutes_cap: 100 # the 100k run with --diagnose took ~80 min for 50 episodes
+credit_cap: 1.5 # one GlowsAI L40S run (0.83 credits/h)

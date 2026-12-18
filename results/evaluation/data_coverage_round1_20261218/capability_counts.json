@@ -1,0 +1,34 @@
+{
+ "rows": [
+  "Fork picked after the knife is placed",
+  "  of which: start with the knife already placed",
+  "Knife picked after the fork is placed",
+  "Knife starts in the high-x column (6.967\u20137.00)",
+  "Human timing (off the 24.1 s script)",
+  "Knife carried below 12 cm",
+  "Re-grasp after a missed grasp",
+  "Human demo with the knife first"
+ ],
+ "counts": {
+  "v2 (101 episodes)": [
+   101,
+   0,
+   0,
+   23,
+   0,
+   0,
+   0,
+   0
+  ],
+  "v3 sources so far (361 episodes)": [
+   267,
+   52,
+   94,
+   98,
+   40,
+   37,
+   5,
+   1
+  ]
+ }
+}
