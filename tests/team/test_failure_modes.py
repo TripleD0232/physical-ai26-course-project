@@ -75,3 +75,18 @@ def test_figures_render(tmp_path):
     assert (out / "progress.png").is_file() and (out / "knife_progress_by_cell.png").is_file()
     eps = fm.load_run(a)
     assert [ff.level(e) for e in eps] == [5, 2]
+
+
+def test_disturbed_after_placed():
+    def ep(status, knife_after):
+        knife = {**_obj("placed"), "placed_s": None if knife_after is None else 8.0, "moved_after_placed_m": knife_after}
+        return {"episode": len(eps), "status": status,
+                "diag": {"objects": {"fork": {**_obj("lifted"), "placed_s": None, "moved_after_placed_m": None},
+                                     "knife": knife}}}
+    eps = []
+    for status, after in (("succeeded", 0.004), ("failed", 0.07), ("succeeded", 0.03), ("failed", None)):
+        eps.append(ep(status, after))
+    d = fm.disturbed_after_placed(eps)
+    assert d["knife"] == {"placed": 3, "moved": 2, "moved_episodes": [1, 2], "moved_and_failed": 1}
+    assert d["fork"]["placed"] == 0
+    assert fm.disturbed_after_placed([{"diag": {"objects": {"knife": _obj("placed")}}}]) is None  # older logs

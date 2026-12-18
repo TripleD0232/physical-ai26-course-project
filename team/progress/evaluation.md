@@ -49,3 +49,9 @@
   - **Blocked:** π0.5 needs the gated `google/paligemma-3b-pt-224` tokenizer (403); accept the licence on the evaluating account, install Transformers `dcddb97`, rerun `p1_pi05_development`.
   - **Credits used:** ≈3.9 (L40S 0.83/h, 2026-12-17 16:48–21:31 UTC); instance cancelled, SSH credentials removed.
   - **Next:** coordinator decides the targeted request (draft Issue); re-evaluate retrained checkpoints on seed 7101 with `--diagnose` (paired); π0.5 when unblocked; final held-out seeds only for the chosen final checkpoint.
+
+- **2026-12-18 · evaluation (@Joycelyn-Chen) · ready for the 200k and v3 checkpoints** (branch `eval/v2-200k-prep`)
+  - **Status:** waiting on `pai26NTUteam1/cutlery-diffusion-baseline-v2-200k` (ETA 17:00–17:20 Taipei, #3) and the v3 checkpoint (train 19–20 Dec, #26).
+  - **Config:** `configs/experiments/v2_diffusion_200k_development.yaml` (template; fill `checkpoint.revision` from the handoff and set `status: approved`). Same seed and episodes as the 100k v2 (0/50) and p1 (8/50) runs, so the comparison is paired.
+  - **Diagnostics:** the coordinator flagged 22 v2 episodes in which the fork lift levers the knife (#26). Each object now records when it was first set down in its target square (`placed_s`) and how far it moved in the plane afterwards (`moved_after_placed_m`, QA's 2 cm threshold). `failure_modes.py` reports how often that happened and how many of those episodes failed. Older logs are unaffected. `make test-team` 297 passed.
+  - **Next:** evaluate 200k on seed 7101 with `--diagnose` once posted; v3 on 20–21 Dec, also checking knife disturbance; π0.5 still blocked on the PaliGemma licence.

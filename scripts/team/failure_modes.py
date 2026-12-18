@@ -25,6 +25,7 @@ from pathlib import Path
 
 STAGES = ("not_reached", "reached", "lifted", "placed", "off_table")
 OBJECTS = ("fork", "knife")
+DISTURB_M = 0.02  # same threshold as QA's OTHER_MOVE_MAX_M (validate_dataset.py)
 # Start-factor ranges of the eval randomization (my_specs/*.ttl): used only to cut thirds for the tables.
 RANGES = {"fork_x": (7.00, 7.10), "fork_y": (3.00, 3.10), "knife_x": (6.90, 7.00), "knife_y": (3.10, 3.20),
           "intensity": (2500.0, 8000.0), "temperature": (3000.0, 6500.0)}
@@ -98,6 +99,20 @@ def pattern(ep: dict) -> str:
     return f"fork {stage(ep, 'fork')} / knife {stage(ep, 'knife')}"
 
 
+def disturbed_after_placed(eps: list[dict]) -> dict | None:
+    """Per object: episodes in which it was set down in its square, and those in which it then moved more than
+    DISTURB_M (QA's flagged_moved_after_placed counterpart). None for logs recorded before the field existed."""
+    if not eps or "moved_after_placed_m" not in eps[0]["diag"]["objects"]["knife"]:
+        return None
+    out = {}
+    for obj in OBJECTS:
+        placed = [e for e in eps if e["diag"]["objects"][obj]["placed_s"] is not None]
+        moved = [e for e in placed if e["diag"]["objects"][obj]["moved_after_placed_m"] > DISTURB_M]
+        out[obj] = {"placed": len(placed), "moved": len(moved), "moved_episodes": [e["episode"] for e in moved],
+                    "moved_and_failed": sum(e["status"] == "failed" for e in moved)}
+    return out
+
+
 def summarize(label: str, eps: list[dict]) -> dict:
     n = len(eps)
     ok = sum(e["status"] == "succeeded" for e in eps)
@@ -118,6 +133,7 @@ def summarize(label: str, eps: list[dict]) -> dict:
         "stage_counts_failed": {obj: {s: stages[obj].get(s, 0) for s in STAGES} for obj in OBJECTS},
         "patterns_failed": Counter(pattern(e) for e in failed).most_common(),
         "swapped": sum(swapped(e) for e in eps),
+        "disturbed_after_placed": disturbed_after_placed(eps),
         "plate_drift_over_2cm": sum(e["diag"]["plate_drift_m"] > 0.02 for e in eps),
         "first_move_s": {"median": sorted(moves)[len(moves) // 2] if moves else None, "never": n - len(moves)},
         "success_end_s_median": (lambda t: t[len(t) // 2] if t else None)(
@@ -161,6 +177,11 @@ def render(report: dict) -> str:
     for s in report["checkpoints"]:
         L += ["", f"## {s['label']}", "", "Failure patterns:", ""]
         L += [f"- {p}: {c}" for p, c in s["patterns_failed"]] or ["- none"]
+        d = s.get("disturbed_after_placed")
+        if d:
+            L += ["", f"Moved more than {DISTURB_M * 100:.0f} cm after being set down in its square (of episodes where it "
+                  "was set down): " + "; ".join(f"{o} {d[o]['moved']}/{d[o]['placed']} ({d[o]['moved_and_failed']} "
+                                                 f"of them failed)" for o in OBJECTS)]
         L += ["", "Failures by start factor (failed / episodes):", ""]
         for k, vals in s["by_factor"].items():
             L.append(f"- {k}: " + ", ".join(f"{v} {c.get('failed', 0)}/{c['n']}" for v, c in sorted(vals.items())))
