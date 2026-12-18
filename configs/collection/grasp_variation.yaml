@@ -5,6 +5,10 @@ assignment: null
 task: HCIS-CutleryArrangement-SingleArm-v0
 collector: null
 policy: grasp_variation
+# Factory: simulator.datagen.state_machine.variants.grasp_variation:GraspVariationStateMachine
+# utensil: "fork" | "knife" | "both" (default: "knife")
+# local_handle_offset_m: float in [-0.025, 0.050] m (default: 0.0; positive moves further along
+#   the handle toward robot -y, with xy release compensation). Recommended pilot: knife at +0.025 m.
 parameters: {utensil: null, local_handle_offset_m: null}
 sampling:
   distribution: standard
