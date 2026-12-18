@@ -62,3 +62,20 @@
   - **Reading:** exposure matters (supports R2's larger batch for v3), but v2 still trails p1 at matched exposure; the fork and recovery gaps remain.
   - **Credits used:** ≈ 1.6 (L40S 0.83/h, 12:23–14:19 UTC); instance cancelled, SSH credentials removed.
   - **Next:** E1 = T3 (v2 under R2) when it lands; T1 halfway/final, T2 final; held-out seeds last.
+
+- **2026-12-18 · evaluation (@Joycelyn-Chen) · round-1 data vs the failures** (branch `eval/v2-200k-prep`)
+  - **Tool:** `scripts/team/data_coverage.py` measures, from per-frame object positions and gripper actions (no video):
+    - order and second subtask;
+    - re-grasps after a miss;
+    - knife start column;
+    - timing;
+    - carry height;
+    - knife knocked after release.
+  - **Result:** [results/evaluation/data_coverage_round1_20261218](../../results/evaluation/data_coverage_round1_20261218/README.md). All v3 sources so far, 361 episodes:
+    - fork after the knife 101 → 267 (52 from ACT's stall state);
+    - high-x knife starts 23 → 98;
+    - human timing 0 → 40;
+    - re-grasps 0 → 5, the main remaining gap;
+    - knocked knife 23% → 11%.
+  - **Found:** the collector 04 teleop batch is not in the catalog yet. The carry-height batch spreads carry height by only about ±1 cm more than v2.
+  - **Diagnostics:** gripper closes, misses (no lift within 2.5 s) and re-grasps per episode. "Set down" now requires the gripper command to be open (the same rule in the data tool). `failure_modes.py` reports re-grasps. `make test-team` 303 passed.

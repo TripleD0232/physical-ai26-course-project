@@ -66,3 +66,25 @@ def test_moved_after_placed():
     assert k["placed_s"] == round(10 / 60, 2) and k["stage"] == "placed"
     assert abs(k["moved_after_placed_m"] - ((0.02 ** 2 + 0.06 ** 2) ** 0.5)) < 1e-3
     assert r1["objects"]["knife"]["placed_s"] is None
+
+
+def test_gripper_miss_then_regrasp():
+    env = _env()
+    t = Tracker(env)
+    t.start(0)
+    no = torch.tensor([False, False])
+    knife = env.scene["knife"].data.root_pos_w
+    act = torch.ones(2, 8)
+    for step in range(1, 401):
+        act[:, 7] = 1.0
+        if 10 <= step < 40 or step >= 200:
+            act[0, 7] = -1.0  # env 0: close on air at 10, re-open at 40, close again at 200
+        if step == 210:
+            knife[0] = torch.tensor([6.95, 3.15, 0.80])  # env 0: the second close lifts the knife
+        if step == 300:
+            knife[0] = torch.tensor([7.12, 2.9, 0.752])  # still closed inside the square: held, not set down
+        t.after_step(no, torch.tensor([step == 400, step == 400]), actions=act)
+    g0, g1 = t.record(0)["gripper"], t.record(1)["gripper"]
+    assert g0 == {"closes": 2, "misses": 1, "regrasp": True}
+    assert g1 == {"closes": 0, "misses": 0, "regrasp": False}
+    assert t.record(0)["objects"]["knife"]["placed_s"] is None  # never released

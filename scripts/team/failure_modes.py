@@ -134,6 +134,10 @@ def summarize(label: str, eps: list[dict]) -> dict:
         "patterns_failed": Counter(pattern(e) for e in failed).most_common(),
         "swapped": sum(swapped(e) for e in eps),
         "disturbed_after_placed": disturbed_after_placed(eps),
+        "gripper": (None if "gripper" not in eps[0]["diag"] else
+                    {"misses": sum(e["diag"]["gripper"]["misses"] for e in eps),
+                     "episodes_with_miss": sum(e["diag"]["gripper"]["misses"] > 0 for e in eps),
+                     "regrasp_episodes": sum(e["diag"]["gripper"]["regrasp"] for e in eps)}),
         "plate_drift_over_2cm": sum(e["diag"]["plate_drift_m"] > 0.02 for e in eps),
         "first_move_s": {"median": sorted(moves)[len(moves) // 2] if moves else None, "never": n - len(moves)},
         "success_end_s_median": (lambda t: t[len(t) // 2] if t else None)(
@@ -177,6 +181,10 @@ def render(report: dict) -> str:
     for s in report["checkpoints"]:
         L += ["", f"## {s['label']}", "", "Failure patterns:", ""]
         L += [f"- {p}: {c}" for p, c in s["patterns_failed"]] or ["- none"]
+        g = s.get("gripper")
+        if g:
+            L += ["", f"Gripper: {g['misses']} closes lifted nothing (in {g['episodes_with_miss']} episodes); "
+                  f"re-grasp after a miss in {g['regrasp_episodes']} episodes."]
         d = s.get("disturbed_after_placed")
         if d:
             L += ["", f"Moved more than {DISTURB_M * 100:.0f} cm after being set down in its square (of episodes where it "
