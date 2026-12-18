@@ -29,6 +29,24 @@ STANDARD_START_BOXES: dict[str, dict[str, dict[str, tuple[float, float]]]] = {
         "fork": {"init": (7.05, 3.05), "x": (7.00, 7.10), "y": (3.00, 3.10)},
     },
 }
+# Knife-placed start (policy knife_placed_start, Issue #26): where the baseline script leaves the knife, as an
+# offset from the plate centre, and the absolute box that gives with the fixed plate. Measured on the 104 baseline
+# p1 + p2 episodes at frame 719: plate + (0.1055 +- 0.0077, 0.0177 +- 0.0067) m.
+PLATE_XY: dict[str, tuple[float, float]] = {CUTLERY_TASK: (7.0, 2.9)}
+KNIFE_PLACED_BOX: dict[str, dict[str, tuple[float, float]]] = {
+    CUTLERY_TASK: {"x_offset": (0.095, 0.115), "y_offset": (0.010, 0.025)},
+}
+KNIFE_PLACED_YAW_RAD: tuple[float, float] = (-0.15, 0.15)
+
+
+def knife_placed_box(task: str = CUTLERY_TASK) -> dict[str, tuple[float, float]]:
+    """Absolute xy box (env frame) of the knife's start in a knife_placed_start episode."""
+    px, py = PLATE_XY[task]
+    off = KNIFE_PLACED_BOX[task]
+    return {"x": (round(px + off["x_offset"][0], 6), round(px + off["x_offset"][1], 6)),
+            "y": (round(py + off["y_offset"][0], 6), round(py + off["y_offset"][1], 6))}
+
+
 # reset_objects_apart's min_distance in the task cfg: two objects' roots are resampled when closer.
 MIN_DISTANCE_M: dict[str, float] = {CUTLERY_TASK: 0.08}
 

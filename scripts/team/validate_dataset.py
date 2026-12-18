@@ -38,7 +38,12 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "team"))
 sys.path.insert(0, str(ROOT / "packages" / "simulator" / "src"))
 
-from simulator.datagen.start_ranges import CUTLERY_TASK, STANDARD_START_BOXES, parse_start_ranges  # noqa: E402
+from simulator.datagen.start_ranges import (  # noqa: E402
+    CUTLERY_TASK,
+    STANDARD_START_BOXES,
+    knife_placed_box,
+    parse_start_ranges,
+)
 
 # Facts of the cutlery task cfg (= eval file); tests/team/test_validate_dataset.py checks them against the source.
 PLATE_XY = (7.0, 2.9)
@@ -58,6 +63,10 @@ START_TOLERANCE_M = 0.01  # objects may settle during the 5 frames skipped after
 SCRIPTED_EPISODE_FRAMES = 1445
 FIRST_HALF_FRAMES = 720
 OTHER_MOVE_MAX_M = 0.02
+# knife_placed_start (Issue #26): 220 pre-phase steps + one baseline half (725) = 945 steps, minus the 5 unrecorded.
+# The knife starts placed and must stay within OTHER_MOVE_MAX_M of its start for the whole episode.
+KNIFE_PLACED_POLICY = "knife_placed_start"
+KNIFE_PLACED_FRAMES = 940
 BLANK_STD = 1e-3
 REQUIRED_FEATURES = ("action", "observation.state", "object_position.fork", "object_position.knife",
                      "lighting.rect_light", "timestamp", "frame_index", "episode_index", "index", "task_index")
@@ -98,9 +107,10 @@ def start_boxes(config: dict | None) -> dict[str, dict[str, tuple[float, float]]
     import collection_config
 
     request = collection_config.start_ranges_request(config)
-    if not request:
-        return std
-    return parse_start_ranges(CUTLERY_TASK, request).boxes
+    boxes = parse_start_ranges(CUTLERY_TASK, request).boxes if request else std
+    if config.get("policy") == KNIFE_PLACED_POLICY:  # the reset event moves the knife after the start ranges apply
+        boxes = {**boxes, "knife": knife_placed_box(CUTLERY_TASK)}
+    return boxes
 
 
 def task_texts() -> set[str]:
@@ -118,6 +128,10 @@ def one_at_a_time(pos: dict[str, np.ndarray]) -> dict:
     for the whole first half. A double grasp or a knock breaks this. Other lengths (teleop) are not checked.
     How far the first utensil moves during the second half (after it was placed) is reported, not judged."""
     n = len(pos["fork"])
+    if n == KNIFE_PLACED_FRAMES:
+        moved = float(np.linalg.norm(pos["knife"][:, :2] - pos["knife"][0, :2], axis=1).max())
+        return {"ok": moved <= OTHER_MOVE_MAX_M, "checked": True, "first": "fork", "timeline": KNIFE_PLACED_POLICY,
+                "knife_moved_m": round(moved, 4)}
     if n != SCRIPTED_EPISODE_FRAMES:
         return {"ok": True, "checked": False, "reason": f"{n} frames, not the scripted timeline"}
     h = FIRST_HALF_FRAMES
