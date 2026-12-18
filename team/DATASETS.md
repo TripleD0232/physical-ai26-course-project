@@ -31,6 +31,9 @@ Do not combine v1 or v2 with each other or with `_p1` / `_p2`: they already cont
 | `cutlery_knife_xedge_20261218_p2` | raw batch, feedback round 1: knife at x 6.97–7.00 | 32 | `8880f7db9c250498efa8bacbe22288ea92a07451` | Source of v3, **exclude 18** (fork nudged 2.03 cm). QA 31/32; flagged 2, 3, 5, 7, 13, 17, 20. |
 | `cutlery_sequence_variation_20261218` | raw batch, feedback round 1: fork first (`sequence_variation`), lannight93816 | 55 | `c551177d3d0af1f6d45500e10e66ee4f90dbeda1` | Source of v3. QA 55/55. |
 | `cutlery_trajectory_variation_20261218` | raw batch, feedback round 1: carry height (`trajectory_variation`, −0.05…+0.03 m), yrzheng0419 | 54 | `73aa219eace51af4b71447674d88b8f226453bbd` | Source of v3, **exclude 18, 47** (`one_at_a_time`). QA 52/54; flagged 14, 16, 31. |
+| `cutlery_teleop_collector01_20261216` | teleop, collector_01 (keyboard) | 19 | `b717d61200e2ff22d44c98e82f9bfb3d7fc158ab` | Source of v3, **exclude 0, 3, 4, 5, 6, 8, 11, 12, 13, 16** (QA fails or wrist flick). 9 usable, 3 distinct start scenes. Trimmed before upload (below). |
+| `cutlery_teleop_collector02_20261218` | teleop, collector_02 (keyboard) | 10 | `f3a4f04740e85e16653dd8786a903b21f24aba52` | Source of v3. 10 usable. Trimmed before upload (below). |
+| `cutlery_teleop_collector03_20261218` | teleop, collector_03 (keyboard) | 11 | `271025d90983beabcb39c6ddec8fd9ba028fb8dd` | Source of v3. 11 usable. Trimmed before upload (below). |
 | `pilot_fixcheck_original_s4001` | pilot (reach-fix check) | 12 | `72b76dd7869717035baf1e8316e2e41b07b22a6a` | Held-out check only; never train on it. |
 
 ### `cutlery_baseline_train_v2`: the baseline training set
@@ -58,6 +61,14 @@ The two halves of baseline batch 1, collected in parallel on 2026-12-16 (seeds 1
 
 12 episodes recorded on 2026-12-15 to check the reach fix on fresh starts (seed 4001). Same policy and distribution as the baseline, but different starts and no overlap with v1, which is what makes it usable as a small held-out set. Too small to train on.
 
+### Teleop batches, collectors 01–03
+
+Recorded 2026-12-16 to 12-18; analysis in `results/teleop/collectors_01_03_20261218/` (PR #35). The new diversity is behaviour: fork first in all usable episodes, 13.9–30.6 s, carry height 5–22 cm, re-grasps in 4. QA cannot catch the **wrist flick** (joints 5 and 7 jump when joint 6 reaches ≥ 2.68 rad while lowering); flicked episodes are excluded by hand.
+
+**Exception to the raw-batch rule (decision 2026-12-18):** these three batches were trimmed before upload: bad episodes deleted locally at each collector's request (details in the analysis README, section 1). The coordinator accepted them as uploaded; the pre-trim copies are kept on the recording machine. Later teleop batches upload whole and list exclusions instead.
+
+**In v3 (decision 2026-12-18):** included, and v3's announcement lists the teleop episode indices so the no-teleop ablation (T2) trains from the same build.
+
 ### Feedback round 1 batches (decision on Issue #26)
 
 Collected 2026-12-18 to target the seed-7101 failures (PR #25): the fork is almost never placed, and Diffusion picks up the knife only near the middle of its x range. Each batch was QA'd with its own config (`configs/collection/batches/`), uploaded privately, and checked by a fresh download (actions identical). "Flagged" episodes are kept: the placed knife moved more than 2 cm later, usually levered by the fork lift (decision 2026-12-18, `team/PROJECT.md`). They're listed so a cleaner build can drop them.
@@ -68,15 +79,12 @@ Not ready for training until they have a row in the catalog above. The data owne
 
 | Destination (`pai26NTUteam1/…`) | What | Owner | Seed | Status |
 |---|---|---|---|---|
-| `cutlery_teleop_collector01_20261216` | 10 keyboard teleop demos | TripleD0232 (collector_01) | 61001 | pilot under way |
-| `cutlery_teleop_collector02_<date>` | 10 keyboard teleop demos | ChanHungYu (collector_02) | 62001 | not started |
-| `cutlery_teleop_collector03_<date>` | 10 keyboard teleop demos | Joycelyn-Chen (collector_03) | 63001 | not started |
 | `cutlery_teleop_collector04_<date>` | 10 keyboard teleop demos | yrzheng0419 (collector_04) | 64001 | assigned |
 | `cutlery_teleop_collector05_<date>` | 10 keyboard teleop demos | lannight93816 (collector_05) | 65001 | assigned |
 | `cutlery_teleop_collector06_<date>` | 10 keyboard teleop demos | derickkeat (collector_06) | 66001 | after a working simulator |
 | `pilot_sequence_variation_20261217` | sequence-variant pilot clips for review | lannight93816 | 6001, 6002 | assigned |
 
-Teleop rules: `<date>` is the recording day (yyyymmdd); one batch per member, `--resume` on the same batch for later sessions; the seed is the batch's starting seed. Collector IDs 02 and 03 follow the Issue order and are confirmed when those members start.
+Teleop rules: `<date>` is the recording day (yyyymmdd); one batch per member, `--resume` on the same batch for later sessions. **Seeds (decision 2026-12-18):** session k of a batch (k = 0 for the first) uses the batch seed + 100 × k, because `teleop.py` reseeds at every launch and a resumed batch with the same seed replays the same start scenes; record each session's seed in the batch's row. For collectors 04–06 (round 1): knife first in about half the episodes, and about a third with a deliberate miss then re-grasp (#26).
 
 ## Naming
 
