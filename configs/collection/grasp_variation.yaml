@@ -9,6 +9,9 @@ policy: grasp_variation
 # utensil: "fork" | "knife" | "both" (default: "knife")
 # local_handle_offset_m: float in [-0.025, 0.050] m (default: 0.0; positive moves further along
 #   the handle toward robot -y, with xy release compensation). Recommended pilot: knife at +0.025 m.
+# Separate developer pilot for #26: dev:simulator.datagen.state_machine.variants.grasp_variation:KnifeRegraspStateMachine
+# No parameters. Fixed knife +25 mm, signed 20–40 mm x miss sampled per environment, one scripted retry.
+# Keep this template for the registered grasp_variation. Request knife_regrasp registration before batch use.
 parameters: {utensil: null, local_handle_offset_m: null}
 sampling:
   distribution: standard
