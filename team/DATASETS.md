@@ -30,6 +30,7 @@ Do not combine v1 or v2 with each other or with `_p1` / `_p2`: they already cont
 | `cutlery_knife_xedge_20261218_p1` | raw batch, feedback round 1: knife at x 6.90–6.93 | 30 | `f9d748ffef36612c7bf29b0601e5a08d0c7077bb` | Source of v3. QA 30/30; flagged 14, 25. |
 | `cutlery_knife_xedge_20261218_p2` | raw batch, feedback round 1: knife at x 6.97–7.00 | 32 | `8880f7db9c250498efa8bacbe22288ea92a07451` | Source of v3, **exclude 18** (fork nudged 2.03 cm). QA 31/32; flagged 2, 3, 5, 7, 13, 17, 20. |
 | `cutlery_sequence_variation_20261218` | raw batch, feedback round 1: fork first (`sequence_variation`), lannight93816 | 55 | `c551177d3d0af1f6d45500e10e66ee4f90dbeda1` | Source of v3. QA 55/55. |
+| `cutlery_trajectory_variation_20261218` | raw batch, feedback round 1: carry height (`trajectory_variation`, −0.05…+0.03 m), yrzheng0419 | 54 | `73aa219eace51af4b71447674d88b8f226453bbd` | Source of v3, **exclude 18, 47** (`one_at_a_time`). QA 52/54; flagged 14, 16, 31. |
 | `pilot_fixcheck_original_s4001` | pilot (reach-fix check) | 12 | `72b76dd7869717035baf1e8316e2e41b07b22a6a` | Held-out check only; never train on it. |
 
 ### `cutlery_baseline_train_v2`: the baseline training set
@@ -74,7 +75,6 @@ Not ready for training until they have a row in the catalog above. The data owne
 | `cutlery_teleop_collector05_<date>` | 10 keyboard teleop demos | lannight93816 (collector_05) | 65001 | assigned |
 | `cutlery_teleop_collector06_<date>` | 10 keyboard teleop demos | derickkeat (collector_06) | 66001 | after a working simulator |
 | `pilot_sequence_variation_20261217` | sequence-variant pilot clips for review | lannight93816 | 6001, 6002 | assigned |
-| `cutlery_trajectory_variation_<date>` | registered trajectory-variant batch (−0.05…+0.03 m), standard starts, size set with the coordinator | yrzheng0419 (collector_04) | 54001 | registered, batch not started |
 
 Teleop rules: `<date>` is the recording day (yyyymmdd); one batch per member, `--resume` on the same batch for later sessions; the seed is the batch's starting seed. Collector IDs 02 and 03 follow the Issue order and are confirmed when those members start.
 
