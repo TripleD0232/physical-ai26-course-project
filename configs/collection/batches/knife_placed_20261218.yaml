@@ -1,0 +1,19 @@
+# Feedback round 1 (#26 request 2): fork-only episodes, the knife already placed beside the plate.
+# Evidence: on seed 7101 the fork is placed in 10/150 rollouts; ACT stops above the knife target after placing it.
+# Approved by the data owner/coordinator in chat, 2026-12-18. Run only after the 4-episode pilot passes QA.
+name: knife_placed_20261218
+status: approved
+assignment: "#26"
+task: HCIS-CutleryArrangement-SingleArm-v0
+collector: collector_01
+policy: knife_placed_start
+parameters: {}
+sampling:
+  distribution: standard
+  targets: []
+seeds: [38001]
+success_target: 50
+attempt_cap: 72
+minutes_cap: 180
+accept_on: both
+destination: pai26NTUteam1/cutlery_knife_placed_20261218
