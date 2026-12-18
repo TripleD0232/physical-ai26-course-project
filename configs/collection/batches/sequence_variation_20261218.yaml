@@ -1,0 +1,20 @@
+# Feedback round 1 (#26 request 3): fork first (sequence_variation, order reverse_original), standard starts.
+# Requested 50 episodes after QA. Pilot QA rejected 1 of 16 (a double grasp), so the target has headroom;
+# rejected episodes stay in the raw batch and are excluded when the training set is built.
+# Approved by the coordinator in #26 (decision comment, 2026-12-18). Seed follows the variant-batch pattern (54001 = collector_04).
+name: sequence_variation_20261218
+status: approved
+assignment: "#26"
+task: HCIS-CutleryArrangement-SingleArm-v0
+collector: collector_05
+policy: sequence_variation
+parameters: {order: reverse_original}
+sampling:
+  distribution: standard
+  targets: []
+seeds: [55001]
+success_target: 54
+attempt_cap: 72
+minutes_cap: 240
+accept_on: both
+destination: pai26NTUteam1/cutlery_sequence_variation_20261218
