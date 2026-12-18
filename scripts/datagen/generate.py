@@ -344,6 +344,10 @@ def main():
     env_cfg.seed = args_cli.seed if args_cli.seed is not None else int(time.time())
     if start_ranges is not None:
         print(f"[start_ranges] {apply_start_ranges(env_cfg, start_ranges)}")
+    # Team (data, Issue #26): a policy may change the start state, e.g. knife_placed_start adds a reset event.
+    env_hook = getattr(getattr(sm_factory, "policy_cls", sm_factory), "configure_env_cfg", None)
+    if env_hook is not None:
+        print(f"[policy env_cfg] {env_hook(env_cfg)}")
 
     if args_cli.num_demos <= 0:
         raise ValueError("--num_demos must be greater than 0.")

@@ -131,6 +131,15 @@ SCRIPTED_POLICIES: dict[str, PolicyEntry] = {
         },
         description="Trajectory variant: the team baseline with a per-episode carry-height offset after the grasp.",
     ),
+    # Registered 2026-12-18 by the data owner for feedback round 1 (Issue #26 request 2, decision on #26).
+    "knife_placed_start": PolicyEntry(
+        factory=f"{VARIANTS_PACKAGE}.knife_placed_start:KnifePlacedStartStateMachine",
+        tasks=(CUTLERY_TASK,),
+        description=(
+            "Feedback data: the knife starts where the baseline leaves it beside the plate; the robot moves above "
+            "the knife's target, then does the baseline's fork half."
+        ),
+    ),
 }
 
 
@@ -283,4 +292,5 @@ def load_factory(
         return cls(**params)
 
     factory.__name__ = f"{attr}_with_params"
+    factory.policy_cls = cls  # generate.py reads class-level hooks (configure_env_cfg) from here
     return factory
