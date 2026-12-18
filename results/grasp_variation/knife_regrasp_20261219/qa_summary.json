@@ -1,0 +1,97 @@
+{
+ "schema": 1,
+ "created_utc": "2026-12-18T20:36:20+00:00",
+ "dataset_dir": "datasets/pai26NTUteam1/cutlery_knife_regrasp_20261219",
+ "decoded_videos": true,
+ "start_boxes_m": {
+  "knife": {
+   "x": [
+    6.9,
+    7.0
+   ],
+   "y": [
+    3.1,
+    3.2
+   ]
+  },
+  "fork": {
+   "x": [
+    7.0,
+    7.1
+   ],
+   "y": [
+    3.0,
+    3.1
+   ]
+  }
+ },
+ "dataset_checks": {
+  "codebase_version": {
+   "ok": true,
+   "value": "v3.0"
+  },
+  "fps": {
+   "ok": true,
+   "value": 60
+  },
+  "features": {
+   "ok": true,
+   "missing": []
+  },
+  "action_shape": {
+   "ok": true,
+   "value": [
+    8
+   ]
+  },
+  "two_cameras": {
+   "ok": true,
+   "value": [
+    "observation.images.front",
+    "observation.images.wrist"
+   ]
+  }
+ },
+ "dataset_ok": true,
+ "episodes": 51,
+ "frames": 73695,
+ "accepted": 50,
+ "rejected_episodes": [
+  30
+ ],
+ "failures_by_check": {
+  "one_at_a_time": 1
+ },
+ "official_success_recomputed": 51,
+ "flagged_moved_after_placed": [
+  0,
+  4,
+  10,
+  12,
+  15,
+  23,
+  24,
+  27,
+  32,
+  35,
+  36,
+  39,
+  42,
+  48,
+  49
+ ],
+ "reconciliation": {
+  "attempt_logs": [
+   "outputs/collection/knife_regrasp_20261219/attempts_seed56001.jsonl"
+  ],
+  "attempts": 56,
+  "accepted_attempts": 51,
+  "episodes": 51,
+  "counts_match": true,
+  "start_pos_max_diff_m": 0.0033,
+  "start_pos_match": true,
+  "sm_success": 51,
+  "task_success": 51,
+  "sm_only": 0
+ }
+}

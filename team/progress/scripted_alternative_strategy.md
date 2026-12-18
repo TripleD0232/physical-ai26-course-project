@@ -1,5 +1,30 @@
 # Grasp variation · progress
 
+## 2026-12-19 · Registered knife re-grasp batch
+
+**50 usable recoveries from 56 attempts.** [Coordinator approval](https://github.com/TripleD0232/physical-ai26-course-project/issues/26#issuecomment-7848338539) · [config](../../configs/collection/batches/knife_regrasp_20261219.yaml) · [manifest](../../results/grasp_variation/knife_regrasp_20261219/manifest.json) · [attempt log](../../results/grasp_variation/knife_regrasp_20261219/attempts_seed56001.jsonl) · [QA summary](../../results/grasp_variation/knife_regrasp_20261219/qa_summary.json) · [episode measurements](../../results/grasp_variation/knife_regrasp_20261219/recovery.csv).
+
+- Collector 06 ran the registered policy on clean commit `e3f9a30` using the approved standard starts, seed 56001 and two environments. The local RTX 3060 took 69.4 minutes (03:26–04:36 Taipei, 43.2 usable episodes per hour, zero cloud credits). The collector stopped at its target. Both environments succeeded in the last round, so 51 episodes passed both success checks and were saved. The generator finalized on the collector's SIGINT and exited 0 with a Python semaphore cleanup warning.
+- **Keep all 51 raw episodes. Exclude zero-based episode 30 at build time.** In [episode 30](../../results/grasp_variation/knife_regrasp_20261219/episode_30.jpg) the waiting fork shifted 38.7 mm during knife handling, exceeding 20 mm. The shift began near the second close. Both utensils still finished inside their squares. Keep the 15 later knife-motion flags under the Dec 18 decision. Their indices are 0, 4, 10, 12, 15, 23, 24, 27, 32, 35, 36, 39, 42, 48 and 49.
+- [Episode 0, front and wrist views](../../results/grasp_variation/knife_regrasp_20261219/episode_0.jpg) shows the empty close, reopening, retry and lift. All 50 usable episodes met the pilot recovery criteria below. The finger gap reached about 0.2 mm and reopened to 80 mm. Knife motion during the miss was at most 0.15 mm. After the retry, the knife rose 262–281 mm. The existing 2.5-second coverage metric counted 13/50. In the other 37, the second close at frame 305 lifted the knife above 3 cm by frame 359, inside the first close's window starting at frame 210. These are scripted demonstrations. Learned recovery still requires rollout evaluation.
+- Failed attempts 15, 17, 24, 32 and 36 (one-based) all used a negative x displacement. Four started in the highest knife x third. Negative shifts saved 23/28 and positive shifts saved 28/28. These are descriptive counts from one seed. Failed attempts have no saved clips, so the cause is unresolved.
+
+### Verification
+
+After a dry run, collection used `python scripts/team/collect.py configs/collection/batches/knife_regrasp_20261219.yaml --num_envs 2` in the simulator shell. QA used the following command in the general shell.
+
+```bash
+python scripts/team/validate_dataset.py \
+  --dataset datasets/pai26NTUteam1/cutlery_knife_regrasp_20261219 \
+  --config configs/collection/batches/knife_regrasp_20261219.yaml \
+  --attempt_log outputs/collection/knife_regrasp_20261219/attempts_seed56001.jsonl \
+  --video_backend pyav
+```
+
+LeRobot reopened both cameras. The log and recorded starts matched to within 3.3 mm at QA precision. Local store ingestion and the episode count query returned 51. Full decoding returned 73,695 frames per camera. The raw data, videos and stores stay out of Git. Local paths in the manifest and log have been shortened for publication. Collection and analysis used Codex assistance.
+
+The approved private destination is `pai26NTUteam1/cutlery_knife_regrasp_20261219`. At local QA completion, publication and a pinned download check were pending Hugging Face authentication. See [#26](https://github.com/TripleD0232/physical-ai26-course-project/issues/26) for the handoff.
+
 ## 2026-12-18 · Scripted knife recovery pilot
 
 [Coordinator decision on #26](https://github.com/TripleD0232/physical-ai26-course-project/issues/26#issuecomment-7826291292) · [Grasp assignment #7](https://github.com/TripleD0232/physical-ai26-course-project/issues/7) · Local code `2c2450326c6caf61cbb5afa3bd6fdcb997e728ed` from `origin/main` at `315d88c`.
