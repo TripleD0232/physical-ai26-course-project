@@ -1,8 +1,9 @@
 """Grasp variation state machine for the cutlery-arrangement task.
 
-Option 1 (fixed signed offset per batch): applies a small bounded translation along a
+GraspVariationStateMachine applies a small bounded translation along a
 validated local handle axis of the selected utensil(s), while preserving object pick order,
 transport strategy, and the ``_phase_lift`` reach cap.
+KnifeRegraspStateMachine adds one deliberate empty close before the knife pickup.
 
 Validated USD geometry (``packages/simulator/assets/scenes/dining_room/objects/``):
 - ``Fork/fork.usd``: ``rot = (1, 0, 0, 0)`` (0 deg yaw), local ``y in [-0.1458, +0.0511] m``;
@@ -23,9 +24,11 @@ import torch
 from isaaclab.utils.math import quat_apply
 
 from simulator.datagen.state_machine.cutlery_arrangement import (
+    _GRIPPER_CLOSE,
     _PICK_ORDER,
     CutleryArrangementStateMachine,
 )
+from simulator.datagen.state_machine.variants.episode_rng import EpisodeRng
 
 # Local handle unit axes derived from Fork/fork.usd and Knife/knife.usd so positive offsets
 # consistently shift away from the tines/blade toward the handle end.
@@ -168,3 +171,68 @@ class GraspVariationStateMachine(CutleryArrangementStateMachine):
             "local_handle_offset_m": self._local_handle_offset_m,
             "applied_offsets_w": dict(self._applied_offsets_w),
         }
+
+
+class KnifeRegraspStateMachine(GraspVariationStateMachine):
+    """Script one knife miss and retry within the existing 130-step approach.
+
+    The knife spawns along world y. Move across it in x, keeping the fingertips
+    clear of the handle as they close. The real grasp, lift and placement retain
+    the piloted +25 mm handle offset. Fork timing and behavior are unchanged.
+    """
+
+    POLICY_NAME = "knife_regrasp"
+    # Approach steps at 60 Hz. Leave the last 40 steps for the centered descent.
+    _CLOSE_AT = 35
+    _REOPEN_AT = 55
+    _CENTER_AT = 70
+    _DESCEND_AT = 90
+
+    def __init__(self) -> None:
+        super().__init__(utensil="knife", local_handle_offset_m=0.025)
+        self._rng: EpisodeRng | None = None
+        self._miss_x: torch.Tensor | None = None
+
+    def setup(self, env) -> None:
+        super().setup(env)
+        self._rng = EpisodeRng(env.cfg.seed, self.POLICY_NAME)
+
+    def reset(self) -> None:
+        super().reset()
+        self._miss_x = None
+        if self._rng is not None:
+            self._rng.next_episode()
+
+    def get_action(self, env) -> torch.Tensor:
+        if self._miss_x is None:
+            if self._rng is None:
+                raise RuntimeError("setup() must run before the first action")
+            size = (env.num_envs,)
+            distance = self._rng.uniform(0.02, 0.04, size)
+            left = self._rng.uniform(0.0, 1.0, size) < 0.5
+            distance[left] *= -1
+            self._miss_x = distance.to(env.device)
+        return super().get_action(env)
+
+    def _phase_move_above_object(self, obj_pos_w, num_envs, device):
+        if _PICK_ORDER[self._current_object_idx] == "knife":
+            obj_pos_w = obj_pos_w.clone()
+            obj_pos_w[:, 0] += self._miss_x
+        return super()._phase_move_above_object(obj_pos_w, num_envs, device)
+
+    def _phase_approach_object(self, obj_pos_w, num_envs, device):
+        target, gripper = super()._phase_approach_object(obj_pos_w, num_envs, device)
+        step = self._step_count
+        if _PICK_ORDER[self._current_object_idx] == "knife" and step < self._DESCEND_AT:
+            if step < self._CENTER_AT:
+                target[:, 0] += self._miss_x
+            # Raise on reopening, then center above the live knife position.
+            target[:, 2] += 0.030 if step < self._REOPEN_AT else 0.055
+            if self._CLOSE_AT <= step < self._REOPEN_AT:
+                gripper.fill_(_GRIPPER_CLOSE)
+        return target, gripper
+
+    def episode_info(self) -> dict:
+        info = super().episode_info()
+        info["miss_x_m"] = self._miss_x.tolist() if self._miss_x is not None else []
+        return info

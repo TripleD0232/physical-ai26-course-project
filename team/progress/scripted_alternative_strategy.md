@@ -1,5 +1,63 @@
 # Grasp variation · progress
 
+## 2026-12-18 · Scripted knife recovery pilot
+
+[Coordinator decision on #26](https://github.com/TripleD0232/physical-ai26-course-project/issues/26#issuecomment-7826291292) · [Grasp assignment #7](https://github.com/TripleD0232/physical-ai26-course-project/issues/7) · Local code `2c2450326c6caf61cbb5afa3bd6fdcb997e728ed` from `origin/main` at `315d88c`.
+
+The new developer policy `KnifeRegraspStateMachine` extends the validated knife +25 mm setting. Each environment draws one signed x displacement (20–40 mm) per episode from a private `EpisodeRng`. In the 130-step knife approach the hand descends off center, closes 30 mm above the normal grasp target to clear the handle, opens and raises to 55 mm above that target, recenters, and descends. The existing grasp, capped lift, placement and fork phases then run unchanged. The retry is unconditional. The first close represents a near miss in air. This pilot does not test slipping after contact or a learned controller.
+
+The first close starts at approach step 35, reopening at 55, recentering at 70 and descent at 90. Each full run uses 1,450 steps, including five unrecorded reset steps. This keeps the shared 720-frame knife window for QA. The registered `grasp_variation` policy, selector, training code and graded evaluation are unchanged.
+
+### Evidence
+
+| Distribution | Seed | Attempts | State machine | Official | Saved | QA | Verified retries | Log elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Standard | 5604 | 4 | 4 | 4 | 4 | 4 | 4 | 309.4 s |
+| Far knife (y 3.17–3.20 m) | 5605 | 2 | 2 | 2 | 2 | 2 | 2 | 152.8 s |
+
+All six clips show an empty close and a successful second grasp in the sampled front and wrist frames. Across the six episodes the finger gap reached 0.20 mm, reopened to 80 mm, then averaged 17.8–18.3 mm during the early lift. The knife moved less than 0.01 mm during the miss and rose 264–275 mm after the retry. Signed x shifts in attempt order were −30.2, −22.5, +34.0 and −26.0 mm on standard starts, then +25.9 and +25.0 mm on far starts.
+
+[Standard attempt log](../../results/grasp_variation/pilot_regrasp_std_s5604.jsonl) · [Far attempt log](../../results/grasp_variation/pilot_regrasp_far_s5605.jsonl). For each attempt, use `env_id` to index `policy_info.miss_x_m`.
+
+**Coverage cross-check.** Running [PR #31's episode_features at 68b9a78](https://github.com/TripleD0232/physical-ai26-course-project/blob/68b9a78033827fa83382d6f291d7de2274928678/scripts/team/data_coverage.py#L95-L102) on the same local recordings counted 1/4 standard and 2/2 far recoveries. Its 2.5 s window includes the second close. Following the first close at frame 210 and the second at 305, the first knife lift above 3 cm occurred at frames 361, 359, 357 and 359 (standard), then 361 and 362 (far). Standard episodes 1–3 therefore show a lift inside the first close's window. For pilot review, check for a lift between each close and its next reopening alongside the current metric. No evaluation code changed.
+
+Both runs exited 0 with a Python semaphore cleanup warning. LeRobot reopened both datasets. The logs reconciled to within 0.5 mm at the start. Full video decoding returned 5,780 and 2,890 frames per camera, and store ingestion and count queries returned 4 and 2 episodes. No waiting fork moved more than 1 mm at QA precision. No remote upload or pinned download. Both runs used the developer selector and count toward no quota.
+
+**Request for @TripleD0232.** Can you review the clips, register `knife_regrasp` for `HCIS-CutleryArrangement-SingleArm-v0` with factory `simulator.datagen.state_machine.variants.grasp_variation:KnifeRegraspStateMachine` and no parameters, and confirm the standard batch seed, caps and destination before the Dec 19 noon cutoff? I recommend this fixed timing because it preserves the existing one-at-a-time check. The sample is small and provides no estimate of learned recovery performance.
+
+The recorder shows gripper command changes at frames 210, 230, 305, 670, 1030 and 1395 (zero-based). For an independent recovery check, sum the two finger positions in `observation.state`. Check that the first close reaches a gap under 5 mm, the hand reopens past 60 mm and the knife moves less than 5 mm in 3D from frame 210 up to the retry at 305. Verify the mean gap for frames 325–404 exceeds 10 mm and the knife rises at least 30 mm from frame 305 before release. These are local pilot diagnostics. The shared QA rules remain unchanged.
+
+[Standard episode 2 during the fork lift](../../results/grasp_variation/knife_regrasp_fork_lift.jpg) shows the earlier placed knife tipping up and dropping back. Its peak xy movement was 36.8 mm at frame 1124 and peak rise was 67.3 mm at frame 1119. The knife ended inside its target square. This later movement is flagged under the team's Dec 18 decision. It occurs after the knife retry.
+
+[Standard attempt 1, front and wrist views](../../results/grasp_variation/knife_regrasp.jpg). The panels show the empty close, reopening, corrected grasp and lift. The first attempt starts with the knife at x 6.9026 m and y 3.1805 m. The applied x displacement is −30.2 mm.
+
+### Reproduction
+
+Local RTX 3060 12 GB, driver 580.196.11, Python 3.11.18, Isaac Sim 5.1. No cloud credits. Use the simulator shell with this checkout first on `PYTHONPATH`, unset `__EGL_VENDOR_LIBRARY_DIRS` and use fresh names. Limit each invocation to 20 minutes with SIGINT. The standard run used the following command.
+
+```bash
+name=pilot_regrasp_std_s5604
+PAI_ALLOW_DEV_POLICY=1 timeout --signal=INT 20m python -u scripts/datagen/generate.py \
+  --task HCIS-CutleryArrangement-SingleArm-v0 --num_demos 4 --num_envs 2 --seed 5604 \
+  --device cuda --enable_cameras --headless --record --use_lerobot_recorder --accept_on both \
+  --lerobot_dataset_repo_id "pai_pilot/$name" \
+  --scripted_policy dev:simulator.datagen.state_machine.variants.grasp_variation:KnifeRegraspStateMachine \
+  --attempt_log "outputs/collection/$name.jsonl"
+```
+
+The general shell ran `python -m pytest -q tests/team` (300 passed, one torchvision deprecation warning) and `python scripts/team/collection_config.py configs/collection/grasp_variation.yaml` (passed). An early run during test development drew random offsets before reset. The fixture now follows the collector's setup and reset order. All ten grasp tests pass, including full-timeline checks with four simulated input streams and a comparison against the existing +25 mm variant.
+
+For the far run use `pilot_regrasp_far_s5605`, two attempts, seed 5605 and add `--start_ranges '{"knife":{"y":[3.17,3.20]}}'`. In the general shell run the following for each dataset. For the far run only, append `--config outputs/regrasp_review/far_bounds.yaml` to validation using the same QA bounds shown in the earlier pilot below.
+
+```bash
+python scripts/team/validate_dataset.py --dataset "datasets/pai_pilot/$name" \
+  --attempt_log "outputs/collection/$name.jsonl" --video_backend pyav
+python scripts/store.py ingest --dataset "datasets/pai_pilot/$name" \
+  --task HCIS-CutleryArrangement-SingleArm-v0 --stores outputs/regrasp_review/stores
+```
+
+Local attempt logs and QA reports are in `outputs/collection/` and `outputs/qa/`. The half-speed review clip, measurements, frame samples and local stores are in `outputs/regrasp_review/`. The datasets and videos stay out of Git. Implementation, tests and analysis used Codex assistance. The technical peer review and any training use are pending.
+
 ## 2026-12-18 · Paired local developer pilot
 
 [@derickkeat · Issue #7](https://github.com/TripleD0232/physical-ai26-course-project/issues/7#issuecomment-7811195816) · [PR #16 review](https://github.com/TripleD0232/physical-ai26-course-project/pull/16#issuecomment-7798175011)
