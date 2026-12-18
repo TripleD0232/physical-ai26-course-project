@@ -281,3 +281,32 @@ def test_moved_after_placed_is_flagged_not_rejected():
     record = {"checks": {"one_at_a_time": check}}
     assert abs(vd.moved_after_placed(record) - 0.05) < 1e-3
     assert vd.moved_after_placed({"checks": {"one_at_a_time": {"ok": True, "checked": False}}}) == 0.0
+
+
+def test_manifest_checks_each_episode_against_its_source_batch(tmp_path):
+    # Episode 0 comes from a standard batch, episode 1 from a knife_placed_start batch whose knife starts beside the
+    # plate: with one config for the whole set, episode 1 would fail start_in_box; per source it passes.
+    batches = tmp_path / "batches"
+    batches.mkdir()
+    real = vd.ROOT / "configs" / "collection" / "batches"
+    for name in ("baseline_std_20261216_p1", "knife_placed_20261218"):
+        (batches / f"{name}.yaml").write_text((real / f"{name}.yaml").read_text())
+    placed_knife = (7.105, 2.918, 0.75)
+    root = _write_dataset(tmp_path / "pai" / "built", [
+        _episode(ep=0), _episode(ep=1, start_index=30, knife0=placed_knife, knife1=placed_knife)])
+    manifest = {"episodes": [
+        {"episode_index": 0, "source_repo_id": "pai26NTUteam1/cutlery_baseline_std_20261216_p1", "source_episode_index": 7},
+        {"episode_index": 1, "source_repo_id": "pai26NTUteam1/cutlery_knife_placed_20261218", "source_episode_index": 3}]}
+    single, _ = vd.validate(root, None, decode=False)
+    assert single["rejected_episodes"] == [1] and single["failures_by_check"] == {"start_in_box": 1}
+    cfgs = vd.manifest_configs(manifest, batches)
+    summary, records = vd.validate(root, decode=False, manifest=manifest, episode_configs=cfgs)
+    assert summary["accepted"] == 2 and summary["rejected_episodes"] == []
+    assert records[1]["source_episode_index"] == 3
+    assert summary["by_source"]["pai26NTUteam1/cutlery_knife_placed_20261218"]["accepted"] == 1
+    json.dumps(summary)
+
+
+def test_manifest_needs_one_config_per_source(tmp_path):
+    with pytest.raises(ValueError, match="0 collection configs"):
+        vd.manifest_configs({"episodes": [{"source_repo_id": "pai26NTUteam1/unknown"}]}, tmp_path)

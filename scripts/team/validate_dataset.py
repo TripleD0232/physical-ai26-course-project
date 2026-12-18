@@ -280,9 +280,30 @@ def decode_first_last(dataset_dir: Path, repo_id: str, ranges: list[tuple[int, i
     return out
 
 
+def manifest_configs(manifest: dict, batch_dir: Path) -> list[dict]:
+    """Per output episode of a built dataset (build_dataset.py manifest), the collection config of its source batch,
+    found by the config's ``destination``. Each source must have exactly one config in batch_dir."""
+    import collection_config
+
+    by_dest: dict[str, list[dict]] = {}
+    for f in sorted(batch_dir.glob("*.yaml")):
+        cfg = collection_config.load(f)
+        by_dest.setdefault(cfg.get("destination"), []).append(cfg)
+    out = []
+    for ep in manifest["episodes"]:
+        found = by_dest.get(ep["source_repo_id"], [])
+        if len(found) != 1:
+            raise ValueError(f"{len(found)} collection configs have destination {ep['source_repo_id']}")
+        out.append(found[0])
+    return out
+
+
 def validate(dataset_dir: Path, config: dict | None = None, attempt_logs: list[Path] | None = None,
              decode: bool = True, repo_id: str | None = None,
-             video_backend: str | None = None) -> tuple[dict, list[dict]]:
+             video_backend: str | None = None, manifest: dict | None = None,
+             episode_configs: list[dict] | None = None) -> tuple[dict, list[dict]]:
+    """manifest/episode_configs: a built dataset checked episode by episode against its source batch's config
+    (start boxes, knife_placed_start), instead of one config for the whole dataset."""
     import pandas as pd
 
     info = json.loads((dataset_dir / "meta" / "info.json").read_text())
@@ -297,9 +318,15 @@ def validate(dataset_dir: Path, config: dict | None = None, attempt_logs: list[P
     rid = repo_id or f"{dataset_dir.parent.name}/{dataset_dir.name}"
     frames = decode_first_last(dataset_dir, rid, ranges, video_backend) if decode else {}
     plates = final_plates(attempt_logs or [], len(groups))
+    if episode_configs is not None and len(episode_configs) != len(groups):
+        raise ValueError(f"manifest has {len(episode_configs)} episodes, dataset has {len(groups)}")
     records = []
     for e, g in enumerate(groups):
-        rec = check_episode(g, fps, boxes, frames.get(e) if decode else None, tasks, plates[e] if plates else None)
+        ep_boxes = start_boxes(episode_configs[e]) if episode_configs is not None else boxes
+        rec = check_episode(g, fps, ep_boxes, frames.get(e) if decode else None, tasks, plates[e] if plates else None)
+        if manifest is not None:
+            m = manifest["episodes"][e]
+            rec = {"source_repo_id": m["source_repo_id"], "source_episode_index": m["source_episode_index"], **rec}
         records.append({"episode_index": int(g["episode_index"].iloc[0]), **rec})
     failures: dict[str, int] = {}
     for r in records:
@@ -317,6 +344,19 @@ def validate(dataset_dir: Path, config: dict | None = None, attempt_logs: list[P
         # was placed, e.g. the knife levered up by the fork lift. Kept in training; listed so a cleaner set can drop them.
         "flagged_moved_after_placed": [r["episode_index"] for r in records if moved_after_placed(r) > OTHER_MOVE_MAX_M],
     }
+    if manifest is not None:
+        by_source: dict[str, dict] = {}
+        for r in records:
+            b = by_source.setdefault(r["source_repo_id"], {"episodes": 0, "accepted": 0, "rejected_source_episodes": [],
+                                                           "flagged_source_episodes": []})
+            b["episodes"] += 1
+            b["accepted"] += bool(r["accepted"])
+            if not r["accepted"]:
+                b["rejected_source_episodes"].append(r["source_episode_index"])
+            if moved_after_placed(r) > OTHER_MOVE_MAX_M:
+                b["flagged_source_episodes"].append(r["source_episode_index"])
+        summary["by_source"] = by_source
+        summary["start_boxes_m"] = "per source batch config (manifest)"
     if attempt_logs:
         summary["reconciliation"] = reconcile(records, attempt_logs)
     return summary, records
@@ -327,6 +367,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dataset", type=Path, required=True, help="Local LeRobot v3 dataset directory.")
     parser.add_argument("--repo_id", help="Its repo id (default: the last two path parts).")
     parser.add_argument("--config", type=Path, help="The collection config it was recorded with (start boxes).")
+    parser.add_argument("--manifest", type=Path, help="Build manifest of a built dataset (build_dataset.py): check "
+                        "each episode against its source batch's collection config instead of --config.")
+    parser.add_argument("--batch_dir", type=Path, default=ROOT / "configs" / "collection" / "batches",
+                        help="Where --manifest looks up the source batches' configs (by destination).")
     parser.add_argument("--attempt_log", type=Path, nargs="*", default=[], help="Attempt logs of the runs, in order.")
     parser.add_argument("--out", type=Path, help="Output directory (default outputs/qa/<dataset name>).")
     parser.add_argument("--no-decode", action="store_true", help="Skip decoding the first and last video frames.")
@@ -336,6 +380,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if not (args.dataset / "meta" / "info.json").exists():
         parser.error(f"{args.dataset} is not a LeRobot dataset (no meta/info.json)")
+    if args.manifest and (args.config or args.attempt_log):
+        parser.error("--manifest replaces --config and --attempt_log")
+    manifest = episode_configs = None
+    if args.manifest:
+        manifest = json.loads(args.manifest.read_text())
+        try:
+            episode_configs = manifest_configs(manifest, args.batch_dir)
+        except ValueError as e:
+            parser.error(str(e))
     config = None
     if args.config:
         import collection_config
@@ -344,7 +397,7 @@ def main(argv: list[str] | None = None) -> int:
     out = args.out or ROOT / "outputs" / "qa" / args.dataset.name
     out.mkdir(parents=True, exist_ok=True)
     summary, records = validate(args.dataset, config, args.attempt_log, decode=not args.no_decode, repo_id=args.repo_id,
-                                video_backend=args.video_backend)
+                                video_backend=args.video_backend, manifest=manifest, episode_configs=episode_configs)
     (out / "qa_episodes.jsonl").write_text("".join(json.dumps(r, default=_json_default) + "\n" for r in records))
     (out / "qa_summary.json").write_text(json.dumps(summary, indent=1, default=_json_default) + "\n")
     print(f"{args.dataset.name}: {summary['episodes']} episodes, {summary['frames']} frames; "
@@ -356,6 +409,10 @@ def main(argv: list[str] | None = None) -> int:
           + json.dumps({k: v for k, v in summary['dataset_checks'].items() if not v['ok']}))
     if summary["failures_by_check"]:
         print(f"failures by check: {summary['failures_by_check']} (episodes {summary['rejected_episodes']})")
+    for src, b in summary.get("by_source", {}).items():
+        print(f"  {src}: accepted {b['accepted']}/{b['episodes']}"
+              + (f"; rejected source episodes {b['rejected_source_episodes']}" if b["rejected_source_episodes"] else "")
+              + (f"; flagged {b['flagged_source_episodes']}" if b["flagged_source_episodes"] else ""))
     if "reconciliation" in summary:
         print(f"reconciliation: {json.dumps(summary['reconciliation'])}")
     print(f"wrote {out}/qa_summary.json and qa_episodes.jsonl")
