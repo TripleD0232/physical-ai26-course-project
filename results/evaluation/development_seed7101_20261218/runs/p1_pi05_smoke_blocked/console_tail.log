@@ -1,0 +1,60 @@
+    raise _format(GatedRepoError, message, response) from e
+huggingface_hub.errors.GatedRepoError: 403 Client Error. (Request ID: Root=1-6b24543c-262370243c50dd743245535f;2c5badf5-9296-4a25-8417-2383f705a0a4)
+Cannot access gated repo for url https://huggingface.co/google/paligemma-3b-pt-224/resolve/main/config.json.
+Access to model google/paligemma-3b-pt-224 is restricted and you are not in the authorized list. Visit https://huggingface.co/google/paligemma-3b-pt-224 to ask for access.
+The above exception was the direct cause of the following exception:
+Traceback (most recent call last):
+  File "/home/glows/pai26/.venv-sim/lib/python3.11/site-packages/lerobot/processor/pipeline.py", line 906, in _instantiate_step
+    return step_class(**merged_cfg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 10, in __init__
+  File "/home/glows/pai26/.venv-sim/lib/python3.11/site-packages/lerobot/processor/tokenizer_processor.py", line 111, in __post_init__
+    self.input_tokenizer = AutoTokenizer.from_pretrained(self.tokenizer_name)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/glows/pai26/.venv-sim/lib/python3.11/site-packages/transformers/models/auto/tokenization_auto.py", line 1003, in from_pretrained
+    config = AutoConfig.from_pretrained(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/glows/pai26/.venv-sim/lib/python3.11/site-packages/transformers/models/auto/configuration_auto.py", line 1197, in from_pretrained
+    config_dict, unused_kwargs = PretrainedConfig.get_config_dict(pretrained_model_name_or_path, **kwargs)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/glows/pai26/.venv-sim/lib/python3.11/site-packages/transformers/configuration_utils.py", line 608, in get_config_dict
+    config_dict, kwargs = cls._get_config_dict(pretrained_model_name_or_path, **kwargs)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/glows/pai26/.venv-sim/lib/python3.11/site-packages/transformers/configuration_utils.py", line 667, in _get_config_dict
+    resolved_config_file = cached_file(
+                           ^^^^^^^^^^^^
+  File "/home/glows/pai26/.venv-sim/lib/python3.11/site-packages/transformers/utils/hub.py", line 312, in cached_file
+    file = cached_files(path_or_repo_id=path_or_repo_id, filenames=[filename], **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/glows/pai26/.venv-sim/lib/python3.11/site-packages/transformers/utils/hub.py", line 533, in cached_files
+    raise OSError(
+OSError: You are trying to access a gated repo.
+Make sure to have access to it at https://huggingface.co/google/paligemma-3b-pt-224.
+403 Client Error. (Request ID: Root=1-6b24543c-262370243c50dd743245535f;2c5badf5-9296-4a25-8417-2383f705a0a4)
+Cannot access gated repo for url https://huggingface.co/google/paligemma-3b-pt-224/resolve/main/config.json.
+Access to model google/paligemma-3b-pt-224 is restricted and you are not in the authorized list. Visit https://huggingface.co/google/paligemma-3b-pt-224 to ask for access.
+The above exception was the direct cause of the following exception:
+Traceback (most recent call last):
+  File "/home/glows/pai26/scripts/team/diagnose_rollout.py", line 239, in main
+    rollout.main()
+  File "/home/glows/pai26/scripts/rollout.py", line 671, in main
+    policy = LeRobotSyncPolicy(
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/glows/pai26/scripts/rollout.py", line 351, in __init__
+    self.preprocessor, self.postprocessor = make_pre_post_processors(
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/glows/pai26/.venv-sim/lib/python3.11/site-packages/lerobot/policies/factory.py", line 267, in make_pre_post_processors
+    PolicyProcessorPipeline.from_pretrained(
+  File "/home/glows/pai26/.venv-sim/lib/python3.11/site-packages/lerobot/processor/pipeline.py", line 573, in from_pretrained
+    steps, validated_overrides = cls._build_steps_with_overrides(
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/glows/pai26/.venv-sim/lib/python3.11/site-packages/lerobot/processor/pipeline.py", line 778, in _build_steps_with_overrides
+    step_instance = cls._instantiate_step(step_entry, step_class, step_key, overrides)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/glows/pai26/.venv-sim/lib/python3.11/site-packages/lerobot/processor/pipeline.py", line 909, in _instantiate_step
+    raise ValueError(
+ValueError: Failed to instantiate processor step 'tokenizer_processor' with config: {'max_length': 200, 'task_key': 'task', 'padding_side': 'right', 'padding': 'max_length', 'truncation': True, 'tokenizer_name': 'google/paligemma-3b-pt-224'}. Error: You are trying to access a gated repo.
+Make sure to have access to it at https://huggingface.co/google/paligemma-3b-pt-224.
+403 Client Error. (Request ID: Root=1-6b24543c-262370243c50dd743245535f;2c5badf5-9296-4a25-8417-2383f705a0a4)
+Cannot access gated repo for url https://huggingface.co/google/paligemma-3b-pt-224/resolve/main/config.json.
+Access to model google/paligemma-3b-pt-224 is restricted and you are not in the authorized list. Visit https://huggingface.co/google/paligemma-3b-pt-224 to ask for access.

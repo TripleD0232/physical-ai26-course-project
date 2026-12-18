@@ -38,3 +38,14 @@
   - **Pairing:** episodes 0–2 had identical start factors with 1 and 4 envs (positions within 0.001 mm, same light and wording), so runs with different `num_envs` stay paired.
   - **Note:** a verification store cannot be renamed or copied under another folder name (`compare` then reports "Rollout must have exactly one training dataset"). Copy it under the same name.
   - **Credits used:** about 0.44 (L40S, 0.83 credits/h, 16:22–16:54 Taipei); instance cancelled.
+
+- **2026-12-18 · evaluation (@Joycelyn-Chen) · first development results, seed 7101** (branch `eval/diffusion-v2-development`)
+  - **Status:** three of four handed-over checkpoints evaluated (50 episodes each); π0.5 blocked; failure modes analysed; data request drafted for the coordinator.
+  - **Results:** Diffusion v2 0/50 [0, 7]%, Diffusion p1 8/50 [8, 29]%, ACT p1 2/50 [1, 13]%. Paired p1 vs v2 Diffusion: 8 vs 0 discordant, McNemar p = 0.008. [results/evaluation/development_seed7101_20261218](../../results/evaluation/development_seed7101_20261218/README.md).
+  - **Failure modes:** second subtask (fork) placed only in the 10 successes of 150 episodes; no re-grasp ever. Diffusion misses the knife away from the middle of its x range (p1: 14/21 middle column vs 2/29 outer) and then runs the rest of the motion empty-handed (36/42). ACT places the knife (22/50) and then stalls above the knife target.
+  - **Data finding:** all 101 train_v2 episodes are the same script (knife first, lift 6.0 s, fork 18.0 s, 4 gripper toggles, 24.08 s); no recovery, order, timing variation. Offline replay error 2.2% (Diffusion v2) / 4.0% (ACT): failures are closed-loop.
+  - **Checks:** 1-env control = 4-env outcomes on the same 7 episodes; camera world→pixel mapping identical in training and evaluation; start frames after reset show render ghosting (limitation).
+  - **Tools added:** `scripts/team/diagnose_rollout.py` (rollout.py unchanged + per-episode stages, TCP path, joints, start/end frames), `evaluate.py --diagnose`, `scripts/team/failure_modes.py`, `scripts/team/failure_figures.py`; configs for the p1 checkpoints and the 1-env control. `make test-team` 276 passed.
+  - **Blocked:** π0.5 needs the gated `google/paligemma-3b-pt-224` tokenizer (403); accept the licence on the evaluating account, install Transformers `dcddb97`, rerun `p1_pi05_development`.
+  - **Credits used:** ≈3.9 (L40S 0.83/h, 2026-12-17 16:48–21:31 UTC); instance cancelled, SSH credentials removed.
+  - **Next:** coordinator decides the targeted request (draft Issue); re-evaluate retrained checkpoints on seed 7101 with `--diagnose` (paired); π0.5 when unblocked; final held-out seeds only for the chosen final checkpoint.

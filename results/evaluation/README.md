@@ -1,6 +1,8 @@
 # Evaluation results (evaluation, Issue #4)
 
-One folder per summary, written by `scripts/team/analyze.py` from rollout logs that `scripts/team/evaluate.py` produced. Nothing here yet: no checkpoint has been evaluated.
+One folder per summary, written by `scripts/team/analyze.py` from rollout logs that `scripts/team/evaluate.py` produced.
+
+- [`development_seed7101_20261218/`](development_seed7101_20261218/README.md): Diffusion v2 0/50, Diffusion p1 8/50, ACT p1 2/50 (π0.5 blocked); failure stages with `evaluate.py --diagnose`, `failure_modes.py` and `failure_figures.py`.
 
 ## How a result is made
 

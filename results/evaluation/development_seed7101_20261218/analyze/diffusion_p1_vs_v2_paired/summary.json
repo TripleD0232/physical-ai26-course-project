@@ -1,0 +1,1938 @@
+{
+ "schema": 1,
+ "name": "diffusion_p1_vs_v2_paired",
+ "config": "configs/experiments/baseline_standard_development.yaml",
+ "config_status": "approved",
+ "phase": "development",
+ "config_seeds": [
+  7101
+ ],
+ "specs": [
+  "my_specs/object_pose.ttl",
+  "my_specs/image_augmentation.ttl",
+  "my_specs/object_property.ttl"
+ ],
+ "generated_utc": "2026-12-17T21:31:27+00:00",
+ "code": {
+  "commit": "1c3ade4b116cd9030e5abda59dd6026c5a989285",
+  "dirty": true
+ },
+ "sparse_threshold": 5,
+ "smoke": false,
+ "logs": [
+  {
+   "label": "p1_diffusion",
+   "seed": 7101,
+   "path": "outputs/evaluation_remote/p1_diffusion_development/20261217T184443Z/rollout_seed7101.jsonl",
+   "sha256": "e9799966dd25cdff197b8fb419daf8dc144d9c8453f3d71588484a3086d6ecb8",
+   "manifest": "outputs/evaluation_remote/p1_diffusion_development/20261217T184443Z/manifest.json",
+   "checkpoint": "checkpoints/pai26NTUteam1__cutlery-diffusion-p1-development__6ebf144629ff",
+   "episodes": 50,
+   "succeeded": 8,
+   "failed": 42,
+   "aborted": 0,
+   "notes": []
+  },
+  {
+   "label": "v2_diffusion",
+   "seed": 7101,
+   "path": "outputs/evaluation_remote/baseline_standard_development/20261217T171543Z/rollout_seed7101.jsonl",
+   "sha256": "a67996095566dc8709348c4902eb92164d75bf1af349455feffd4be0ce76db5a",
+   "manifest": "outputs/evaluation_remote/baseline_standard_development/20261217T171543Z/manifest.json",
+   "checkpoint": "checkpoints/pai26NTUteam1__cutlery-diffusion-baseline-v2-full__8aa7ad32c7cb",
+   "episodes": 50,
+   "succeeded": 0,
+   "failed": 50,
+   "aborted": 0,
+   "notes": []
+  }
+ ],
+ "labels": [
+  {
+   "label": "p1_diffusion",
+   "logs": [
+    "outputs/evaluation_remote/p1_diffusion_development/20261217T184443Z/rollout_seed7101.jsonl"
+   ],
+   "overall": {
+    "successes": 8,
+    "trials": 50,
+    "rate": 0.16,
+    "wilson95": [
+     0.08337420678033404,
+     0.2851421606303499
+    ],
+    "aborted": 0,
+    "episodes": 50
+   },
+   "per_seed": {
+    "7101": {
+     "successes": 8,
+     "trials": 50,
+     "rate": 0.16,
+     "wilson95": [
+      0.08337420678033404,
+      0.2851421606303499
+     ],
+     "aborted": 0
+    }
+   },
+   "grids": [
+    {
+     "axis": "object_pose",
+     "name": "fork",
+     "nx": 3,
+     "ny": 3,
+     "xlabel": "x (m)",
+     "ylabel": "y (m)",
+     "x_range": [
+      7.0,
+      7.1
+     ],
+     "y_range": [
+      3.0,
+      3.1
+     ],
+     "cells": [
+      {
+       "i": 0,
+       "j": 0,
+       "inside": true,
+       "x": [
+        7.0,
+        7.033333333333333
+       ],
+       "y": [
+        3.0,
+        3.033333333333333
+       ],
+       "successes": 0,
+       "trials": 2,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.6576197724933469
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": true
+      },
+      {
+       "i": 1,
+       "j": 0,
+       "inside": true,
+       "x": [
+        7.033333333333333,
+        7.066666666666666
+       ],
+       "y": [
+        3.0,
+        3.033333333333333
+       ],
+       "successes": 1,
+       "trials": 4,
+       "rate": 0.25,
+       "wilson95": [
+        0.04558726080970055,
+        0.6993581574175981
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": true
+      },
+      {
+       "i": 2,
+       "j": 0,
+       "inside": true,
+       "x": [
+        7.066666666666666,
+        7.1
+       ],
+       "y": [
+        3.0,
+        3.033333333333333
+       ],
+       "successes": 0,
+       "trials": 7,
+       "rate": 0.0,
+       "wilson95": [
+        5.551115123125783e-17,
+        0.35433043506668743
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 0,
+       "j": 1,
+       "inside": true,
+       "x": [
+        7.0,
+        7.033333333333333
+       ],
+       "y": [
+        3.033333333333333,
+        3.066666666666667
+       ],
+       "successes": 0,
+       "trials": 4,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.4898908364545973
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": true
+      },
+      {
+       "i": 1,
+       "j": 1,
+       "inside": true,
+       "x": [
+        7.033333333333333,
+        7.066666666666666
+       ],
+       "y": [
+        3.033333333333333,
+        3.066666666666667
+       ],
+       "successes": 2,
+       "trials": 8,
+       "rate": 0.25,
+       "wilson95": [
+        0.071479212752109,
+        0.5907245696898311
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 2,
+       "j": 1,
+       "inside": true,
+       "x": [
+        7.066666666666666,
+        7.1
+       ],
+       "y": [
+        3.033333333333333,
+        3.066666666666667
+       ],
+       "successes": 2,
+       "trials": 8,
+       "rate": 0.25,
+       "wilson95": [
+        0.071479212752109,
+        0.5907245696898311
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 0,
+       "j": 2,
+       "inside": true,
+       "x": [
+        7.0,
+        7.033333333333333
+       ],
+       "y": [
+        3.066666666666667,
+        3.1
+       ],
+       "successes": 0,
+       "trials": 7,
+       "rate": 0.0,
+       "wilson95": [
+        5.551115123125783e-17,
+        0.35433043506668743
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 1,
+       "j": 2,
+       "inside": true,
+       "x": [
+        7.033333333333333,
+        7.066666666666666
+       ],
+       "y": [
+        3.066666666666667,
+        3.1
+       ],
+       "successes": 2,
+       "trials": 5,
+       "rate": 0.4,
+       "wilson95": [
+        0.11762077423264783,
+        0.769275718723987
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 2,
+       "j": 2,
+       "inside": true,
+       "x": [
+        7.066666666666666,
+        7.1
+       ],
+       "y": [
+        3.066666666666667,
+        3.1
+       ],
+       "successes": 1,
+       "trials": 5,
+       "rate": 0.2,
+       "wilson95": [
+        0.03622410863243014,
+        0.6244653702374747
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      }
+     ],
+     "rows": [
+      {
+       "j": 0,
+       "y": [
+        3.0,
+        3.033333333333333
+       ],
+       "successes": 1,
+       "trials": 13,
+       "rate": 0.07692307692307693,
+       "wilson95": [
+        0.013710421242556586,
+        0.3331395092109959
+       ],
+       "sparse": false
+      },
+      {
+       "j": 1,
+       "y": [
+        3.033333333333333,
+        3.066666666666667
+       ],
+       "successes": 4,
+       "trials": 20,
+       "rate": 0.2,
+       "wilson95": [
+        0.08065766257979806,
+        0.41601743225189364
+       ],
+       "sparse": false
+      },
+      {
+       "j": 2,
+       "y": [
+        3.066666666666667,
+        3.1
+       ],
+       "successes": 3,
+       "trials": 17,
+       "rate": 0.17647058823529413,
+       "wilson95": [
+        0.06191126637620997,
+        0.41029458568834126
+       ],
+       "sparse": false
+      }
+     ],
+     "runs_without_value": 0
+    },
+    {
+     "axis": "object_pose",
+     "name": "knife",
+     "nx": 3,
+     "ny": 3,
+     "xlabel": "x (m)",
+     "ylabel": "y (m)",
+     "x_range": [
+      6.9,
+      7.0
+     ],
+     "y_range": [
+      3.1,
+      3.2
+     ],
+     "cells": [
+      {
+       "i": 0,
+       "j": 0,
+       "inside": true,
+       "x": [
+        6.9,
+        6.933333333333334
+       ],
+       "y": [
+        3.1,
+        3.1333333333333333
+       ],
+       "successes": 0,
+       "trials": 5,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.43448246478317476
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 1,
+       "j": 0,
+       "inside": true,
+       "x": [
+        6.933333333333334,
+        6.966666666666667
+       ],
+       "y": [
+        3.1,
+        3.1333333333333333
+       ],
+       "successes": 1,
+       "trials": 7,
+       "rate": 0.14285714285714285,
+       "wilson95": [
+        0.02567962434474355,
+        0.5131278292743189
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 2,
+       "j": 0,
+       "inside": true,
+       "x": [
+        6.966666666666667,
+        7.0
+       ],
+       "y": [
+        3.1,
+        3.1333333333333333
+       ],
+       "successes": 1,
+       "trials": 5,
+       "rate": 0.2,
+       "wilson95": [
+        0.03622410863243014,
+        0.6244653702374747
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 0,
+       "j": 1,
+       "inside": true,
+       "x": [
+        6.9,
+        6.933333333333334
+       ],
+       "y": [
+        3.1333333333333333,
+        3.1666666666666665
+       ],
+       "successes": 1,
+       "trials": 2,
+       "rate": 0.5,
+       "wilson95": [
+        0.09453120573423074,
+        0.9054687942657693
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": true
+      },
+      {
+       "i": 1,
+       "j": 1,
+       "inside": true,
+       "x": [
+        6.933333333333334,
+        6.966666666666667
+       ],
+       "y": [
+        3.1333333333333333,
+        3.1666666666666665
+       ],
+       "successes": 3,
+       "trials": 8,
+       "rate": 0.375,
+       "wilson95": [
+        0.13684428582359742,
+        0.6942576053973727
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 2,
+       "j": 1,
+       "inside": true,
+       "x": [
+        6.966666666666667,
+        7.0
+       ],
+       "y": [
+        3.1333333333333333,
+        3.1666666666666665
+       ],
+       "successes": 0,
+       "trials": 6,
+       "rate": 0.0,
+       "wilson95": [
+        2.7755575615628914e-17,
+        0.3903342879021653
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 0,
+       "j": 2,
+       "inside": true,
+       "x": [
+        6.9,
+        6.933333333333334
+       ],
+       "y": [
+        3.1666666666666665,
+        3.2
+       ],
+       "successes": 0,
+       "trials": 5,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.43448246478317476
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 1,
+       "j": 2,
+       "inside": true,
+       "x": [
+        6.933333333333334,
+        6.966666666666667
+       ],
+       "y": [
+        3.1666666666666665,
+        3.2
+       ],
+       "successes": 2,
+       "trials": 6,
+       "rate": 0.3333333333333333,
+       "wilson95": [
+        0.09677141110578041,
+        0.700006684861608
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 2,
+       "j": 2,
+       "inside": true,
+       "x": [
+        6.966666666666667,
+        7.0
+       ],
+       "y": [
+        3.1666666666666665,
+        3.2
+       ],
+       "successes": 0,
+       "trials": 6,
+       "rate": 0.0,
+       "wilson95": [
+        2.7755575615628914e-17,
+        0.3903342879021653
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      }
+     ],
+     "rows": [
+      {
+       "j": 0,
+       "y": [
+        3.1,
+        3.1333333333333333
+       ],
+       "successes": 2,
+       "trials": 17,
+       "rate": 0.11764705882352941,
+       "wilson95": [
+        0.03287977376379267,
+        0.3433635059488588
+       ],
+       "sparse": false
+      },
+      {
+       "j": 1,
+       "y": [
+        3.1333333333333333,
+        3.1666666666666665
+       ],
+       "successes": 4,
+       "trials": 16,
+       "rate": 0.25,
+       "wilson95": [
+        0.10182067491213048,
+        0.49498316535508774
+       ],
+       "sparse": false
+      },
+      {
+       "j": 2,
+       "y": [
+        3.1666666666666665,
+        3.2
+       ],
+       "successes": 2,
+       "trials": 17,
+       "rate": 0.11764705882352941,
+       "wilson95": [
+        0.03287977376379267,
+        0.3433635059488588
+       ],
+       "sparse": false
+      }
+     ],
+     "runs_without_value": 0
+    },
+    {
+     "axis": "lighting",
+     "name": "rect_light",
+     "nx": 3,
+     "ny": 3,
+     "xlabel": "intensity",
+     "ylabel": "color temperature (K)",
+     "x_range": [
+      2500.0,
+      8000.0
+     ],
+     "y_range": [
+      3000.0,
+      6500.0
+     ],
+     "cells": [
+      {
+       "i": 0,
+       "j": 0,
+       "inside": true,
+       "x": [
+        2500.0,
+        4333.333333333333
+       ],
+       "y": [
+        3000.0,
+        4166.666666666667
+       ],
+       "successes": 0,
+       "trials": 6,
+       "rate": 0.0,
+       "wilson95": [
+        2.7755575615628914e-17,
+        0.3903342879021653
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 1,
+       "j": 0,
+       "inside": true,
+       "x": [
+        4333.333333333333,
+        6166.666666666667
+       ],
+       "y": [
+        3000.0,
+        4166.666666666667
+       ],
+       "successes": 0,
+       "trials": 6,
+       "rate": 0.0,
+       "wilson95": [
+        2.7755575615628914e-17,
+        0.3903342879021653
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 2,
+       "j": 0,
+       "inside": true,
+       "x": [
+        6166.666666666667,
+        8000.0
+       ],
+       "y": [
+        3000.0,
+        4166.666666666667
+       ],
+       "successes": 2,
+       "trials": 8,
+       "rate": 0.25,
+       "wilson95": [
+        0.071479212752109,
+        0.5907245696898311
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 0,
+       "j": 1,
+       "inside": true,
+       "x": [
+        2500.0,
+        4333.333333333333
+       ],
+       "y": [
+        4166.666666666667,
+        5333.333333333333
+       ],
+       "successes": 0,
+       "trials": 3,
+       "rate": 0.0,
+       "wilson95": [
+        5.551115123125783e-17,
+        0.5614970317550454
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": true
+      },
+      {
+       "i": 1,
+       "j": 1,
+       "inside": true,
+       "x": [
+        4333.333333333333,
+        6166.666666666667
+       ],
+       "y": [
+        4166.666666666667,
+        5333.333333333333
+       ],
+       "successes": 1,
+       "trials": 7,
+       "rate": 0.14285714285714285,
+       "wilson95": [
+        0.02567962434474355,
+        0.5131278292743189
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 2,
+       "j": 1,
+       "inside": true,
+       "x": [
+        6166.666666666667,
+        8000.0
+       ],
+       "y": [
+        4166.666666666667,
+        5333.333333333333
+       ],
+       "successes": 2,
+       "trials": 8,
+       "rate": 0.25,
+       "wilson95": [
+        0.071479212752109,
+        0.5907245696898311
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 0,
+       "j": 2,
+       "inside": true,
+       "x": [
+        2500.0,
+        4333.333333333333
+       ],
+       "y": [
+        5333.333333333333,
+        6500.0
+       ],
+       "successes": 1,
+       "trials": 6,
+       "rate": 0.16666666666666666,
+       "wilson95": [
+        0.030053369748306635,
+        0.5635028221864702
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 1,
+       "j": 2,
+       "inside": true,
+       "x": [
+        4333.333333333333,
+        6166.666666666667
+       ],
+       "y": [
+        5333.333333333333,
+        6500.0
+       ],
+       "successes": 1,
+       "trials": 1,
+       "rate": 1.0,
+       "wilson95": [
+        0.20654931437723745,
+        1.0
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": true
+      },
+      {
+       "i": 2,
+       "j": 2,
+       "inside": true,
+       "x": [
+        6166.666666666667,
+        8000.0
+       ],
+       "y": [
+        5333.333333333333,
+        6500.0
+       ],
+       "successes": 1,
+       "trials": 5,
+       "rate": 0.2,
+       "wilson95": [
+        0.03622410863243014,
+        0.6244653702374747
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      }
+     ],
+     "rows": [
+      {
+       "j": 0,
+       "y": [
+        3000.0,
+        4166.666666666667
+       ],
+       "successes": 2,
+       "trials": 20,
+       "rate": 0.1,
+       "wilson95": [
+        0.027866481213768224,
+        0.3010336452284873
+       ],
+       "sparse": false
+      },
+      {
+       "j": 1,
+       "y": [
+        4166.666666666667,
+        5333.333333333333
+       ],
+       "successes": 3,
+       "trials": 18,
+       "rate": 0.16666666666666666,
+       "wilson95": [
+        0.05836576805861446,
+        0.39222038103915724
+       ],
+       "sparse": false
+      },
+      {
+       "j": 2,
+       "y": [
+        5333.333333333333,
+        6500.0
+       ],
+       "successes": 3,
+       "trials": 12,
+       "rate": 0.25,
+       "wilson95": [
+        0.08894166839405471,
+        0.5323053349335657
+       ],
+       "sparse": false
+      }
+     ],
+     "runs_without_value": 0
+    }
+   ],
+   "wording": {
+    "color": {
+     "successes": 1,
+     "trials": 26,
+     "rate": 0.038461538461538464,
+     "wilson95": [
+      0.006821984993543487,
+      0.18892778903034757
+     ],
+     "sparse": false
+    },
+    "name": {
+     "successes": 7,
+     "trials": 24,
+     "rate": 0.2916666666666667,
+     "wilson95": [
+      0.14914648196960875,
+      0.49167693664496637
+     ],
+     "sparse": false
+    }
+   },
+   "wording_per_object": {
+    "fork": {
+     "color": {
+      "successes": 1,
+      "trials": 26,
+      "rate": 0.038461538461538464,
+      "wilson95": [
+       0.006821984993543487,
+       0.18892778903034757
+      ]
+     },
+     "name": {
+      "successes": 7,
+      "trials": 24,
+      "rate": 0.2916666666666667,
+      "wilson95": [
+       0.14914648196960875,
+       0.49167693664496637
+      ]
+     }
+    },
+    "knife": {
+     "color": {
+      "successes": 1,
+      "trials": 26,
+      "rate": 0.038461538461538464,
+      "wilson95": [
+       0.006821984993543487,
+       0.18892778903034757
+      ]
+     },
+     "name": {
+      "successes": 7,
+      "trials": 24,
+      "rate": 0.2916666666666667,
+      "wilson95": [
+       0.14914648196960875,
+       0.49167693664496637
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "v2_diffusion",
+   "logs": [
+    "outputs/evaluation_remote/baseline_standard_development/20261217T171543Z/rollout_seed7101.jsonl"
+   ],
+   "overall": {
+    "successes": 0,
+    "trials": 50,
+    "rate": 0.0,
+    "wilson95": [
+     6.938893903907228e-18,
+     0.07134759913335872
+    ],
+    "aborted": 0,
+    "episodes": 50
+   },
+   "per_seed": {
+    "7101": {
+     "successes": 0,
+     "trials": 50,
+     "rate": 0.0,
+     "wilson95": [
+      6.938893903907228e-18,
+      0.07134759913335872
+     ],
+     "aborted": 0
+    }
+   },
+   "grids": [
+    {
+     "axis": "object_pose",
+     "name": "fork",
+     "nx": 3,
+     "ny": 3,
+     "xlabel": "x (m)",
+     "ylabel": "y (m)",
+     "x_range": [
+      7.0,
+      7.1
+     ],
+     "y_range": [
+      3.0,
+      3.1
+     ],
+     "cells": [
+      {
+       "i": 0,
+       "j": 0,
+       "inside": true,
+       "x": [
+        7.0,
+        7.033333333333333
+       ],
+       "y": [
+        3.0,
+        3.033333333333333
+       ],
+       "successes": 0,
+       "trials": 2,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.6576197724933469
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": true
+      },
+      {
+       "i": 1,
+       "j": 0,
+       "inside": true,
+       "x": [
+        7.033333333333333,
+        7.066666666666666
+       ],
+       "y": [
+        3.0,
+        3.033333333333333
+       ],
+       "successes": 0,
+       "trials": 4,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.4898908364545973
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": true
+      },
+      {
+       "i": 2,
+       "j": 0,
+       "inside": true,
+       "x": [
+        7.066666666666666,
+        7.1
+       ],
+       "y": [
+        3.0,
+        3.033333333333333
+       ],
+       "successes": 0,
+       "trials": 7,
+       "rate": 0.0,
+       "wilson95": [
+        5.551115123125783e-17,
+        0.35433043506668743
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 0,
+       "j": 1,
+       "inside": true,
+       "x": [
+        7.0,
+        7.033333333333333
+       ],
+       "y": [
+        3.033333333333333,
+        3.066666666666667
+       ],
+       "successes": 0,
+       "trials": 4,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.4898908364545973
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": true
+      },
+      {
+       "i": 1,
+       "j": 1,
+       "inside": true,
+       "x": [
+        7.033333333333333,
+        7.066666666666666
+       ],
+       "y": [
+        3.033333333333333,
+        3.066666666666667
+       ],
+       "successes": 0,
+       "trials": 8,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.32440756488388023
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 2,
+       "j": 1,
+       "inside": true,
+       "x": [
+        7.066666666666666,
+        7.1
+       ],
+       "y": [
+        3.033333333333333,
+        3.066666666666667
+       ],
+       "successes": 0,
+       "trials": 8,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.32440756488388023
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 0,
+       "j": 2,
+       "inside": true,
+       "x": [
+        7.0,
+        7.033333333333333
+       ],
+       "y": [
+        3.066666666666667,
+        3.1
+       ],
+       "successes": 0,
+       "trials": 7,
+       "rate": 0.0,
+       "wilson95": [
+        5.551115123125783e-17,
+        0.35433043506668743
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 1,
+       "j": 2,
+       "inside": true,
+       "x": [
+        7.033333333333333,
+        7.066666666666666
+       ],
+       "y": [
+        3.066666666666667,
+        3.1
+       ],
+       "successes": 0,
+       "trials": 5,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.43448246478317476
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 2,
+       "j": 2,
+       "inside": true,
+       "x": [
+        7.066666666666666,
+        7.1
+       ],
+       "y": [
+        3.066666666666667,
+        3.1
+       ],
+       "successes": 0,
+       "trials": 5,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.43448246478317476
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      }
+     ],
+     "rows": [
+      {
+       "j": 0,
+       "y": [
+        3.0,
+        3.033333333333333
+       ],
+       "successes": 0,
+       "trials": 13,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.22809537235419838
+       ],
+       "sparse": false
+      },
+      {
+       "j": 1,
+       "y": [
+        3.033333333333333,
+        3.066666666666667
+       ],
+       "successes": 0,
+       "trials": 20,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.16112515805281938
+       ],
+       "sparse": false
+      },
+      {
+       "j": 2,
+       "y": [
+        3.066666666666667,
+        3.1
+       ],
+       "successes": 0,
+       "trials": 17,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.1843181350088518
+       ],
+       "sparse": false
+      }
+     ],
+     "runs_without_value": 0
+    },
+    {
+     "axis": "object_pose",
+     "name": "knife",
+     "nx": 3,
+     "ny": 3,
+     "xlabel": "x (m)",
+     "ylabel": "y (m)",
+     "x_range": [
+      6.9,
+      7.0
+     ],
+     "y_range": [
+      3.1,
+      3.2
+     ],
+     "cells": [
+      {
+       "i": 0,
+       "j": 0,
+       "inside": true,
+       "x": [
+        6.9,
+        6.933333333333334
+       ],
+       "y": [
+        3.1,
+        3.1333333333333333
+       ],
+       "successes": 0,
+       "trials": 5,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.43448246478317476
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 1,
+       "j": 0,
+       "inside": true,
+       "x": [
+        6.933333333333334,
+        6.966666666666667
+       ],
+       "y": [
+        3.1,
+        3.1333333333333333
+       ],
+       "successes": 0,
+       "trials": 7,
+       "rate": 0.0,
+       "wilson95": [
+        5.551115123125783e-17,
+        0.35433043506668743
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 2,
+       "j": 0,
+       "inside": true,
+       "x": [
+        6.966666666666667,
+        7.0
+       ],
+       "y": [
+        3.1,
+        3.1333333333333333
+       ],
+       "successes": 0,
+       "trials": 5,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.43448246478317476
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 0,
+       "j": 1,
+       "inside": true,
+       "x": [
+        6.9,
+        6.933333333333334
+       ],
+       "y": [
+        3.1333333333333333,
+        3.1666666666666665
+       ],
+       "successes": 0,
+       "trials": 2,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.6576197724933469
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": true
+      },
+      {
+       "i": 1,
+       "j": 1,
+       "inside": true,
+       "x": [
+        6.933333333333334,
+        6.966666666666667
+       ],
+       "y": [
+        3.1333333333333333,
+        3.1666666666666665
+       ],
+       "successes": 0,
+       "trials": 8,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.32440756488388023
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 2,
+       "j": 1,
+       "inside": true,
+       "x": [
+        6.966666666666667,
+        7.0
+       ],
+       "y": [
+        3.1333333333333333,
+        3.1666666666666665
+       ],
+       "successes": 0,
+       "trials": 6,
+       "rate": 0.0,
+       "wilson95": [
+        2.7755575615628914e-17,
+        0.3903342879021653
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 0,
+       "j": 2,
+       "inside": true,
+       "x": [
+        6.9,
+        6.933333333333334
+       ],
+       "y": [
+        3.1666666666666665,
+        3.2
+       ],
+       "successes": 0,
+       "trials": 5,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.43448246478317476
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 1,
+       "j": 2,
+       "inside": true,
+       "x": [
+        6.933333333333334,
+        6.966666666666667
+       ],
+       "y": [
+        3.1666666666666665,
+        3.2
+       ],
+       "successes": 0,
+       "trials": 6,
+       "rate": 0.0,
+       "wilson95": [
+        2.7755575615628914e-17,
+        0.3903342879021653
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 2,
+       "j": 2,
+       "inside": true,
+       "x": [
+        6.966666666666667,
+        7.0
+       ],
+       "y": [
+        3.1666666666666665,
+        3.2
+       ],
+       "successes": 0,
+       "trials": 6,
+       "rate": 0.0,
+       "wilson95": [
+        2.7755575615628914e-17,
+        0.3903342879021653
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      }
+     ],
+     "rows": [
+      {
+       "j": 0,
+       "y": [
+        3.1,
+        3.1333333333333333
+       ],
+       "successes": 0,
+       "trials": 17,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.1843181350088518
+       ],
+       "sparse": false
+      },
+      {
+       "j": 1,
+       "y": [
+        3.1333333333333333,
+        3.1666666666666665
+       ],
+       "successes": 0,
+       "trials": 16,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.1936076805344365
+       ],
+       "sparse": false
+      },
+      {
+       "j": 2,
+       "y": [
+        3.1666666666666665,
+        3.2
+       ],
+       "successes": 0,
+       "trials": 17,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.1843181350088518
+       ],
+       "sparse": false
+      }
+     ],
+     "runs_without_value": 0
+    },
+    {
+     "axis": "lighting",
+     "name": "rect_light",
+     "nx": 3,
+     "ny": 3,
+     "xlabel": "intensity",
+     "ylabel": "color temperature (K)",
+     "x_range": [
+      2500.0,
+      8000.0
+     ],
+     "y_range": [
+      3000.0,
+      6500.0
+     ],
+     "cells": [
+      {
+       "i": 0,
+       "j": 0,
+       "inside": true,
+       "x": [
+        2500.0,
+        4333.333333333333
+       ],
+       "y": [
+        3000.0,
+        4166.666666666667
+       ],
+       "successes": 0,
+       "trials": 6,
+       "rate": 0.0,
+       "wilson95": [
+        2.7755575615628914e-17,
+        0.3903342879021653
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 1,
+       "j": 0,
+       "inside": true,
+       "x": [
+        4333.333333333333,
+        6166.666666666667
+       ],
+       "y": [
+        3000.0,
+        4166.666666666667
+       ],
+       "successes": 0,
+       "trials": 6,
+       "rate": 0.0,
+       "wilson95": [
+        2.7755575615628914e-17,
+        0.3903342879021653
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 2,
+       "j": 0,
+       "inside": true,
+       "x": [
+        6166.666666666667,
+        8000.0
+       ],
+       "y": [
+        3000.0,
+        4166.666666666667
+       ],
+       "successes": 0,
+       "trials": 8,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.32440756488388023
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 0,
+       "j": 1,
+       "inside": true,
+       "x": [
+        2500.0,
+        4333.333333333333
+       ],
+       "y": [
+        4166.666666666667,
+        5333.333333333333
+       ],
+       "successes": 0,
+       "trials": 3,
+       "rate": 0.0,
+       "wilson95": [
+        5.551115123125783e-17,
+        0.5614970317550454
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": true
+      },
+      {
+       "i": 1,
+       "j": 1,
+       "inside": true,
+       "x": [
+        4333.333333333333,
+        6166.666666666667
+       ],
+       "y": [
+        4166.666666666667,
+        5333.333333333333
+       ],
+       "successes": 0,
+       "trials": 7,
+       "rate": 0.0,
+       "wilson95": [
+        5.551115123125783e-17,
+        0.35433043506668743
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 2,
+       "j": 1,
+       "inside": true,
+       "x": [
+        6166.666666666667,
+        8000.0
+       ],
+       "y": [
+        4166.666666666667,
+        5333.333333333333
+       ],
+       "successes": 0,
+       "trials": 8,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.32440756488388023
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 0,
+       "j": 2,
+       "inside": true,
+       "x": [
+        2500.0,
+        4333.333333333333
+       ],
+       "y": [
+        5333.333333333333,
+        6500.0
+       ],
+       "successes": 0,
+       "trials": 6,
+       "rate": 0.0,
+       "wilson95": [
+        2.7755575615628914e-17,
+        0.3903342879021653
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      },
+      {
+       "i": 1,
+       "j": 2,
+       "inside": true,
+       "x": [
+        4333.333333333333,
+        6166.666666666667
+       ],
+       "y": [
+        5333.333333333333,
+        6500.0
+       ],
+       "successes": 0,
+       "trials": 1,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.7934506856227626
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": true
+      },
+      {
+       "i": 2,
+       "j": 2,
+       "inside": true,
+       "x": [
+        6166.666666666667,
+        8000.0
+       ],
+       "y": [
+        5333.333333333333,
+        6500.0
+       ],
+       "successes": 0,
+       "trials": 5,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.43448246478317476
+       ],
+       "aborted": 0,
+       "available": true,
+       "sparse": false
+      }
+     ],
+     "rows": [
+      {
+       "j": 0,
+       "y": [
+        3000.0,
+        4166.666666666667
+       ],
+       "successes": 0,
+       "trials": 20,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.16112515805281938
+       ],
+       "sparse": false
+      },
+      {
+       "j": 1,
+       "y": [
+        4166.666666666667,
+        5333.333333333333
+       ],
+       "successes": 0,
+       "trials": 18,
+       "rate": 0.0,
+       "wilson95": [
+        0.0,
+        0.17587922364665765
+       ],
+       "sparse": false
+      },
+      {
+       "j": 2,
+       "y": [
+        5333.333333333333,
+        6500.0
+       ],
+       "successes": 0,
+       "trials": 12,
+       "rate": 0.0,
+       "wilson95": [
+        2.7755575615628914e-17,
+        0.24249400665524085
+       ],
+       "sparse": false
+      }
+     ],
+     "runs_without_value": 0
+    }
+   ],
+   "wording": {
+    "color": {
+     "successes": 0,
+     "trials": 26,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.1287289218592153
+     ],
+     "sparse": false
+    },
+    "name": {
+     "successes": 0,
+     "trials": 24,
+     "rate": 0.0,
+     "wilson95": [
+      1.3877787807814457e-17,
+      0.13797620467498017
+     ],
+     "sparse": false
+    }
+   },
+   "wording_per_object": {
+    "fork": {
+     "color": {
+      "successes": 0,
+      "trials": 26,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.1287289218592153
+      ]
+     },
+     "name": {
+      "successes": 0,
+      "trials": 24,
+      "rate": 0.0,
+      "wilson95": [
+       1.3877787807814457e-17,
+       0.13797620467498017
+      ]
+     }
+    },
+    "knife": {
+     "color": {
+      "successes": 0,
+      "trials": 26,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.1287289218592153
+      ]
+     },
+     "name": {
+      "successes": 0,
+      "trials": 24,
+      "rate": 0.0,
+      "wilson95": [
+       1.3877787807814457e-17,
+       0.13797620467498017
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "comparisons": [
+  {
+   "reference": "p1_diffusion",
+   "other": "v2_diffusion",
+   "reference_rate": {
+    "successes": 8,
+    "trials": 50,
+    "rate": 0.16,
+    "wilson95": [
+     0.08337420678033404,
+     0.2851421606303499
+    ]
+   },
+   "other_rate": {
+    "successes": 0,
+    "trials": 50,
+    "rate": 0.0,
+    "wilson95": [
+     6.938893903907228e-18,
+     0.07134759913335872
+    ]
+   },
+   "difference_pp": -16.0,
+   "shared_episodes": 50,
+   "only_reference": 0,
+   "only_other": 0,
+   "mismatched_conditions": [],
+   "mismatched_count": 0,
+   "paired": true,
+   "difference_ci95_pp_unpaired": [
+    -28.514216063034993,
+    -5.530046758157199
+   ],
+   "pairs": 50,
+   "pairs_dropped_aborted": 0,
+   "both_succeeded": 0,
+   "reference_only_succeeded": 8,
+   "other_only_succeeded": 0,
+   "both_failed": 42,
+   "paired_difference_pp": -16.0,
+   "mcnemar_exact_p": 0.0078125
+  }
+ ],
+ "failure_review": {
+  "p1_diffusion": {
+   "file": "failure_review_p1_diffusion.csv",
+   "failed": 42
+  },
+  "v2_diffusion": {
+   "file": "failure_review_v2_diffusion.csv",
+   "failed": 50
+  }
+ },
+ "figures": [
+  "cells_p1_diffusion.png",
+  "cells_v2_diffusion.png",
+  "success_by_label.png"
+ ]
+}

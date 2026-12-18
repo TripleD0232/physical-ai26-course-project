@@ -1,14 +1,13 @@
 # Evaluation copy of baseline_standard.yaml (owner: evaluation, Issue #4). Proposed.
 # development: failure inspection, targeting and checkpoint choice may use these trials.
-# Becomes runnable when policy publishes the checkpoint: fill checkpoint, policy type and
-# action horizon from its training manifest, then set status: approved.
+# Filled 2026-12-18 from the v2 Diffusion handoff (#4, ChanHungYu, 2026-12-17 15:38 UTC; W&B run baed9c506846).
 name: baseline_standard_development
-status: template
+status: approved
 assignment: "#4"
-dataset: {repo_id: pai26NTUteam1/cutlery_baseline_train_v1, revision: 7b6c877169cb939b3ad3e6c14918792bbbd5f81a}
+dataset: {repo_id: pai26NTUteam1/cutlery_baseline_train_v2, revision: dd9894794ee991da07b33cc9d3772563d466d18d} # all 101 episodes
 training: null # see the policy owner's training copy and manifest
-checkpoint: {repo_id: null, revision: null}
-policy_type: null # lerobot-<type>, matching the checkpoint
+checkpoint: {repo_id: pai26NTUteam1/cutlery-diffusion-baseline-v2-full, revision: 8aa7ad32c7cb523c59085ade27306285a0b6b11b} # step 100000
+policy_type: lerobot-diffusion # n_obs_steps 2, horizon 16, n_action_steps 8
 specs: [my_specs/object_pose.ttl, my_specs/image_augmentation.ttl, my_specs/object_property.ttl]
 evaluation:
   phase: development
@@ -19,5 +18,5 @@ evaluation:
   num_envs: 4 # 4 parallel envs: ~46 s per episode on an L40S vs ~104 s with 1 (dry run 2026-12-17); same factors per episode
   action_horizon: null # checkpoint default unless the training manifest sets one
 rollout_log: null # outputs/rollout/<timestamp>.jsonl, one per seed
-minutes_cap: null
-credit_cap: 0 # local only until separately approved
+minutes_cap: 90
+credit_cap: 1.5 # one GlowsAI L40S run, approved by Joycelyn-Chen 2026-12-18

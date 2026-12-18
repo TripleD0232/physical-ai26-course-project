@@ -1,0 +1,8 @@
+label,seed,episode,status,fork_x,fork_y,fork_cell,knife_x,knife_y,knife_cell,rect_light_intensity,rect_light_temperature,rect_light_bin,wording,instruction,stage,first_object_attempted,notes
+v2_diffusion_1env,7101,0,failed,7.0557,3.008,"(1, 0)",6.9462,3.1432,"(1, 1)",7537.1699,4923.644,"(2, 1)",name,place the fork on the left and the knife on the right of the plate.,,,
+v2_diffusion_1env,7101,1,failed,7.0357,3.0561,"(1, 1)",6.9389,3.1303,"(1, 0)",6385.0391,5745.478,"(2, 2)",color,place the pink object on the left and the orange object on the right of the plate.,,,
+v2_diffusion_1env,7101,2,failed,7.05,3.0855,"(1, 2)",6.9154,3.1837,"(0, 2)",7658.9185,3282.2,"(2, 0)",name,place the fork on the left and the knife on the right of the plate.,,,
+v2_diffusion_1env,7101,3,failed,7.0483,3.0432,"(1, 1)",6.9691,3.1216,"(2, 0)",6195.9048,4516.4736,"(2, 1)",name,place the fork on the left and the knife on the right of the plate.,,,
+v2_diffusion_1env,7101,4,failed,7.0793,3.0459,"(2, 1)",6.9662,3.1645,"(1, 1)",5847.2734,6058.4561,"(1, 2)",name,place the fork on the left and the knife on the right of the plate.,,,
+v2_diffusion_1env,7101,5,failed,7.0496,3.0367,"(1, 1)",6.9948,3.1859,"(2, 2)",5433.3633,3995.3547,"(1, 0)",color,place the pink object on the left and the orange object on the right of the plate.,,,
+v2_diffusion_1env,7101,6,failed,7.0997,3.0979,"(2, 2)",6.9781,3.1272,"(2, 0)",7601.9858,5396.7983,"(2, 2)",name,place the fork on the left and the knife on the right of the plate.,,,

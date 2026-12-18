@@ -52,6 +52,8 @@ FAKE_ROLLOUT = textwrap.dedent(
             break
     print(f"[Evaluation] Final success rate: {ok / rounds:.3f}  [{ok}/{rounds}]", flush=True)
     log.close()
+    if os.environ.get("FAKE_DIAG"):  # what diagnose_rollout.py adds next to the log
+        log.path.with_suffix(".diag.jsonl").write_text('{"type": "header"}\\n')
     """
 )
 
@@ -72,10 +74,11 @@ def _cfg(path=DEV, **changes):
 # ---- config ------------------------------------------------------------------------------------
 
 
-def test_committed_copies_are_valid_templates_with_disjoint_seeds():
+def test_committed_copies_are_valid_with_disjoint_seeds():
     for p in (DEV, FINAL):
         cfg = evaluate.load(p)
-        assert cfg["status"] == "template" and evaluate.validate(cfg, evaluate.reserved_final_seeds(skip=p)) == []
+        assert evaluate.validate(cfg, evaluate.reserved_final_seeds(skip=p)) == []
+    assert evaluate.load(FINAL)["status"] == "template"  # held out until the final checkpoint is chosen
     reserved = evaluate.reserved_final_seeds()
     assert set(reserved) >= {9101, 9102} and 7101 not in reserved
 
@@ -149,9 +152,10 @@ def _write(tmp_path, cfg, name=None):
 
 
 def test_cli_refuses_templates_and_smoke_on_final(tmp_path, capsys):
-    assert evaluate.main([str(DEV)]) == 1
+    template = _write(tmp_path, _cfg(status="template", checkpoint={"repo_id": None, "revision": None}))
+    assert evaluate.main([str(template)]) == 1
     assert "template" in capsys.readouterr().err
-    assert evaluate.main([str(DEV), "--dry-run"]) == 0
+    assert evaluate.main([str(template), "--dry-run"]) == 0
     assert evaluate.main([str(_write(tmp_path, _cfg(FINAL))), "--smoke", "3", "--dry-run"]) == 1
     assert "held-out" in capsys.readouterr().err
     assert evaluate.main([str(_write(tmp_path, _cfg(episode_length_s=60))), "--dry-run"]) == 1
@@ -239,6 +243,22 @@ def test_manifest_records_runs_logs_and_provenance(fake):
     assert m["eval_file"]["sha256"] == evaluate.sha256(ROOT / evaluate.TASK_FILE)
     assert m["checkpoint"]["repo_id"] == "pai-test/baseline_act" and m["checkpoint"]["config_type"] == "act"
     assert json.loads((run_dir / "manifest.json").read_text())["totals"] == m["totals"]
+
+
+def test_diagnostics_file_is_copied_next_to_the_manifest(fake, monkeypatch):
+    run, _ = fake
+    monkeypatch.setenv("FAKE_DIAG", "1")
+    m, run_dir = run(_cfg(rounds_per_seed=2))
+    r = m["runs"][0]
+    assert m["complete"] and r["diagnostics_copy"] == "diagnostics_seed7101.jsonl"
+    assert (run_dir / r["diagnostics_copy"]).is_file() and r["rollout_log"].endswith(".jsonl")
+    assert not r["rollout_log"].endswith(".diag.jsonl")
+
+
+def test_cli_diagnose_dry_run_uses_the_wrapper(tmp_path, capsys):
+    assert evaluate.main([str(_write(tmp_path, _cfg())), "--dry-run", "--diagnose"]) == 0
+    out = capsys.readouterr().out
+    assert "scripts/team/diagnose_rollout.py" in out and "scripts/rollout.py" not in out
 
 
 def test_smoke_run_is_marked_and_uses_one_seed(fake):
