@@ -1,0 +1,2053 @@
+{
+ "batches": {
+  "collector_01": {
+   "dataset": "cutlery_teleop_collector01_20261216",
+   "episodes": [
+    {
+     "seconds": 26.42,
+     "order": "fork first",
+     "gripper_toggles": 5,
+     "grasps": 2,
+     "fork_lift_cm": 17.3,
+     "knife_lift_cm": 19.7,
+     "wrist_peak": 0.25,
+     "flick": false,
+     "first_grasp_s": 0.0,
+     "light": [
+      7903.997,
+      5008.818
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.080900192260742,
+      3.0525999069213867
+     ],
+     "start_knife": [
+      6.9903998374938965,
+      3.1530001163482666
+     ],
+     "episode": 0,
+     "accepted": false,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      2,
+      1
+     ],
+     "knife_cell": [
+      2,
+      1
+     ]
+    },
+    {
+     "seconds": 30.63,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 7.2,
+     "knife_lift_cm": 10.2,
+     "wrist_peak": 0.29,
+     "flick": false,
+     "first_grasp_s": 9.0,
+     "light": [
+      3415.874,
+      4351.322
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.027100086212158,
+      3.063199996948242
+     ],
+     "start_knife": [
+      6.945799827575684,
+      3.10509991645813
+     ],
+     "episode": 1,
+     "accepted": true,
+     "task": "place the pink object on the left and the orange object on the right of the plate.",
+     "fork_cell": [
+      0,
+      1
+     ],
+     "knife_cell": [
+      1,
+      0
+     ]
+    },
+    {
+     "seconds": 29.53,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 8.4,
+     "knife_lift_cm": 19.5,
+     "wrist_peak": 0.25,
+     "flick": false,
+     "first_grasp_s": 6.8,
+     "light": [
+      7903.997,
+      5008.818
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.080900192260742,
+      3.0525999069213867
+     ],
+     "start_knife": [
+      6.9903998374938965,
+      3.1530001163482666
+     ],
+     "episode": 2,
+     "accepted": true,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      2,
+      1
+     ],
+     "knife_cell": [
+      2,
+      1
+     ]
+    },
+    {
+     "seconds": 19.8,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 8.1,
+     "knife_lift_cm": 8.7,
+     "wrist_peak": 0.27,
+     "flick": false,
+     "first_grasp_s": 5.9,
+     "light": [
+      2820.63,
+      6387.6
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.0782999992370605,
+      3.0611000061035156
+     ],
+     "start_knife": [
+      6.992400169372559,
+      3.1401000022888184
+     ],
+     "episode": 3,
+     "accepted": false,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      2,
+      1
+     ],
+     "knife_cell": [
+      2,
+      1
+     ]
+    },
+    {
+     "seconds": 27.13,
+     "order": "fork first",
+     "gripper_toggles": 6,
+     "grasps": 3,
+     "fork_lift_cm": 9.9,
+     "knife_lift_cm": 8.6,
+     "wrist_peak": 4.46,
+     "flick": true,
+     "first_grasp_s": 6.2,
+     "light": [
+      4644.009,
+      6011.633
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.061299800872803,
+      3.0095999240875244
+     ],
+     "start_knife": [
+      6.955900192260742,
+      3.186800003051758
+     ],
+     "episode": 4,
+     "accepted": true,
+     "task": "place the pink object on the left and the orange object on the right of the plate.",
+     "fork_cell": [
+      1,
+      0
+     ],
+     "knife_cell": [
+      1,
+      2
+     ]
+    },
+    {
+     "seconds": 18.2,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 8.8,
+     "knife_lift_cm": 8.4,
+     "wrist_peak": 0.38,
+     "flick": false,
+     "first_grasp_s": 5.5,
+     "light": [
+      2820.63,
+      6387.6
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.0782999992370605,
+      3.0611000061035156
+     ],
+     "start_knife": [
+      6.992400169372559,
+      3.1401000022888184
+     ],
+     "episode": 5,
+     "accepted": false,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      2,
+      1
+     ],
+     "knife_cell": [
+      2,
+      1
+     ]
+    },
+    {
+     "seconds": 17.7,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 5.0,
+     "knife_lift_cm": 5.4,
+     "wrist_peak": 0.46,
+     "flick": false,
+     "first_grasp_s": 5.0,
+     "light": [
+      4644.009,
+      6011.633
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.061299800872803,
+      3.0095999240875244
+     ],
+     "start_knife": [
+      6.955900192260742,
+      3.186800003051758
+     ],
+     "episode": 6,
+     "accepted": false,
+     "task": "place the pink object on the left and the orange object on the right of the plate.",
+     "fork_cell": [
+      1,
+      0
+     ],
+     "knife_cell": [
+      1,
+      2
+     ]
+    },
+    {
+     "seconds": 28.72,
+     "order": "fork first",
+     "gripper_toggles": 5,
+     "grasps": 2,
+     "fork_lift_cm": 6.8,
+     "knife_lift_cm": 17.5,
+     "wrist_peak": 0.48,
+     "flick": false,
+     "first_grasp_s": 0.0,
+     "light": [
+      2804.463,
+      5104.354
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.09499979019165,
+      3.038800001144409
+     ],
+     "start_knife": [
+      6.907599925994873,
+      3.1624999046325684
+     ],
+     "episode": 7,
+     "accepted": true,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      2,
+      1
+     ],
+     "knife_cell": [
+      0,
+      1
+     ]
+    },
+    {
+     "seconds": 21.1,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 10.0,
+     "knife_lift_cm": 6.3,
+     "wrist_peak": 0.38,
+     "flick": false,
+     "first_grasp_s": 6.0,
+     "light": [
+      4172.774,
+      6440.633
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.093200206756592,
+      3.0732998847961426
+     ],
+     "start_knife": [
+      6.922800064086914,
+      3.109100103378296
+     ],
+     "episode": 8,
+     "accepted": false,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      2,
+      2
+     ],
+     "knife_cell": [
+      0,
+      0
+     ]
+    },
+    {
+     "seconds": 25.62,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 15.4,
+     "knife_lift_cm": 9.7,
+     "wrist_peak": 0.29,
+     "flick": false,
+     "first_grasp_s": 5.3,
+     "light": [
+      3415.874,
+      4351.322
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.027100086212158,
+      3.063199996948242
+     ],
+     "start_knife": [
+      6.945799827575684,
+      3.10509991645813
+     ],
+     "episode": 9,
+     "accepted": true,
+     "task": "place the pink object on the left and the orange object on the right of the plate.",
+     "fork_cell": [
+      0,
+      1
+     ],
+     "knife_cell": [
+      1,
+      0
+     ]
+    },
+    {
+     "seconds": 25.4,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 13.6,
+     "knife_lift_cm": 9.1,
+     "wrist_peak": 0.27,
+     "flick": false,
+     "first_grasp_s": 6.1,
+     "light": [
+      7903.997,
+      5008.818
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.080900192260742,
+      3.0525999069213867
+     ],
+     "start_knife": [
+      6.9903998374938965,
+      3.1530001163482666
+     ],
+     "episode": 10,
+     "accepted": true,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      2,
+      1
+     ],
+     "knife_cell": [
+      2,
+      1
+     ]
+    },
+    {
+     "seconds": 19.47,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 10.1,
+     "knife_lift_cm": 7.5,
+     "wrist_peak": 0.27,
+     "flick": false,
+     "first_grasp_s": 4.8,
+     "light": [
+      2820.63,
+      6387.6
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.0782999992370605,
+      3.0611000061035156
+     ],
+     "start_knife": [
+      6.992400169372559,
+      3.1401000022888184
+     ],
+     "episode": 11,
+     "accepted": false,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      2,
+      1
+     ],
+     "knife_cell": [
+      2,
+      1
+     ]
+    },
+    {
+     "seconds": 21.58,
+     "order": "fork first",
+     "gripper_toggles": 6,
+     "grasps": 3,
+     "fork_lift_cm": 7.2,
+     "knife_lift_cm": 6.3,
+     "wrist_peak": 2.27,
+     "flick": true,
+     "first_grasp_s": 4.5,
+     "light": [
+      4644.009,
+      6011.633
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.061299800872803,
+      3.0095999240875244
+     ],
+     "start_knife": [
+      6.955900192260742,
+      3.186800003051758
+     ],
+     "episode": 12,
+     "accepted": false,
+     "task": "place the pink object on the left and the orange object on the right of the plate.",
+     "fork_cell": [
+      1,
+      0
+     ],
+     "knife_cell": [
+      1,
+      2
+     ]
+    },
+    {
+     "seconds": 24.05,
+     "order": "fork first",
+     "gripper_toggles": 6,
+     "grasps": 3,
+     "fork_lift_cm": 8.2,
+     "knife_lift_cm": 9.9,
+     "wrist_peak": 0.23,
+     "flick": false,
+     "first_grasp_s": 6.4,
+     "light": [
+      3415.874,
+      4351.322
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.027100086212158,
+      3.063199996948242
+     ],
+     "start_knife": [
+      6.945799827575684,
+      3.10509991645813
+     ],
+     "episode": 13,
+     "accepted": false,
+     "task": "place the pink object on the left and the orange object on the right of the plate.",
+     "fork_cell": [
+      0,
+      1
+     ],
+     "knife_cell": [
+      1,
+      0
+     ]
+    },
+    {
+     "seconds": 27.22,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 21.8,
+     "knife_lift_cm": 18.9,
+     "wrist_peak": 0.28,
+     "flick": false,
+     "first_grasp_s": 6.2,
+     "light": [
+      7903.997,
+      5008.818
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.080900192260742,
+      3.0525999069213867
+     ],
+     "start_knife": [
+      6.9903998374938965,
+      3.1530001163482666
+     ],
+     "episode": 14,
+     "accepted": true,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      2,
+      1
+     ],
+     "knife_cell": [
+      2,
+      1
+     ]
+    },
+    {
+     "seconds": 19.25,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 7.4,
+     "knife_lift_cm": 9.1,
+     "wrist_peak": 0.26,
+     "flick": false,
+     "first_grasp_s": 5.7,
+     "light": [
+      3415.874,
+      4351.322
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.027100086212158,
+      3.063199996948242
+     ],
+     "start_knife": [
+      6.945799827575684,
+      3.10509991645813
+     ],
+     "episode": 15,
+     "accepted": true,
+     "task": "place the pink object on the left and the orange object on the right of the plate.",
+     "fork_cell": [
+      0,
+      1
+     ],
+     "knife_cell": [
+      1,
+      0
+     ]
+    },
+    {
+     "seconds": 27.25,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 18.2,
+     "knife_lift_cm": 5.4,
+     "wrist_peak": 4.58,
+     "flick": true,
+     "first_grasp_s": 5.0,
+     "light": [
+      2820.63,
+      6387.6
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.0782999992370605,
+      3.0611000061035156
+     ],
+     "start_knife": [
+      6.992400169372559,
+      3.1401000022888184
+     ],
+     "episode": 16,
+     "accepted": true,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      2,
+      1
+     ],
+     "knife_cell": [
+      2,
+      1
+     ]
+    },
+    {
+     "seconds": 24.23,
+     "order": "fork first",
+     "gripper_toggles": 6,
+     "grasps": 3,
+     "fork_lift_cm": 7.2,
+     "knife_lift_cm": 7.4,
+     "wrist_peak": 0.27,
+     "flick": false,
+     "first_grasp_s": 7.0,
+     "light": [
+      3415.874,
+      4351.322
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.027100086212158,
+      3.063199996948242
+     ],
+     "start_knife": [
+      6.945799827575684,
+      3.10509991645813
+     ],
+     "episode": 17,
+     "accepted": true,
+     "task": "place the pink object on the left and the orange object on the right of the plate.",
+     "fork_cell": [
+      0,
+      1
+     ],
+     "knife_cell": [
+      1,
+      0
+     ]
+    },
+    {
+     "seconds": 23.92,
+     "order": "fork first",
+     "gripper_toggles": 10,
+     "grasps": 5,
+     "fork_lift_cm": 6.0,
+     "knife_lift_cm": 8.2,
+     "wrist_peak": 0.25,
+     "flick": false,
+     "first_grasp_s": 5.3,
+     "light": [
+      7903.997,
+      5008.818
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.080900192260742,
+      3.0525999069213867
+     ],
+     "start_knife": [
+      6.9903998374938965,
+      3.1530001163482666
+     ],
+     "episode": 18,
+     "accepted": true,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      2,
+      1
+     ],
+     "knife_cell": [
+      2,
+      1
+     ]
+    }
+   ]
+  },
+  "collector_02": {
+   "dataset": "cutlery_teleop_collector02_20261218",
+   "episodes": [
+    {
+     "seconds": 16.13,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 10.4,
+     "knife_lift_cm": 12.6,
+     "wrist_peak": 0.29,
+     "flick": false,
+     "first_grasp_s": 4.8,
+     "light": [
+      2923.403,
+      4551.827
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.098899841308594,
+      3.018399953842163
+     ],
+     "start_knife": [
+      6.914899826049805,
+      3.1280999183654785
+     ],
+     "episode": 0,
+     "accepted": true,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      2,
+      0
+     ],
+     "knife_cell": [
+      0,
+      0
+     ]
+    },
+    {
+     "seconds": 18.05,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 13.9,
+     "knife_lift_cm": 11.7,
+     "wrist_peak": 0.24,
+     "flick": false,
+     "first_grasp_s": 5.1,
+     "light": [
+      3773.012,
+      4642.996
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.035399913787842,
+      3.080199956893921
+     ],
+     "start_knife": [
+      6.93149995803833,
+      3.1761999130249023
+     ],
+     "episode": 1,
+     "accepted": true,
+     "task": "place the pink object on the left and the orange object on the right of the plate.",
+     "fork_cell": [
+      1,
+      2
+     ],
+     "knife_cell": [
+      0,
+      2
+     ]
+    },
+    {
+     "seconds": 15.92,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 7.2,
+     "knife_lift_cm": 10.2,
+     "wrist_peak": 0.3,
+     "flick": false,
+     "first_grasp_s": 4.5,
+     "light": [
+      3413.727,
+      3348.841
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.069399833679199,
+      3.093100070953369
+     ],
+     "start_knife": [
+      6.976500034332275,
+      3.1301000118255615
+     ],
+     "episode": 2,
+     "accepted": true,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      2,
+      2
+     ],
+     "knife_cell": [
+      2,
+      0
+     ]
+    },
+    {
+     "seconds": 15.25,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 7.1,
+     "knife_lift_cm": 7.0,
+     "wrist_peak": 0.3,
+     "flick": false,
+     "first_grasp_s": 4.7,
+     "light": [
+      4208.931,
+      4105.101
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.088099956512451,
+      3.071899890899658
+     ],
+     "start_knife": [
+      6.929500102996826,
+      3.1080000400543213
+     ],
+     "episode": 3,
+     "accepted": true,
+     "task": "place the pink object on the left and the orange object on the right of the plate.",
+     "fork_cell": [
+      2,
+      2
+     ],
+     "knife_cell": [
+      0,
+      0
+     ]
+    },
+    {
+     "seconds": 15.48,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 8.8,
+     "knife_lift_cm": 7.7,
+     "wrist_peak": 0.28,
+     "flick": false,
+     "first_grasp_s": 4.0,
+     "light": [
+      4672.677,
+      4012.3
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.01669979095459,
+      3.0174999237060547
+     ],
+     "start_knife": [
+      6.973999977111816,
+      3.145699977874756
+     ],
+     "episode": 4,
+     "accepted": true,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      0,
+      0
+     ],
+     "knife_cell": [
+      2,
+      1
+     ]
+    },
+    {
+     "seconds": 15.53,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 9.0,
+     "knife_lift_cm": 6.5,
+     "wrist_peak": 0.28,
+     "flick": false,
+     "first_grasp_s": 4.3,
+     "light": [
+      3773.012,
+      4642.996
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.035399913787842,
+      3.080199956893921
+     ],
+     "start_knife": [
+      6.93149995803833,
+      3.1761999130249023
+     ],
+     "episode": 5,
+     "accepted": true,
+     "task": "place the pink object on the left and the orange object on the right of the plate.",
+     "fork_cell": [
+      1,
+      2
+     ],
+     "knife_cell": [
+      0,
+      2
+     ]
+    },
+    {
+     "seconds": 15.87,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 11.5,
+     "knife_lift_cm": 7.7,
+     "wrist_peak": 0.28,
+     "flick": false,
+     "first_grasp_s": 4.4,
+     "light": [
+      5862.411,
+      3719.573
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.079100131988525,
+      3.025399923324585
+     ],
+     "start_knife": [
+      6.940000057220459,
+      3.125499963760376
+     ],
+     "episode": 6,
+     "accepted": true,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      2,
+      0
+     ],
+     "knife_cell": [
+      1,
+      0
+     ]
+    },
+    {
+     "seconds": 13.88,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 7.9,
+     "knife_lift_cm": 4.9,
+     "wrist_peak": 0.3,
+     "flick": false,
+     "first_grasp_s": 3.8,
+     "light": [
+      4208.931,
+      4105.101
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.088099956512451,
+      3.071899890899658
+     ],
+     "start_knife": [
+      6.929500102996826,
+      3.1080000400543213
+     ],
+     "episode": 7,
+     "accepted": true,
+     "task": "place the pink object on the left and the orange object on the right of the plate.",
+     "fork_cell": [
+      2,
+      2
+     ],
+     "knife_cell": [
+      0,
+      0
+     ]
+    },
+    {
+     "seconds": 15.1,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 10.1,
+     "knife_lift_cm": 10.8,
+     "wrist_peak": 0.47,
+     "flick": false,
+     "first_grasp_s": 4.2,
+     "light": [
+      3016.265,
+      3067.49
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.045199871063232,
+      3.078700065612793
+     ],
+     "start_knife": [
+      6.986800193786621,
+      3.146199941635132
+     ],
+     "episode": 8,
+     "accepted": true,
+     "task": "place the pink object on the left and the orange object on the right of the plate.",
+     "fork_cell": [
+      1,
+      2
+     ],
+     "knife_cell": [
+      2,
+      1
+     ]
+    },
+    {
+     "seconds": 14.48,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 10.0,
+     "knife_lift_cm": 9.0,
+     "wrist_peak": 0.26,
+     "flick": false,
+     "first_grasp_s": 4.1,
+     "light": [
+      4672.677,
+      4012.3
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.01669979095459,
+      3.0174999237060547
+     ],
+     "start_knife": [
+      6.973999977111816,
+      3.145699977874756
+     ],
+     "episode": 9,
+     "accepted": true,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      0,
+      0
+     ],
+     "knife_cell": [
+      2,
+      1
+     ]
+    }
+   ]
+  },
+  "collector_03": {
+   "dataset": "cutlery_teleop_collector03_20261218",
+   "episodes": [
+    {
+     "seconds": 21.32,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 8.4,
+     "knife_lift_cm": 11.1,
+     "wrist_peak": 0.3,
+     "flick": false,
+     "first_grasp_s": 5.4,
+     "light": [
+      5692.043,
+      3144.0
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.087800025939941,
+      3.089900016784668
+     ],
+     "start_knife": [
+      6.948400020599365,
+      3.1844000816345215
+     ],
+     "episode": 0,
+     "accepted": true,
+     "task": "place the pink object on the left and the orange object on the right of the plate.",
+     "fork_cell": [
+      2,
+      2
+     ],
+     "knife_cell": [
+      1,
+      2
+     ]
+    },
+    {
+     "seconds": 20.22,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 7.6,
+     "knife_lift_cm": 7.5,
+     "wrist_peak": 0.27,
+     "flick": false,
+     "first_grasp_s": 4.5,
+     "light": [
+      4941.893,
+      5114.953
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.071000099182129,
+      3.0527000427246094
+     ],
+     "start_knife": [
+      6.934599876403809,
+      3.146199941635132
+     ],
+     "episode": 1,
+     "accepted": true,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      2,
+      1
+     ],
+     "knife_cell": [
+      1,
+      1
+     ]
+    },
+    {
+     "seconds": 23.13,
+     "order": "fork first",
+     "gripper_toggles": 6,
+     "grasps": 3,
+     "fork_lift_cm": 7.6,
+     "knife_lift_cm": 10.2,
+     "wrist_peak": 0.28,
+     "flick": false,
+     "first_grasp_s": 4.9,
+     "light": [
+      2865.734,
+      5857.2
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.061800003051758,
+      3.0896999835968018
+     ],
+     "start_knife": [
+      6.982999801635742,
+      3.169300079345703
+     ],
+     "episode": 2,
+     "accepted": true,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      1,
+      2
+     ],
+     "knife_cell": [
+      2,
+      2
+     ]
+    },
+    {
+     "seconds": 25.72,
+     "order": "fork first",
+     "gripper_toggles": 8,
+     "grasps": 4,
+     "fork_lift_cm": 6.5,
+     "knife_lift_cm": 9.2,
+     "wrist_peak": 0.28,
+     "flick": false,
+     "first_grasp_s": 3.9,
+     "light": [
+      7946.014,
+      3069.129
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.071199893951416,
+      3.019700050354004
+     ],
+     "start_knife": [
+      6.950399875640869,
+      3.191800117492676
+     ],
+     "episode": 3,
+     "accepted": true,
+     "task": "place the pink object on the left and the orange object on the right of the plate.",
+     "fork_cell": [
+      2,
+      0
+     ],
+     "knife_cell": [
+      1,
+      2
+     ]
+    },
+    {
+     "seconds": 16.03,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 9.1,
+     "knife_lift_cm": 8.6,
+     "wrist_peak": 0.27,
+     "flick": false,
+     "first_grasp_s": 4.2,
+     "light": [
+      5692.043,
+      3144.0
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.087800025939941,
+      3.089900016784668
+     ],
+     "start_knife": [
+      6.948400020599365,
+      3.1844000816345215
+     ],
+     "episode": 4,
+     "accepted": true,
+     "task": "place the pink object on the left and the orange object on the right of the plate.",
+     "fork_cell": [
+      2,
+      2
+     ],
+     "knife_cell": [
+      1,
+      2
+     ]
+    },
+    {
+     "seconds": 17.23,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 8.3,
+     "knife_lift_cm": 9.0,
+     "wrist_peak": 0.27,
+     "flick": false,
+     "first_grasp_s": 3.9,
+     "light": [
+      6425.621,
+      3555.091
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.092299938201904,
+      3.0557000637054443
+     ],
+     "start_knife": [
+      6.941100120544434,
+      3.1359000205993652
+     ],
+     "episode": 5,
+     "accepted": true,
+     "task": "place the pink object on the left and the orange object on the right of the plate.",
+     "fork_cell": [
+      2,
+      1
+     ],
+     "knife_cell": [
+      1,
+      1
+     ]
+    },
+    {
+     "seconds": 14.4,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 8.9,
+     "knife_lift_cm": 9.2,
+     "wrist_peak": 0.27,
+     "flick": false,
+     "first_grasp_s": 3.9,
+     "light": [
+      2885.406,
+      5286.491
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.065000057220459,
+      3.0341999530792236
+     ],
+     "start_knife": [
+      6.994500160217285,
+      3.100399971008301
+     ],
+     "episode": 6,
+     "accepted": true,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      1,
+      1
+     ],
+     "knife_cell": [
+      2,
+      0
+     ]
+    },
+    {
+     "seconds": 18.68,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 7.2,
+     "knife_lift_cm": 9.0,
+     "wrist_peak": 0.23,
+     "flick": false,
+     "first_grasp_s": 3.9,
+     "light": [
+      6594.637,
+      6220.394
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.004300117492676,
+      3.0771000385284424
+     ],
+     "start_knife": [
+      6.942500114440918,
+      3.195499897003174
+     ],
+     "episode": 7,
+     "accepted": true,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      0,
+      2
+     ],
+     "knife_cell": [
+      1,
+      2
+     ]
+    },
+    {
+     "seconds": 14.33,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 7.4,
+     "knife_lift_cm": 11.6,
+     "wrist_peak": 0.31,
+     "flick": false,
+     "first_grasp_s": 3.7,
+     "light": [
+      4300.521,
+      5139.342
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.067800045013428,
+      3.0683000087738037
+     ],
+     "start_knife": [
+      6.956699848175049,
+      3.148699998855591
+     ],
+     "episode": 8,
+     "accepted": true,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      2,
+      2
+     ],
+     "knife_cell": [
+      1,
+      1
+     ]
+    },
+    {
+     "seconds": 16.37,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 8.5,
+     "knife_lift_cm": 12.1,
+     "wrist_peak": 0.28,
+     "flick": false,
+     "first_grasp_s": 3.7,
+     "light": [
+      3066.917,
+      3628.398
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.056700229644775,
+      3.085099935531616
+     ],
+     "start_knife": [
+      6.979400157928467,
+      3.1800999641418457
+     ],
+     "episode": 9,
+     "accepted": true,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      1,
+      2
+     ],
+     "knife_cell": [
+      2,
+      2
+     ]
+    },
+    {
+     "seconds": 15.12,
+     "order": "fork first",
+     "gripper_toggles": 4,
+     "grasps": 2,
+     "fork_lift_cm": 9.2,
+     "knife_lift_cm": 9.8,
+     "wrist_peak": 0.27,
+     "flick": false,
+     "first_grasp_s": 3.7,
+     "light": [
+      4836.087,
+      5562.898
+     ],
+     "fork_color": [
+      1.87,
+      0.4,
+      1.88
+     ],
+     "knife_color": [
+      2.0,
+      0.4,
+      0.0
+     ],
+     "start_fork": [
+      7.0457000732421875,
+      3.0355000495910645
+     ],
+     "start_knife": [
+      6.9745001792907715,
+      3.1059999465942383
+     ],
+     "episode": 10,
+     "accepted": true,
+     "task": "place the fork on the left and the knife on the right of the plate.",
+     "fork_cell": [
+      1,
+      1
+     ],
+     "knife_cell": [
+      2,
+      0
+     ]
+    }
+   ]
+  }
+ },
+ "scripted_reference": [
+  {
+   "episode": 0,
+   "seconds": 24.08,
+   "order": "knife first",
+   "gripper_toggles": 4,
+   "grasps": 2,
+   "fork_lift_cm": 25.9,
+   "knife_lift_cm": 26.3,
+   "wrist_peak": 0.51,
+   "flick": false,
+   "first_grasp_s": 5.1,
+   "light": [
+    6665.66,
+    6457.558
+   ],
+   "fork_color": [
+    1.87,
+    0.4,
+    1.88
+   ],
+   "knife_color": [
+    2.0,
+    0.4,
+    0.0
+   ],
+   "start_fork": [
+    7.05709981918335,
+    3.0915000438690186
+   ],
+   "start_knife": [
+    6.961900234222412,
+    3.197200059890747
+   ]
+  },
+  {
+   "episode": 1,
+   "seconds": 24.08,
+   "order": "knife first",
+   "gripper_toggles": 4,
+   "grasps": 2,
+   "fork_lift_cm": 26.0,
+   "knife_lift_cm": 26.4,
+   "wrist_peak": 0.41,
+   "flick": false,
+   "first_grasp_s": 5.1,
+   "light": [
+    2999.156,
+    6453.874
+   ],
+   "fork_color": [
+    1.87,
+    0.4,
+    1.88
+   ],
+   "knife_color": [
+    2.0,
+    0.4,
+    0.0
+   ],
+   "start_fork": [
+    7.048699855804443,
+    3.080699920654297
+   ],
+   "start_knife": [
+    6.923399925231934,
+    3.193000078201294
+   ]
+  },
+  {
+   "episode": 2,
+   "seconds": 24.08,
+   "order": "knife first",
+   "gripper_toggles": 4,
+   "grasps": 2,
+   "fork_lift_cm": 27.5,
+   "knife_lift_cm": 26.7,
+   "wrist_peak": 0.24,
+   "flick": false,
+   "first_grasp_s": 5.1,
+   "light": [
+    5063.889,
+    3872.917
+   ],
+   "fork_color": [
+    1.87,
+    0.4,
+    1.88
+   ],
+   "knife_color": [
+    2.0,
+    0.4,
+    0.0
+   ],
+   "start_fork": [
+    7.088099956512451,
+    3.0083999633789062
+   ],
+   "start_knife": [
+    6.9197998046875,
+    3.1733999252319336
+   ]
+  },
+  {
+   "episode": 3,
+   "seconds": 24.08,
+   "order": "knife first",
+   "gripper_toggles": 4,
+   "grasps": 2,
+   "fork_lift_cm": 26.2,
+   "knife_lift_cm": 26.2,
+   "wrist_peak": 0.47,
+   "flick": false,
+   "first_grasp_s": 5.1,
+   "light": [
+    3103.403,
+    6291.393
+   ],
+   "fork_color": [
+    1.87,
+    0.4,
+    1.88
+   ],
+   "knife_color": [
+    2.0,
+    0.4,
+    0.0
+   ],
+   "start_fork": [
+    7.028200149536133,
+    3.058500051498413
+   ],
+   "start_knife": [
+    6.904900074005127,
+    3.1940999031066895
+   ]
+  },
+  {
+   "episode": 4,
+   "seconds": 24.08,
+   "order": "knife first",
+   "gripper_toggles": 4,
+   "grasps": 2,
+   "fork_lift_cm": 24.9,
+   "knife_lift_cm": 26.5,
+   "wrist_peak": 0.64,
+   "flick": false,
+   "first_grasp_s": 5.1,
+   "light": [
+    6768.327,
+    3818.116
+   ],
+   "fork_color": [
+    1.87,
+    0.4,
+    1.88
+   ],
+   "knife_color": [
+    2.0,
+    0.4,
+    0.0
+   ],
+   "start_fork": [
+    7.082699775695801,
+    3.0785000324249268
+   ],
+   "start_knife": [
+    6.90749979019165,
+    3.1858999729156494
+   ]
+  },
+  {
+   "episode": 5,
+   "seconds": 24.08,
+   "order": "knife first",
+   "gripper_toggles": 4,
+   "grasps": 2,
+   "fork_lift_cm": 26.6,
+   "knife_lift_cm": 26.5,
+   "wrist_peak": 0.52,
+   "flick": false,
+   "first_grasp_s": 5.1,
+   "light": [
+    7787.034,
+    5720.3
+   ],
+   "fork_color": [
+    1.87,
+    0.4,
+    1.88
+   ],
+   "knife_color": [
+    2.0,
+    0.4,
+    0.0
+   ],
+   "start_fork": [
+    7.0696001052856445,
+    3.040600061416626
+   ],
+   "start_knife": [
+    6.943299770355225,
+    3.1870999336242676
+   ]
+  },
+  {
+   "episode": 6,
+   "seconds": 24.08,
+   "order": "knife first",
+   "gripper_toggles": 4,
+   "grasps": 2,
+   "fork_lift_cm": 25.8,
+   "knife_lift_cm": 26.9,
+   "wrist_peak": 0.52,
+   "flick": false,
+   "first_grasp_s": 5.1,
+   "light": [
+    6552.124,
+    3542.953
+   ],
+   "fork_color": [
+    1.87,
+    0.4,
+    1.88
+   ],
+   "knife_color": [
+    2.0,
+    0.4,
+    0.0
+   ],
+   "start_fork": [
+    7.054900169372559,
+    3.099100112915039
+   ],
+   "start_knife": [
+    6.977399826049805,
+    3.1774001121520996
+   ]
+  },
+  {
+   "episode": 7,
+   "seconds": 24.08,
+   "order": "knife first",
+   "gripper_toggles": 4,
+   "grasps": 2,
+   "fork_lift_cm": 26.7,
+   "knife_lift_cm": 26.2,
+   "wrist_peak": 0.66,
+   "flick": false,
+   "first_grasp_s": 5.1,
+   "light": [
+    3191.492,
+    6459.247
+   ],
+   "fork_color": [
+    1.87,
+    0.4,
+    1.88
+   ],
+   "knife_color": [
+    2.0,
+    0.4,
+    0.0
+   ],
+   "start_fork": [
+    7.068999767303467,
+    3.0362000465393066
+   ],
+   "start_knife": [
+    6.974800109863281,
+    3.1965999603271484
+   ]
+  }
+ ]
+}
