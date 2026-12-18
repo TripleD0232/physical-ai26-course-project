@@ -34,6 +34,7 @@ Do not combine v1 or v2 with each other or with `_p1` / `_p2`: they already cont
 | `cutlery_teleop_collector01_20261216` | teleop, collector_01 (keyboard) | 19 | `b717d61200e2ff22d44c98e82f9bfb3d7fc158ab` | Source of v3, **exclude 0, 3, 4, 5, 6, 8, 11, 12, 13, 16** (QA fails or wrist flick). 9 usable, 3 distinct start scenes. Trimmed before upload (below). |
 | `cutlery_teleop_collector02_20261218` | teleop, collector_02 (keyboard) | 10 | `f3a4f04740e85e16653dd8786a903b21f24aba52` | Source of v3. 10 usable. Trimmed before upload (below). |
 | `cutlery_teleop_collector03_20261218` | teleop, collector_03 (keyboard) | 11 | `271025d90983beabcb39c6ddec8fd9ba028fb8dd` | Source of v3. 11 usable. Trimmed before upload (below). |
+| `cutlery_teleop_collector04_20261217` | teleop, collector_04 (keyboard, yrzheng0419) | 10 | `0462ce85a79d4306a7a2c75d4866b47273d42d69` | Source of v3, **exclude 3** (wrist flick, 3.2 rad/s; QA passes 10/10). Uploaded whole. Episode 1 is knife first; episode 4 re-grasps. |
 | `pilot_fixcheck_original_s4001` | pilot (reach-fix check) | 12 | `72b76dd7869717035baf1e8316e2e41b07b22a6a` | Held-out check only; never train on it. |
 
 ### `cutlery_baseline_train_v2`: the baseline training set
@@ -79,7 +80,6 @@ Not ready for training until they have a row in the catalog above. The data owne
 
 | Destination (`pai26NTUteam1/…`) | What | Owner | Seed | Status |
 |---|---|---|---|---|
-| `cutlery_teleop_collector04_<date>` | 10 keyboard teleop demos | yrzheng0419 (collector_04) | 64001 | assigned |
 | `cutlery_teleop_collector05_<date>` | 10 keyboard teleop demos | lannight93816 (collector_05) | 65001 | assigned |
 | `cutlery_teleop_collector06_<date>` | 10 keyboard teleop demos | derickkeat (collector_06) | 66001 | after a working simulator |
 | `pilot_sequence_variation_20261217` | sequence-variant pilot clips for review | lannight93816 | 6001, 6002 | assigned |

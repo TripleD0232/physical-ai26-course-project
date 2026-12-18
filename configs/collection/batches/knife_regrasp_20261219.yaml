@@ -1,0 +1,19 @@
+# Feedback round 1 (#26 request 1): scripted knife miss and re-grasp (knife_regrasp, PR #37), standard starts.
+# Settings proposed by derickkeat on #26 and approved by the data owner 2026-12-19: target 50 saves for 30-50 usable
+# recoveries; the developer pilot passed 6/6. Rejected episodes stay in the raw batch and are excluded at build time.
+name: knife_regrasp_20261219
+status: approved
+assignment: "#26"
+task: HCIS-CutleryArrangement-SingleArm-v0
+collector: collector_06
+policy: knife_regrasp
+parameters: {}
+sampling:
+  distribution: standard
+  targets: []
+seeds: [56001]
+success_target: 50
+attempt_cap: 72
+minutes_cap: 180
+accept_on: both
+destination: pai26NTUteam1/cutlery_knife_regrasp_20261219

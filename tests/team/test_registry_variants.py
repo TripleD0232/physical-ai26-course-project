@@ -76,6 +76,16 @@ def test_grasp_variation_is_registered_for_the_piloted_setting_only():
             sel.validate_selection(sel.CUTLERY_TASK, "grasp_variation", bad)
 
 
+def test_knife_regrasp_is_registered_without_parameters():
+    entry = sel.SCRIPTED_POLICIES["knife_regrasp"]
+    assert entry.factory == "simulator.datagen.state_machine.variants.grasp_variation:KnifeRegraspStateMachine"
+    assert entry.tasks == (sel.CUTLERY_TASK,) and entry.counts_as_method and not entry.params
+    s = sel.validate_selection(sel.CUTLERY_TASK, "knife_regrasp", {})
+    assert s.registered and s.counts_as_method and s.params == {}
+    with pytest.raises(sel.SelectionError):
+        sel.validate_selection(sel.CUTLERY_TASK, "knife_regrasp", {"local_handle_offset_m": 0.0})
+
+
 def test_every_pending_variant_is_registered():
     import ast
 
