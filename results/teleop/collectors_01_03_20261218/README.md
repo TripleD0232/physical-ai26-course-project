@@ -20,7 +20,7 @@ Files here: `teleop_analysis.py` (the analysis; general shell), `teleop_analysis
 - **Can we train on it now?** Not yet. The format is identical to the scripted training data (same features, 60 fps, LeRobot v3.0, AV1 video), so no conversion is needed. Three steps remain before training (section 6):
   1. Upload each batch privately, with its owner's OK, and pin a revision.
   2. Add a build config that includes the batches and their exclude lists.
-  3. Get a team decision on mixing teleop into v3 or v4.
+  3. Include them in v3, as the coordinator's round-1 decision (#26) already provides, and measure them with a no-teleop ablation from the same build (`TRAINING_AND_EVALUATION_PLAN.md`).
 - **Does it add diversity?** Yes, mostly in *behaviour*, not in the start distribution. Compared with the scripted batches, the teleop episodes differ in:
   - **Order:** fork first in every episode (30/30).
   - **Length:** 13.9–30.6 s instead of a constant 24.1 s.
@@ -167,7 +167,7 @@ The scripted reference is `pai_pilot/grasp_knife_025_s7003`: 8 episodes of the g
        revision: <after upload>
        episodes: 11
    ```
-3. **Decide v3 or v4.** v3 is due 12/19 18:00 and is already defined by feedback round 1. Adding teleop to it changes what a v3 result means, so a separate v3 + teleop build keeps the comparison clean.
+3. **Put them in v3.** The round-1 decision on #26 lists the teleop demos as part of v3 (due 12/19 18:00). *Correction, 2026-12-18 evening: an earlier version of this file recommended a separate build; that conflicted with the #26 decision.* The teleop effect is measured instead by training v3 with and without its teleop episodes, using an episode list on the same build (`TRAINING_AND_EVALUATION_PLAN.md`, section 3.3).
 4. **Train elsewhere.** The recording machine can't train on its GPU as installed. `make install-gen` installs torch 2.7.0+cu126, which has no sm_120 kernels for the RTX 50-series. Train where the team already does (GlowsAI), or install a cu128 torch in `.venv` first.
 
 ## 7. Expected effect and how to measure it
@@ -178,7 +178,7 @@ The scripted reference is `pai_pilot/grasp_knife_025_s7003`: 8 episodes of the g
   2. Some robustness to timing and carry-height variation in closed loop.
   3. A small amount of recovery behaviour.
 - **Possible harms:**
-  - Human demos are slower to start and include pauses, where the action stays constant for many frames. This can teach hesitation.
+  - ~~Human pauses can teach hesitation.~~ *Measured after this was written:* teleop episodes have fewer idle frames than the scripted ones (median 0–7% per batch against 14%), and the first move comes within 0.8 s. Pauses are not a real risk.
   - Mixing two action styles can blur ACT's single-mode prediction. Diffusion handles multiple modes better.
   - Fork-first teleop alongside knife-first scripted data doubles the task's modes.
 - **How to measure:** train v3 and v3 + teleop with identical settings, then evaluate both on development seed 7101 (50 episodes) with `evaluate.py --diagnose`. Compare them with `analyze.py`, which runs a paired McNemar test:
