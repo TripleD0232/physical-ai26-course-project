@@ -131,6 +131,20 @@ SCRIPTED_POLICIES: dict[str, PolicyEntry] = {
         },
         description="Trajectory variant: the team baseline with a per-episode carry-height offset after the grasp.",
     ),
+    # Registered 2026-12-18 after review of PR #16 (Issue #7): only the piloted setting (knife, +25 mm along the
+    # handle; 15/16 paired successes vs 15/16 original, 15/15 QA). Fork / both / other offsets need their own pilot.
+    "grasp_variation": PolicyEntry(
+        factory=f"{VARIANTS_PACKAGE}.grasp_variation:GraspVariationStateMachine",
+        tasks=(CUTLERY_TASK,),
+        params={
+            "utensil": ParamSpec(str, default="knife", choices=("knife",), help="Utensil whose grasp point moves."),
+            "local_handle_offset_m": ParamSpec(
+                float, default=0.025, low=0.025, high=0.025, unit=" m",
+                help="Grasp shift along the handle, toward the handle end (piloted value only).",
+            ),
+        },
+        description="Grasp variant: the team baseline grasping the knife 25 mm further along its handle.",
+    ),
     # Registered 2026-12-18 by the data owner for feedback round 1 (Issue #26 request 2, decision on #26).
     "knife_placed_start": PolicyEntry(
         factory=f"{VARIANTS_PACKAGE}.knife_placed_start:KnifePlacedStartStateMachine",

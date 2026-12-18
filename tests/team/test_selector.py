@@ -109,7 +109,7 @@ def test_selector_example_only_delegates_to_the_original():
     [
         ("bogus_policy", None, "unknown scripted policy 'bogus_policy'"),
         ("Bad-Name", None, "invalid scripted policy name"),
-        ("grasp_variation", None, "unknown scripted policy"),  # pending until registered
+        ("not_registered_policy", None, "unknown scripted policy"),
         ("selector_example", '{"x": 1}', "does not accept"),
         ("selector_example", "not json", "not valid JSON"),
         ("selector_example", "[1, 2]", "must be a JSON object"),
@@ -257,7 +257,7 @@ def test_episode_rng_is_reproducible_private_and_per_episode():
     a, b = draws(5, "trajectory_variation", 3), draws(5, "trajectory_variation", 3)
     assert a == b
     assert a[0] != a[1] != a[2]
-    assert draws(5, "grasp_variation", 1)[0] != a[0]
+    assert draws(5, "sequence_variation", 1)[0] != a[0]
     assert draws(6, "trajectory_variation", 1)[0] != a[0]
     assert torch.equal(torch.get_rng_state(), before), "EpisodeRng must not touch the global generator"
     assert episode_seed(None, "x", 0) == episode_seed(0, "x", 0)

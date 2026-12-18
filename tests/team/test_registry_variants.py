@@ -62,3 +62,24 @@ def test_trajectory_variation_accepts_the_full_range():
         sel.CUTLERY_TASK, "trajectory_variation", {"lift_offset_low_m": -0.05, "lift_offset_high_m": 0.03}
     )
     assert s.registered and s.counts_as_method
+
+
+def test_grasp_variation_is_registered_for_the_piloted_setting_only():
+    entry = sel.SCRIPTED_POLICIES["grasp_variation"]
+    assert entry.factory == "simulator.datagen.state_machine.variants.grasp_variation:GraspVariationStateMachine"
+    assert entry.tasks == (sel.CUTLERY_TASK,) and entry.counts_as_method
+    assert entry.params["utensil"].choices == ("knife",)
+    spec = entry.params["local_handle_offset_m"]
+    assert (spec.low, spec.high, spec.default) == (0.025, 0.025, 0.025)
+    for bad in ({"utensil": "fork"}, {"utensil": "both"}, {"local_handle_offset_m": 0.0}):
+        with pytest.raises(sel.SelectionError):
+            sel.validate_selection(sel.CUTLERY_TASK, "grasp_variation", bad)
+
+
+def test_every_pending_variant_is_registered():
+    import ast
+
+    src = (Path(__file__).resolve().parents[2] / "scripts" / "team" / "collection_config.py").read_text()
+    pending = next(ast.literal_eval(n.value) for n in ast.parse(src).body
+                   if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "PENDING_POLICIES")
+    assert set(pending) <= set(sel.SCRIPTED_POLICIES)
