@@ -1,0 +1,17 @@
+ store: uv run python scripts/store.py compare --store stores/<repo_name> --spec <your spec>.ttl --rollout-log outputs/rollout/20261219-053144.jsonl
+2026-12-19T05:31:35Z [131,068ms] [Warning] [omni.hydra] Mesh '/World/envs/env_0/Scene/diningtable/Meshes/dining_table_0000/mesh_0002/SM_Clutter_0073_Part_0000' has corrupted data in primvar 'displayOpacity': buffer size 1 doesn't match expected size 84 in faceVarying primvars
+2026-12-19T05:31:35Z [131,068ms] [Warning] [omni.hydra] Mesh '/World/envs/env_0/Scene/diningtable/Meshes/dining_table_0000/mesh_0002/SM_Clutter_0073_Part_0000' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 84 in faceVarying primvars
+2026-12-19T05:31:35Z [131,068ms] [Warning] [omni.hydra] Mesh '/World/envs/env_0/Scene/diningtable/Meshes/dining_table_0000/mesh_0001/SM_Clutter_0072_Part_0000' has corrupted data in primvar 'displayOpacity': buffer size 1 doesn't match expected size 84 in faceVarying primvars
+2026-12-19T05:31:35Z [131,068ms] [Warning] [omni.hydra] Mesh '/World/envs/env_0/Scene/diningtable/Meshes/dining_table_0000/mesh_0001/SM_Clutter_0072_Part_0000' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 84 in faceVarying primvars
+2026-12-19T05:31:35Z [131,068ms] [Warning] [omni.hydra] Mesh '/World/envs/env_0/Scene/diningtable/Meshes/dining_table_0000/mesh_0000/SM_Clutter_0071_Part_0000' has corrupted data in primvar 'displayOpacity': buffer size 1 doesn't match expected size 768 in faceVarying primvars
+2026-12-19T05:31:35Z [131,068ms] [Warning] [omni.hydra] Mesh '/World/envs/env_0/Scene/diningtable/Meshes/dining_table_0000/mesh_0000/SM_Clutter_0071_Part_0000' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 768 in faceVarying primvars
+2026-12-19T05:32:03Z [158,406ms] [Warning] [carb] Client gpu.foundation.plugin has acquired [gpu::unstable::IMemoryBudgetManagerFactory v0.1] 100 times. Consider accessing this interface with carb::getCachedInterface() (Performance warning)
+done: 1 succeeded, 2 failed, 0 aborted; errors 0
+manifest /home/glows/pai26/outputs/evaluation/v2_diffusion_r2_60k_development/smoke-20261219T052922Z/manifest.json
+next (general shell): uv run python scripts/team/analyze.py configs/experiments/v2_diffusion_r2_60k_development.yaml --manifest /home/glows/pai26/outputs/evaluation/v2_diffusion_r2_60k_development/smoke-20261219T052922Z/manifest.json
+=== full 05:45:19
+2026-12-19T06:48:18Z [3,776,192ms] [Error] [omni.syntheticdata.plugin] OgnSdOnNewFrame : frames [11417|30, 11417|30] discarded
+done: 4 succeeded, 24 failed, 0 aborted; errors 2
+manifest /home/glows/pai26/outputs/evaluation/v2_diffusion_r2_60k_development/20261219T054521Z/manifest.json
+next (general shell): uv run python scripts/team/analyze.py configs/experiments/v2_diffusion_r2_60k_development.yaml --manifest /home/glows/pai26/outputs/evaluation/v2_diffusion_r2_60k_development/20261219T054521Z/manifest.json
+=== ALL_DONE 07:25:24
