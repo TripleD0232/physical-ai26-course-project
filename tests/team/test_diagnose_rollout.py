@@ -88,3 +88,11 @@ def test_gripper_miss_then_regrasp():
     assert g0 == {"closes": 2, "misses": 1, "regrasp": True}
     assert g1 == {"closes": 0, "misses": 0, "regrasp": False}
     assert t.record(0)["objects"]["knife"]["placed_s"] is None  # never released
+
+
+def test_pop_temporal_ensemble_coeff():
+    from scripts.team import diagnose_rollout as dr
+    argv = ["rollout.py", "--policy_type=lerobot-act", "--temporal_ensemble_coeff=0.01", "--seed=7101"]
+    assert dr.pop_temporal_ensemble_coeff(argv) == 0.01
+    assert argv == ["rollout.py", "--policy_type=lerobot-act", "--seed=7101"]  # rollout.py never sees the flag
+    assert dr.pop_temporal_ensemble_coeff(argv) is None

@@ -20,6 +20,11 @@ episode, keyed by the same global episode index:
   ``not_reached`` (TCP never within REACH_M and the object never moved MOVE_M), ``reached`` (never lifted LIFT_M), ``lifted`` (ended outside its target),
   ``placed`` (ended inside it), ``off_table`` (ended below the table top).
 
+One inference setting rollout.py has no flag for: ``--temporal_ensemble_coeff=<c>`` (ACT only) is taken off the
+argument list before rollout.py parses it, and the loaded ACT policy is switched to LeRobot's temporal ensembling
+(a new chunk every step, overlapping chunks averaged with weights exp(-c * i), oldest first; 0.01 in the ACT paper).
+Without the flag nothing changes.
+
 IsaacLab resets an env inside the step that ends it, so the "last position" is the one after the previous step
 (1/60 s earlier). The success square comes from eval/cutlery_arrangement_eval.py's success term.
 """
@@ -219,12 +224,56 @@ def _dist2(a, b) -> float:
     return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
 
 
+TE_FLAG = "--temporal_ensemble_coeff="
+
+
+def pop_temporal_ensemble_coeff(argv: list[str]) -> float | None:
+    """Remove ``--temporal_ensemble_coeff=<c>`` from argv (rollout.py would reject it) and return c."""
+    found = [a for a in argv if a.startswith(TE_FLAG)]
+    if not found:
+        return None
+    if len(found) > 1:
+        raise SystemExit(f"{TE_FLAG[:-1]} given more than once")
+    argv.remove(found[0])
+    coeff = float(found[0][len(TE_FLAG):])
+    if not coeff >= 0:
+        raise SystemExit(f"{TE_FLAG[:-1]} must be >= 0, got {coeff}")
+    return coeff
+
+
+def enable_temporal_ensembling(policy, coeff: float) -> None:
+    """Switch a loaded LeRobot ACT policy to temporal ensembling, as if its config had set the coefficient."""
+    from lerobot.policies.act.modeling_act import ACTTemporalEnsembler
+
+    cfg = policy.config
+    if getattr(cfg, "type", None) != "act":
+        raise SystemExit(f"{TE_FLAG[:-1]} is for ACT only, the checkpoint is {getattr(cfg, 'type', None)!r}")
+    cfg.temporal_ensemble_coeff = coeff
+    cfg.n_action_steps = 1  # what LeRobot's ACTConfig requires with ensembling
+    policy.temporal_ensembler = ACTTemporalEnsembler(coeff, cfg.chunk_size)
+    policy.reset()
+    print(f"[diagnose] ACT temporal ensembling on: coeff {coeff}, chunk {cfg.chunk_size}, one action per query",
+          flush=True)
+
+
 def main() -> None:
     sys.argv[0] = str(ROLLOUT)
+    te_coeff = pop_temporal_ensemble_coeff(sys.argv)
     spec = importlib.util.spec_from_file_location("rollout", ROLLOUT)
     rollout = importlib.util.module_from_spec(spec)
     sys.modules["rollout"] = rollout
     spec.loader.exec_module(rollout)  # parses the arguments and starts Isaac Sim, as rollout.py does
+
+    if te_coeff is not None:
+        if rollout.args_cli.policy_action_horizon not in (None, 1):
+            raise SystemExit(f"{TE_FLAG[:-1]} needs --policy_action_horizon unset or 1")
+        sync_init = rollout.LeRobotSyncPolicy.__init__
+
+        def init_with_ensembling(self, *a, **kw):
+            sync_init(self, *a, **kw)
+            enable_temporal_ensembling(self.policy, te_coeff)
+
+        rollout.LeRobotSyncPolicy.__init__ = init_with_ensembling
 
     box: dict = {}
     reset_round, open_log = rollout.reset_rollout_round, rollout.open_rollout_log

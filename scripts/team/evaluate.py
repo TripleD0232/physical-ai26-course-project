@@ -64,6 +64,8 @@ UNSUPPORTED_POLICY_TYPES = ("lerobot-vqbet", "lerobot-tdmpc", "lerobot-sac")
 REQUIRED_KEYS = ("name", "status", "assignment", "dataset", "training", "checkpoint", "policy_type", "specs",
                  "evaluation", "rollout_log", "minutes_cap", "credit_cap")
 EVAL_KEYS = ("phase", "task_file", "episode_length_s", "seeds", "rounds_per_seed", "num_envs", "action_horizon")
+# Optional: ACT temporal ensembling coefficient, applied by scripts/team/diagnose_rollout.py (so it needs --diagnose).
+OPTIONAL_EVAL_KEYS = ("temporal_ensemble_coeff",)
 CHECKPOINT_KEYS = ("repo_id", "revision", "path")  # path: optional local pretrained_model folder (development only)
 LOG_LINE = re.compile(r"\[rollout\] per-episode log: (\S+\.jsonl)")
 FINAL_LINE = re.compile(r"\[Evaluation\] Final success rate: ([0-9.]+)\s+\[(\d+)/(\d+)\]")
@@ -162,8 +164,8 @@ def validate(cfg: Any, reserved: dict[int, str] | None = None) -> list[str]:
     ev = cfg["evaluation"]
     if not isinstance(ev, dict):
         return errors + ["evaluation must be a mapping"]
-    if sorted(set(ev) - set(EVAL_KEYS)) or [k for k in EVAL_KEYS if k not in ev]:
-        errors.append(f"evaluation needs exactly {EVAL_KEYS}, got {sorted(ev)}")
+    if sorted(set(ev) - set(EVAL_KEYS) - set(OPTIONAL_EVAL_KEYS)) or [k for k in EVAL_KEYS if k not in ev]:
+        errors.append(f"evaluation needs exactly {EVAL_KEYS} (optional: {OPTIONAL_EVAL_KEYS}), got {sorted(ev)}")
         return errors
     if ev["phase"] not in PHASES:
         errors.append(f"evaluation.phase must be one of {PHASES}, got {ev['phase']!r}")
@@ -188,6 +190,14 @@ def validate(cfg: Any, reserved: dict[int, str] | None = None) -> list[str]:
     ah = ev["action_horizon"]
     if ah is not None and not (_is_int(ah) and ah >= 1):
         errors.append(f"evaluation.action_horizon must be null or a positive integer, got {ah!r}")
+    te = ev.get("temporal_ensemble_coeff")
+    if te is not None:
+        if isinstance(te, bool) or not isinstance(te, (int, float)) or te < 0:
+            errors.append(f"evaluation.temporal_ensemble_coeff must be null or a number >= 0, got {te!r}")
+        if pt != "lerobot-act":
+            errors.append(f"evaluation.temporal_ensemble_coeff is for lerobot-act only, policy_type is {pt!r}")
+        if ah not in (None, 1):
+            errors.append(f"evaluation.temporal_ensemble_coeff needs action_horizon null or 1, got {ah!r}")
     if ev["phase"] == "final" and path is not None:
         errors.append("final evaluation needs a Hub checkpoint (repo_id + revision), not a local path")
     return errors
@@ -279,6 +289,10 @@ def build_command(cfg: dict, seed: int, rounds: int, checkpoint_path: str, pytho
            f"--eval_rounds={rounds}", f"--seed={seed}", f"--num_envs={ev['num_envs']}"]
     if ev["action_horizon"] is not None:
         cmd.append(f"--policy_action_horizon={ev['action_horizon']}")
+    if ev.get("temporal_ensemble_coeff") is not None:
+        if Path(rollout).name == ROLLOUT.name:
+            raise EvaluateError("temporal_ensemble_coeff is applied by diagnose_rollout.py: run with --diagnose")
+        cmd.append(f"--temporal_ensemble_coeff={ev['temporal_ensemble_coeff']}")
     return cmd
 
 
@@ -383,6 +397,7 @@ def run_all(cfg: dict, config_path: Path, run_dir: Path, model_dir: Path | None,
         "checkpoint": checkpoint_record(cfg["checkpoint"], model_dir), "policy_type": cfg["policy_type"],
         "seeds": [s for s, _ in plan(cfg, smoke)], "rounds_per_seed": smoke if smoke is not None else cfg["evaluation"]["rounds_per_seed"],
         "num_envs": cfg["evaluation"]["num_envs"], "action_horizon": cfg["evaluation"]["action_horizon"],
+        "temporal_ensemble_coeff": cfg["evaluation"].get("temporal_ensemble_coeff"),
         "dataset": cfg["dataset"], "specs": cfg["specs"], "credit_cap": cfg["credit_cap"],
         "runs": [], "errors": [],
     }
@@ -510,6 +525,10 @@ def main(argv: list[str] | None = None, python: str = sys.executable, rollout: P
     errors = validate(cfg, reserved_final_seeds(skip=args.config))
     if errors:
         print("\n".join(["INVALID config:"] + [f"  - {e}" for e in errors]), file=sys.stderr)
+        return 1
+    if cfg["evaluation"].get("temporal_ensemble_coeff") is not None and rollout == ROLLOUT:
+        print("evaluation.temporal_ensemble_coeff is applied by scripts/team/diagnose_rollout.py: add --diagnose",
+              file=sys.stderr)
         return 1
     if cfg["status"] != "approved" and not args.dry_run:
         print(f"{args.config} is a {cfg['status']}; fill the checkpoint and set status: approved first", file=sys.stderr)
