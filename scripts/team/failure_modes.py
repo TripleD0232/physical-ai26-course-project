@@ -117,8 +117,11 @@ def funnel(eps: list[dict]) -> dict:
     """The lead metric fixed on #4 (19 Dec): episodes that got at least this far, each step inside the previous one.
     Knife lifted: carried 3 cm (lifted or placed at the end); knife placed: ends in its square; fork reached: the hand
     came within 5 cm of the fork (or moved it) in an episode whose knife is placed."""
-    lifted = [e for e in eps if e["status"] == "succeeded" or stage(e, "knife") in ("lifted", "placed")]
-    placed = [e for e in lifted if e["status"] == "succeeded" or stage(e, "knife") == "placed"]
+    lifted = [e for e in eps if e["status"] == "succeeded" or stage(e, "knife") in ("lifted", "placed")
+              or e["diag"]["objects"]["knife"].get("in_target")]
+    # in_target as well as the stage: a utensil resting in its square can read off_table on other GPUs (lab 5070 Ti, #4)
+    placed = [e for e in lifted if e["status"] == "succeeded" or stage(e, "knife") == "placed"
+              or e["diag"]["objects"]["knife"].get("in_target")]
     reached = [e for e in placed if e["status"] == "succeeded" or stage(e, "fork") != "not_reached"]
     return {"episodes": len(eps), "knife_lifted": len(lifted), "knife_placed": len(placed), "fork_reached": len(reached),
             "succeeded": sum(e["status"] == "succeeded" for e in eps)}

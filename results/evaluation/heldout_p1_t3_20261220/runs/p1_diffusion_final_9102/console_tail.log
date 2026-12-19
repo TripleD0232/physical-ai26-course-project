@@ -1,0 +1,9 @@
+outputs outputs/evaluation/p1_diffusion_final_9102/<run id>/
+  python scripts/team/diagnose_rollout.py --task=eval/cutlery_arrangement_eval.py --policy_type=lerobot-diffusion '--policy_checkpoint_path=checkpoints/pai26NTUteam1__cutlery-diffusion-p1-development__6ebf144629ff/<pretrained_model folder after download>' --device=cuda --enable_cameras --headless --eval_rounds=50 --seed=9102 --num_envs=4
+=== p1_diffusion_final_9102 final phase: no smoke (refused on final configs)
+=== p1_diffusion_final_9102 full 17:34:56
+[Evaluation] Final success rate: 0.120  [6/50]
+done: 6 succeeded, 44 failed, 0 aborted; errors 0
+manifest /home/glows/pai26/outputs/evaluation/p1_diffusion_final_9102/20261219T173522Z/manifest.json
+next (general shell): uv run python scripts/team/analyze.py configs/experiments/p1_diffusion_final_9102.yaml --manifest /home/glows/pai26/outputs/evaluation/p1_diffusion_final_9102/20261219T173522Z/manifest.json
+=== p1_diffusion_final_9102 END 18:47:34
