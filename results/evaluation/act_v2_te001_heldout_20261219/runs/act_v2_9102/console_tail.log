@@ -1,0 +1,9 @@
+outputs outputs/evaluation/act_v2_120k_final_9102/<run id>/
+  python scripts/team/diagnose_rollout.py --task=eval/cutlery_arrangement_eval.py --policy_type=lerobot-act '--policy_checkpoint_path=checkpoints/pai26NTUteam1__cutlery-act-baseline-v2-120k__a8496b148b2f/<pretrained_model folder after download>' --device=cuda --enable_cameras --headless --eval_rounds=50 --seed=9102 --num_envs=4 --temporal_ensemble_coeff=0.01
+=== act_v2_120k_final_9102 final phase: no smoke (refused on final configs)
+=== act_v2_120k_final_9102 full 16:16:43
+[Evaluation] Final success rate: 0.880  [44/50]
+done: 44 succeeded, 6 failed, 0 aborted; errors 0
+manifest /home/glows/pai26/outputs/evaluation/act_v2_120k_final_9102/20261219T161700Z/manifest.json
+next (general shell): uv run python scripts/team/analyze.py configs/experiments/act_v2_120k_final_9102.yaml --manifest /home/glows/pai26/outputs/evaluation/act_v2_120k_final_9102/20261219T161700Z/manifest.json
+=== act_v2_120k_final_9102 END 16:47:31
