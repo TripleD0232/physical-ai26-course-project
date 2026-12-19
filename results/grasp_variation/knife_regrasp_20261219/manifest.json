@@ -1,0 +1,84 @@
+{
+ "schema": 1,
+ "created_utc": "2026-12-18T19:26:45+00:00",
+ "config_path": "configs/collection/batches/knife_regrasp_20261219.yaml",
+ "config_sha256": "8cb30e38ef3338ae9ca8184d0d33f27c036c4a72d77a1ab12af463607a997c30",
+ "config": {
+  "name": "knife_regrasp_20261219",
+  "status": "approved",
+  "assignment": "#26",
+  "task": "HCIS-CutleryArrangement-SingleArm-v0",
+  "collector": "collector_06",
+  "policy": "knife_regrasp",
+  "parameters": {},
+  "sampling": {
+   "distribution": "standard",
+   "targets": []
+  },
+  "seeds": [
+   56001
+  ],
+  "success_target": 50,
+  "attempt_cap": 72,
+  "minutes_cap": 180,
+  "accept_on": "both",
+  "destination": "pai26NTUteam1/cutlery_knife_regrasp_20261219"
+ },
+ "code": {
+  "commit": "e3f9a30bffe9e73e3f4035dde28088e249acba49",
+  "dirty": false
+ },
+ "num_envs": 2,
+ "dataset_dir": "datasets/pai26NTUteam1/cutlery_knife_regrasp_20261219",
+ "limits": {
+  "success_target": 50,
+  "attempt_cap": 72,
+  "minutes_cap": 180
+ },
+ "runs": [
+  {
+   "seed": 56001,
+   "num_demos": 72,
+   "command": [
+    "python",
+    "scripts/datagen/generate.py",
+    "--task",
+    "HCIS-CutleryArrangement-SingleArm-v0",
+    "--num_demos",
+    "72",
+    "--num_envs",
+    "2",
+    "--seed",
+    "56001",
+    "--device",
+    "cuda",
+    "--enable_cameras",
+    "--headless",
+    "--record",
+    "--use_lerobot_recorder",
+    "--lerobot_dataset_repo_id",
+    "pai26NTUteam1/cutlery_knife_regrasp_20261219",
+    "--scripted_policy",
+    "knife_regrasp",
+    "--accept_on",
+    "both",
+    "--attempt_log",
+    "outputs/collection/knife_regrasp_20261219/attempts_seed56001.jsonl"
+   ],
+   "started_utc": "2026-12-18T19:26:45+00:00",
+   "exit_code": 0,
+   "finished_utc": "2026-12-18T20:36:11+00:00",
+   "attempts": 56,
+   "accepted": 51,
+   "generator_stop_reason": "interrupted",
+   "dataset_total_episodes": 51
+  }
+ ],
+ "finished_utc": "2026-12-18T20:36:11+00:00",
+ "elapsed_s": 4165.5,
+ "attempts": 56,
+ "accepted": 51,
+ "stop_reason": "success_target",
+ "dataset_total_episodes": 51,
+ "target_met": true
+}
