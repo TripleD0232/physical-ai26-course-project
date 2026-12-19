@@ -310,3 +310,18 @@ def test_manifest_checks_each_episode_against_its_source_batch(tmp_path):
 def test_manifest_needs_one_config_per_source(tmp_path):
     with pytest.raises(ValueError, match="0 collection configs"):
         vd.manifest_configs({"episodes": [{"source_repo_id": "pai26NTUteam1/unknown"}]}, tmp_path)
+
+
+def test_manifest_source_config_override(tmp_path):
+    # A teleop source has no batch config; an override gives its config by repo id and wins over the batch lookup.
+    std = {"name": "standard"}
+    manifest = {"episodes": [{"source_repo_id": "pai26NTUteam1/cutlery_teleop_collector01_20261216"}]}
+    assert vd.manifest_configs(manifest, tmp_path, {"pai26NTUteam1/cutlery_teleop_collector01_20261216": std}) == [std]
+    with pytest.raises(ValueError, match="0 collection configs"):
+        vd.manifest_configs(manifest, tmp_path, {"pai26NTUteam1/other": std})
+
+
+def test_cli_source_config_needs_manifest(tmp_path):
+    root = _write_dataset(tmp_path / "pai" / "built", [_episode(ep=0)])
+    with pytest.raises(SystemExit):
+        vd.main(["--dataset", str(root), "--source_config", "a/b=c.yaml", "--no-decode", "--out", str(tmp_path / "o")])
