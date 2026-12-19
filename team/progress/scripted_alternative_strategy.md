@@ -109,6 +109,21 @@ sampling:
     - {object: knife, x_bounds_m: [6.9, 7.0], y_bounds_m: [3.17, 3.20]}
 ```
 
+## 2026-12-19 · Collector 06 keyboard demonstrations
+
+**10 of 10 usable.** [Private raw batch](https://huggingface.co/datasets/pai26NTUteam1/cutlery_teleop_collector06_20261219/tree/90c6396c0b70d1e09c04c2b665220b18678c8ed4) · [Manifest and seeds](https://huggingface.co/datasets/pai26NTUteam1/cutlery_teleop_collector06_20261219/blob/90c6396c0b70d1e09c04c2b665220b18678c8ed4/review/manifest.json) · [QA](https://huggingface.co/datasets/pai26NTUteam1/cutlery_teleop_collector06_20261219/blob/90c6396c0b70d1e09c04c2b665220b18678c8ed4/review/qa_summary.json) · [Fork retry](https://huggingface.co/datasets/pai26NTUteam1/cutlery_teleop_collector06_20261219/blob/90c6396c0b70d1e09c04c2b665220b18678c8ed4/review/wrist17.jpg) · [Plate movement](https://huggingface.co/datasets/pai26NTUteam1/cutlery_teleop_collector06_20261219/blob/90c6396c0b70d1e09c04c2b665220b18678c8ed4/review/close_18.png)
+
+Pin `pai26NTUteam1/cutlery_teleop_collector06_20261219` at `90c6396c0b70d1e09c04c2b665220b18678c8ed4` (LeRobot tag `v3.0`). This batch arrived after the noon Taipei cutoff. Data will decide which build includes it.
+
+- Keep zero-based indices `[3, 4, 5, 7, 12, 14, 17, 19, 21, 22]`.
+- Set `exclude: [0, 1, 2, 6, 8, 9, 10, 11, 13, 15, 16, 18, 20]` when building the training dataset.
+
+The 10 selected demonstrations contain 10,147 frames at 60 Hz. Five start with the knife and five with the fork. Episodes 4 and 17 show a miss and recovery, one episode short of the approximate target of three. The placed knife slid 6 mm during fork pickup in episode 22. It stayed down and both utensils finished in their squares.
+
+The operator recorded 23 saves on a local RTX 3060 with no cloud credits. The validator accepted 17. Motion and camera review excluded seven more for wrist flicks or plate movement. Both views decoded all 21,645 frames, the store query returned 23 episodes, and all 46 uploaded files matched a fresh download pinned to the commit. Repeating QA on that download reproduced the same six placement failures.
+
+The [keyboard recorder](https://github.com/TripleD0232/physical-ai26-course-project/blob/10f201b726d62341a5c5653d3ca36d5d81797f23/scripts/teleop.py) used standard starts and session seeds 66001, 66101, 66201, 66301, 66401, 66501, 66601, 66701, 66801. Session 66101 produced no saves. Teleop does not log discarded attempts, so total attempts and wall-clock throughput are unknown. Derick operated the robot. Codex assisted with setup, QA and reporting.
+
 ## Earlier implementation record
 
 - **2026-12-16 · grasp (`@derickkeat`, `collector_06`) · Issue [#7](https://github.com/TripleD0232/physical-ai26-course-project/issues/7)**
