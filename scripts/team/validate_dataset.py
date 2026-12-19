@@ -280,17 +280,22 @@ def decode_first_last(dataset_dir: Path, repo_id: str, ranges: list[tuple[int, i
     return out
 
 
-def manifest_configs(manifest: dict, batch_dir: Path) -> list[dict]:
+def manifest_configs(manifest: dict, batch_dir: Path, overrides: dict[str, dict] | None = None) -> list[dict]:
     """Per output episode of a built dataset (build_dataset.py manifest), the collection config of its source batch,
-    found by the config's ``destination``. Each source must have exactly one config in batch_dir."""
+    found by the config's ``destination``. Each source must have exactly one config in batch_dir, unless ``overrides``
+    gives its config by repo id (teleop batches have no batch config; their QA used the standard sampling config)."""
     import collection_config
 
+    overrides = overrides or {}
     by_dest: dict[str, list[dict]] = {}
     for f in sorted(batch_dir.glob("*.yaml")):
         cfg = collection_config.load(f)
         by_dest.setdefault(cfg.get("destination"), []).append(cfg)
     out = []
     for ep in manifest["episodes"]:
+        if ep["source_repo_id"] in overrides:
+            out.append(overrides[ep["source_repo_id"]])
+            continue
         found = by_dest.get(ep["source_repo_id"], [])
         if len(found) != 1:
             raise ValueError(f"{len(found)} collection configs have destination {ep['source_repo_id']}")
@@ -371,6 +376,9 @@ def main(argv: list[str] | None = None) -> int:
                         "each episode against its source batch's collection config instead of --config.")
     parser.add_argument("--batch_dir", type=Path, default=ROOT / "configs" / "collection" / "batches",
                         help="Where --manifest looks up the source batches' configs (by destination).")
+    parser.add_argument("--source_config", action="append", default=[], metavar="REPO=PATH",
+                        help="With --manifest: the collection config for one source repo, in place of a batch config "
+                        "(e.g. a teleop batch with configs/collection/baseline_standard.yaml). Repeatable.")
     parser.add_argument("--attempt_log", type=Path, nargs="*", default=[], help="Attempt logs of the runs, in order.")
     parser.add_argument("--out", type=Path, help="Output directory (default outputs/qa/<dataset name>).")
     parser.add_argument("--no-decode", action="store_true", help="Skip decoding the first and last video frames.")
@@ -382,11 +390,21 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(f"{args.dataset} is not a LeRobot dataset (no meta/info.json)")
     if args.manifest and (args.config or args.attempt_log):
         parser.error("--manifest replaces --config and --attempt_log")
+    if args.source_config and not args.manifest:
+        parser.error("--source_config needs --manifest")
     manifest = episode_configs = None
     if args.manifest:
         manifest = json.loads(args.manifest.read_text())
         try:
-            episode_configs = manifest_configs(manifest, args.batch_dir)
+            import collection_config
+
+            overrides = {}
+            for item in args.source_config:
+                repo, sep, path = item.partition("=")
+                if not sep or not repo or not path:
+                    parser.error(f"--source_config {item!r}: expected REPO=PATH")
+                overrides[repo] = collection_config.load(Path(path))
+            episode_configs = manifest_configs(manifest, args.batch_dir, overrides)
         except ValueError as e:
             parser.error(str(e))
     config = None

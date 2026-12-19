@@ -402,3 +402,104 @@ def test_dev_policy_selector_wiring():
     assert not selected.registered
     assert not selected.counts_as_method
     assert selected.params == {"utensil": "knife", "local_handle_offset_m": 0.025}
+
+
+@pytest.fixture
+def retry_env(grasp_modules, monkeypatch):
+    """Capture Cartesian targets and gripper commands before IK, without Isaac Sim."""
+    env = _make_env(num_envs=4, knife_y=3.19)
+    env.cfg = types.SimpleNamespace(seed=123)
+    base = grasp_modules.ca.CutleryArrangementStateMachine
+    monkeypatch.setattr(base, "setup", lambda self, env: _init_sm(self))
+
+    def capture(self, env, pos, quat, grip):
+        return torch.cat((pos, quat, grip), dim=-1)
+
+    monkeypatch.setattr(base, "_joint_position_franka_action", capture)
+    return env
+
+
+def test_regrasp_episode_sampling(grasp_modules, retry_env):
+    def sample(seed, global_seed):
+        retry_env.cfg.seed = seed
+        torch.manual_seed(global_seed)
+        sm = grasp_modules.gv.KnifeRegraspStateMachine()
+        sm.setup(retry_env)
+        sm.reset()
+        episodes = []
+        for _ in range(3):
+            sm.get_action(retry_env)
+            info = sm.episode_info()
+            assert info["policy"] == "knife_regrasp"
+            assert info["utensil"] == "knife"
+            assert info["local_handle_offset_m"] == 0.025
+            offsets = info["miss_x_m"]
+            assert len(offsets) == retry_env.num_envs
+            assert len(set(offsets)) > 1
+            assert all(0.02 <= abs(x) <= 0.04 for x in offsets)
+            episodes.append(tuple(offsets))
+            sm.advance()
+            sm.get_action(retry_env)
+            assert tuple(sm.episode_info()["miss_x_m"]) == episodes[-1]
+            sm.reset()
+            assert sm.episode_info()["applied_offsets_w"] == {}
+            assert sm.episode_info()["miss_x_m"] == []
+        return episodes
+
+    draws = sample(123, 17)
+    assert len(set(draws)) == len(draws)
+    assert {math.copysign(1, x) for row in draws for x in row} == {-1, 1}
+    assert draws == sample(123, 18)
+    assert draws != sample(124, 17)
+
+
+def test_regrasp_miss_retry_then_normal_knife_and_fork(grasp_modules, retry_env):
+    ca, gv = grasp_modules.ca, grasp_modules.gv
+
+    def trace(sm):
+        torch.manual_seed(42)
+        sm.setup(retry_env)
+        sm.reset()
+        phases = []
+        for event, duration in enumerate(ca._PHASE_DURATIONS_PER_OBJECT * len(ca._PICK_ORDER)):
+            targets = []
+            for step in range(duration):
+                assert not sm.is_episode_done
+                assert (sm._event, sm.step_count) == (event, step)
+                targets.append(sm.get_action(retry_env))
+                sm.advance()
+            phases.append(torch.stack(targets))
+        assert sm.is_episode_done
+        assert sum(map(len, phases)) == 1450
+        return phases, torch.get_rng_state()
+
+    reference, rng = trace(gv.GraspVariationStateMachine(utensil="knife", local_handle_offset_m=0.025))
+    sm = gv.KnifeRegraspStateMachine()
+    phases, retry_rng = trace(sm)
+    assert torch.equal(rng, retry_rng)
+    assert all(torch.equal(a, b) for a, b in zip(phases[2:], reference[2:]))
+    assert sm.episode_info()["applied_offsets_w"] == {"knife": [[0.0, -0.025, 0.0]] * retry_env.num_envs}
+
+    hover, approach = phases[:2]
+    miss = torch.tensor(sm.episode_info()["miss_x_m"])
+    assert torch.equal(hover[0], reference[0][0])
+    torch.testing.assert_close(hover[-1, :, 0] - reference[0][-1, :, 0], miss)
+    assert torch.equal(hover[-1, :, 1:], reference[0][-1, :, 1:])
+
+    contact = reference[1][-1]
+    commands = approach[:, :, -1]
+    assert torch.equal(commands, commands[:, :1].expand_as(commands))
+    assert torch.unique_consecutive(commands[:, 0]).tolist() == [
+        ca._GRIPPER_OPEN, ca._GRIPPER_CLOSE, ca._GRIPPER_OPEN
+    ]
+    closed = (commands[:, 0] == ca._GRIPPER_CLOSE).nonzero().flatten()
+    low = approach[closed[0]]
+    torch.testing.assert_close(low[:, 0] - contact[:, 0], miss)
+    assert torch.all((contact[:, 2] < low[:, 2]) & (low[:, 2] < hover[-1, :, 2]))
+    reopened = approach[closed[-1] + 1:]
+    raised = reopened[:, :, 2] > low[:, 2]
+    centered = torch.isclose(reopened[:, :, 0], contact[:, 0])
+    assert (raised[0] & ~centered[0]).all()
+    assert (raised & centered).any(dim=0).all()
+    torch.testing.assert_close(approach[-1], contact)
+    assert (phases[2][0, :, -1] == ca._GRIPPER_CLOSE).all()

@@ -154,6 +154,15 @@ SCRIPTED_POLICIES: dict[str, PolicyEntry] = {
             "the knife's target, then does the baseline's fork half."
         ),
     ),
+    # Registered 2026-12-19 by the data owner for feedback round 1 (Issue #26 request 1, PR #37 review).
+    "knife_regrasp": PolicyEntry(
+        factory=f"{VARIANTS_PACKAGE}.grasp_variation:KnifeRegraspStateMachine",
+        tasks=(CUTLERY_TASK,),
+        description=(
+            "Feedback data: the grasp variant (knife +25 mm) with one scripted empty close 20-40 mm beside the knife, "
+            "then reopen, re-centre and the normal knife grasp; fork unchanged."
+        ),
+    ),
 }
 
 
