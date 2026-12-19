@@ -1,0 +1,11 @@
+outputs outputs/evaluation/v3_teleop_diffusion_40k_development/<run id>/
+  python scripts/team/diagnose_rollout.py --task=eval/cutlery_arrangement_eval.py --policy_type=lerobot-diffusion '--policy_checkpoint_path=checkpoints/pai26NTUteam1__cutlery-diffusion-v3-teleop-r2__cdd14d808496/<pretrained_model folder after download>' --device=cuda --enable_cameras --headless --eval_rounds=50 --seed=7101 --num_envs=4
+=== v3_teleop_diffusion_40k_development smoke 15:37:04
+[Evaluation] Final success rate: 0.000  [0/3]
+done: 0 succeeded, 3 failed, 0 aborted; errors 0
+=== v3_teleop_diffusion_40k_development full 15:46:53
+[Evaluation] Final success rate: 0.000  [0/50]
+done: 0 succeeded, 50 failed, 0 aborted; errors 0
+manifest /home/glows/pai26/outputs/evaluation/v3_teleop_diffusion_40k_development/20261219T154657Z/manifest.json
+next (general shell): uv run python scripts/team/analyze.py configs/experiments/v3_teleop_diffusion_40k_development.yaml --manifest /home/glows/pai26/outputs/evaluation/v3_teleop_diffusion_40k_development/20261219T154657Z/manifest.json
+=== v3_teleop_diffusion_40k_development END 17:02:43
