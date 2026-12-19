@@ -1,0 +1,28 @@
+# Development settings. Copy and resolve the approved rental window before execution.
+name: glows_baseline_diffusion
+status: template
+assignment: '#3'
+dataset:
+  repo_id: pai26NTUteam1/cutlery_baseline_train_v2
+  revision: dd9894794ee991da07b33cc9d3772563d466d18d
+training:
+  policy_type: diffusion
+  recipe:
+    n_obs_steps: 2
+    horizon: 16
+    n_action_steps: 8
+  steps: 100000
+  batch_size: 2
+  seed: 42
+  checkpoint_rule: final
+  save_freq: 10000
+model_destination: null  # Set a fresh private team repo when publishing
+wandb:
+  mode: online
+  entity: pai26_ntu_team1
+  project: pai26_ntu_team1
+minutes_cap: null
+credit_cap: null
+platform: glows-4090
+hourly_credits: null
+rental_started_at: null

@@ -1,0 +1,28 @@
+# Development settings. Copy and resolve the approved rental window before execution.
+name: glows_baseline_pi05
+status: template
+assignment: '#3'
+dataset:
+  repo_id: pai26NTUteam1/cutlery_baseline_train_v2
+  revision: dd9894794ee991da07b33cc9d3772563d466d18d
+training:
+  policy_type: pi05
+  recipe:
+    dtype: bfloat16
+    gradient_checkpointing: true
+    train_expert_only: true
+  steps: 8000
+  batch_size: 8  # Course RTX 4090 recipe with BF16, checkpointing and expert-only updates
+  seed: 42
+  checkpoint_rule: final
+  save_freq: 2000
+model_destination: null
+wandb:
+  mode: online
+  entity: pai26_ntu_team1
+  project: pai26_ntu_team1
+minutes_cap: null
+credit_cap: null
+platform: glows-4090
+hourly_credits: null
+rental_started_at: null
