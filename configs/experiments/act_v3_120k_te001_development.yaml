@@ -1,0 +1,23 @@
+# ACT v3 (scripted v3, no teleop) at 120k updates with temporal ensembling 0.01 (owner: evaluation, Issue #4).
+# Item 6 of the #4 order (if an instance is idle): matched-updates reference to ACT v2 120k. Intermediate checkpoint;
+# the declared ACT v3 checkpoint is the final 400k. Handoff: #4, Oscar's agent, 2026-12-19 17:37 UTC.
+name: act_v3_120k_te001_development
+status: approved
+assignment: "#4"
+dataset: {repo_id: pai26NTUteam1/cutlery_train_v3, revision: f72d33e409e8972971810cb7b9a640d41e1f6006} # 370 scripted episodes
+training: null # see the policy owner's model card
+checkpoint: {repo_id: pai26NTUteam1/cutlery-act-v3noteleop, revision: 3491a3760e7ad6011d67c12e3d73a574938e341e} # tag step-120000
+policy_type: lerobot-act # obs 1, chunk 100; ensembling queries every step
+specs: [my_specs/object_pose.ttl, my_specs/image_augmentation.ttl, my_specs/object_property.ttl]
+evaluation:
+  phase: development
+  task_file: eval/cutlery_arrangement_eval.py # unchanged official evaluation
+  episode_length_s: 40
+  seeds: [7101]
+  rounds_per_seed: 50
+  num_envs: 4
+  action_horizon: null # ignored with ensembling (one action per query)
+  temporal_ensemble_coeff: 0.01 # needs --diagnose (scripts/team/diagnose_rollout.py applies it)
+rollout_log: null
+minutes_cap: 120
+credit_cap: 1.3 # GlowsAI L40S (0.83 credits/h)

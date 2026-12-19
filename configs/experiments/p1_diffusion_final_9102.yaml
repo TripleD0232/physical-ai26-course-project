@@ -1,0 +1,21 @@
+# Held-out evaluation of Diffusion p1 (the "before", 8/50 on 7101) on seed 9102 (owner: evaluation, Issue #4). Held-out step 3
+# of the #4 order (Oscar, 19 Dec): the overall before/after is Diffusion p1 -> ACT v3. final: never used for tuning or choice.
+name: p1_diffusion_final_9102
+status: approved
+assignment: "#4"
+dataset: {repo_id: pai26NTUteam1/cutlery_baseline_std_20261216_p1, revision: 1032924b207ee9b7f4e3f0a11b97eed2838eb5d0} # 53 episodes
+training: null # see the policy owner's model card and train_config.json
+checkpoint: {repo_id: pai26NTUteam1/cutlery-diffusion-p1-development, revision: 6ebf144629ffda373a69859e955dc644f456a3fd} # step 100000
+policy_type: lerobot-diffusion # n_obs_steps 2, horizon 16, n_action_steps 8
+specs: [my_specs/object_pose.ttl, my_specs/image_augmentation.ttl, my_specs/object_property.ttl]
+evaluation:
+  phase: final
+  task_file: eval/cutlery_arrangement_eval.py # unchanged official evaluation
+  episode_length_s: 40
+  seeds: [9102]
+  rounds_per_seed: 50 # rollout --eval_rounds per seed
+  num_envs: 4 # same as the paired runs
+  action_horizon: null # checkpoint default unless the training manifest sets one
+rollout_log: null # outputs/rollout/<timestamp>.jsonl, one per seed
+minutes_cap: 100
+credit_cap: 1.5 # one GlowsAI L40S (0.83 credits/h)
