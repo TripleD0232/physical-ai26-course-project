@@ -1,7 +1,7 @@
 # Held-out evaluation of T3 (Diffusion v2, R2) 120k on seed 9102 (owner: evaluation, Issue #4). Held-out step 2 of the #4 order
 # (Oscar, 19 Dec): T3 -> T1 is the replication beside ACT v2 -> ACT v3. final: never used for tuning or choice.
 name: t3_r2_120k_final_9102
-status: template
+status: approved
 assignment: "#4"
 dataset: {repo_id: pai26NTUteam1/cutlery_baseline_train_v2, revision: dd9894794ee991da07b33cc9d3772563d466d18d} # all 101 episodes
 training: null # see the policy owner's model card and train_config.json

@@ -1,7 +1,7 @@
 # Held-out evaluation of Diffusion p1 (the "before", 8/50 on 7101) on seed 9101 (owner: evaluation, Issue #4). Held-out step 3
 # of the #4 order (Oscar, 19 Dec): the overall before/after is Diffusion p1 -> ACT v3. final: never used for tuning or choice.
 name: p1_diffusion_final_9101
-status: template
+status: approved
 assignment: "#4"
 dataset: {repo_id: pai26NTUteam1/cutlery_baseline_std_20261216_p1, revision: 1032924b207ee9b7f4e3f0a11b97eed2838eb5d0} # 53 episodes
 training: null # see the policy owner's model card and train_config.json
