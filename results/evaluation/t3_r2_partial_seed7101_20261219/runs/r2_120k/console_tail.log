@@ -1,0 +1,17 @@
+: 0.333  [1/3]
+[rollout] per-episode log written to outputs/rollout/20261219-053252.jsonl; compare it with your dataset's store: uv run python scripts/store.py compare --store stores/<repo_name> --spec <your spec>.ttl --rollout-log outputs/rollout/20261219-053252.jsonl
+2026-12-19T05:32:40Z [107,115ms] [Warning] [omni.hydra] Mesh '/World/envs/env_3/Scene/diningtable/Meshes/dining_table_0000/mesh_0002/SM_Clutter_0073_Part_0000' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 84 in faceVarying primvars
+2026-12-19T05:32:40Z [107,115ms] [Warning] [omni.hydra] Mesh '/World/envs/env_3/Scene/diningtable/Meshes/dining_table_0000/mesh_0002/SM_Clutter_0073_Part_0000' has corrupted data in primvar 'displayOpacity': buffer size 1 doesn't match expected size 84 in faceVarying primvars
+2026-12-19T05:32:40Z [107,115ms] [Warning] [omni.hydra] Mesh '/World/envs/env_3/Scene/diningtable/Meshes/dining_table_0000/mesh_0001/SM_Clutter_0072_Part_0000' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 84 in faceVarying primvars
+2026-12-19T05:32:40Z [107,115ms] [Warning] [omni.hydra] Mesh '/World/envs/env_3/Scene/diningtable/Meshes/dining_table_0000/mesh_0001/SM_Clutter_0072_Part_0000' has corrupted data in primvar 'displayOpacity': buffer size 1 doesn't match expected size 84 in faceVarying primvars
+2026-12-19T05:32:40Z [107,115ms] [Warning] [omni.hydra] Mesh '/World/envs/env_3/Scene/diningtable/Meshes/dining_table_0000/mesh_0000/SM_Clutter_0071_Part_0000' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 768 in faceVarying primvars
+2026-12-19T05:32:40Z [107,115ms] [Warning] [omni.hydra] Mesh '/World/envs/env_3/Scene/diningtable/Meshes/dining_table_0000/mesh_0000/SM_Clutter_0071_Part_0000' has corrupted data in primvar 'displayOpacity': buffer size 1 doesn't match expected size 768 in faceVarying primvars
+2026-12-19T05:33:04Z [131,067ms] [Warning] [carb] Client gpu.foundation.plugin has acquired [gpu::unstable::IMemoryBudgetManagerFactory v0.1] 100 times. Consider accessing this interface with carb::getCachedInterface() (Performance warning)
+done: 1 succeeded, 2 failed, 0 aborted; errors 0
+manifest /home/glows/pai26/outputs/evaluation/v2_diffusion_r2_120k_development/smoke-20261219T053052Z/manifest.json
+next (general shell): uv run python scripts/team/analyze.py configs/experiments/v2_diffusion_r2_120k_development.yaml --manifest /home/glows/pai26/outputs/evaluation/v2_diffusion_r2_120k_development/smoke-20261219T053052Z/manifest.json
+=== full 05:46:15
+done: 8 succeeded, 20 failed, 0 aborted; errors 2
+manifest /home/glows/pai26/outputs/evaluation/v2_diffusion_r2_120k_development/20261219T054617Z/manifest.json
+next (general shell): uv run python scripts/team/analyze.py configs/experiments/v2_diffusion_r2_120k_development.yaml --manifest /home/glows/pai26/outputs/evaluation/v2_diffusion_r2_120k_development/20261219T054617Z/manifest.json
+=== ALL_DONE 07:26:21

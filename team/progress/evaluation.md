@@ -61,7 +61,7 @@
   - **Findings:** knife lifted 16/50 (100k: 7/50; p1: 16/50 at the same exposure, 2.6–2.7 passes). Fork never reached in 44/46 failures. New failure: knife carried to the fork's side in 5/50. The knife was knocked > 2 cm after placing in 3 of 9 placements, failing ep. 44 by 3 mm.
   - **Reading:** exposure matters (supports R2's larger batch for v3), but v2 still trails p1 at matched exposure; the fork and recovery gaps remain.
   - **Credits used:** ≈ 1.6 (L40S 0.83/h, 12:23–14:19 UTC); instance cancelled, SSH credentials removed.
-  - **Next:** E1 = T3 (v2 under R2) when it lands; T1 halfway/final, T2 final; held-out seeds last.
+  - **Next:** E1 = T3 (v2 under R2) when it lands; then the 19 Dec order on #4 (T1 to 360k, T1-s2; T2 not run); held-out seeds last.
 
 - **2026-12-18 · evaluation (@Joycelyn-Chen) · round-1 data vs the failures** (branch `eval/v2-200k-prep`)
   - **Tool:** `scripts/team/data_coverage.py` measures, from per-frame object positions and gripper actions (no video):
@@ -79,3 +79,11 @@
     - knocked knife 23% → 11%.
   - **Found:** the collector 04 teleop batch is not in the catalog yet. The carry-height batch spreads carry height by only about ±1 cm more than v2.
   - **Diagnostics:** gripper closes, misses (no lift within 2.5 s) and re-grasps per episode. "Set down" now requires the gripper command to be open (the same rule in the data tool). `failure_modes.py` reports re-grasps. `make test-team` 303 passed.
+
+- **2026-12-19 · evaluation (@Joycelyn-Chen) · π0.5 p1, E1 partial, reach geometry** (branch `eval/e1-t3-r2`)
+  - **π0.5 p1** (`cutlery-pi05-p1-development@d752df5`): 0/50. It does not fit its own training data offline (52% normalized action error; Diffusion 2.2%). Loading is verified correct. The newer π0.5 v2 20k fits (2.6%). [results](../../results/evaluation/pi05_p1_seed7101_20261219/README.md)
+  - **E1 partial** (T3 under R2, seed 7101 episodes 0–27; both runs shared one GPU and hit the 100-min cap): 120k 8/28, 60k 4/28, v2 200k 2/28 on the same episodes (paired p = 0.07). [results](../../results/evaluation/t3_r2_partial_seed7101_20261219/README.md)
+  - **Reach geometry** (`scripts/team/reach_geometry.py`): the Diffusion knife reach ignores the knife's x (slope ≈ 0; y tracks 0.66–0.92). High-x knives are lifted in 2/10 (T3 120k). Fork failures after a placed knife are missed descents: 8 of 9 hover 4–26 cm above the fork.
+  - **Funnel** (lead metric on #4) is now in `failure_modes.py`: knife lifted → placed → fork reached → success. T3 120k: 17 → 17 → 10 → 8 of 28.
+  - **Credits used:** ≈ 9.9 for ins-4rmo4l9y (17:27–05:20 UTC) (π0.5 run, then ~10.5 h idle while waiting on a question, GPU lost) and ≈ 1.7 for ins-xr1vpmlr (E1). Runs now go through a local queue that always cancels the instance.
+  - **Next:** queued on ins-9ypn5kdr: ACT v2 120k, π0.5 v2 20k (extras), then the full T3 120k rerun; then T1 120k on 20 Dec per #4.

@@ -90,3 +90,12 @@ def test_disturbed_after_placed():
     assert d["knife"] == {"placed": 3, "moved": 2, "moved_episodes": [1, 2], "moved_and_failed": 1}
     assert d["fork"]["placed"] == 0
     assert fm.disturbed_after_placed([{"diag": {"objects": {"knife": _obj("placed")}}}]) is None  # older logs
+
+
+def test_funnel_is_nested():
+    def ep(status, knife, fork):
+        return {"status": status, "geometry": {"hand_point": "tcp"},
+                "diag": {"objects": {"knife": _obj(knife), "fork": _obj(fork)}}}
+    eps = [ep("succeeded", "placed", "placed"), ep("failed", "placed", "reached"), ep("failed", "placed", "not_reached"),
+           ep("failed", "lifted", "reached"), ep("failed", "not_reached", "lifted")]
+    assert fm.funnel(eps) == {"episodes": 5, "knife_lifted": 4, "knife_placed": 3, "fork_reached": 2, "succeeded": 1}

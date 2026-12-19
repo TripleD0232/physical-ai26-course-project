@@ -1,0 +1,153 @@
+{
+ "schema": 1,
+ "stage": "evaluation",
+ "name": "v2_pi05_20k_development",
+ "assignment": "#4",
+ "status": "approved",
+ "phase": "development",
+ "smoke": false,
+ "run_id": "20261219T083242Z",
+ "created_utc": "2026-12-19T08:32:42+00:00",
+ "config_path": "configs/experiments/v2_pi05_20k_development.yaml",
+ "config_sha256": "4909ca6830bb8bc2ca70a97646c67c9e2ae5ecaae8700867ed98b42e639550c5",
+ "config": {
+  "name": "v2_pi05_20k_development",
+  "status": "approved",
+  "assignment": "#4",
+  "dataset": {
+   "repo_id": "pai26NTUteam1/cutlery_baseline_train_v2",
+   "revision": "dd9894794ee991da07b33cc9d3772563d466d18d"
+  },
+  "training": null,
+  "checkpoint": {
+   "repo_id": "pai26NTUteam1/cutlery-pi05-baseline-v2-pretrained-20k",
+   "revision": "aa1633b001e00dbb6ed7ffe32d9d9d02e0b35375"
+  },
+  "policy_type": "lerobot-pi05",
+  "specs": [
+   "my_specs/object_pose.ttl",
+   "my_specs/image_augmentation.ttl",
+   "my_specs/object_property.ttl"
+  ],
+  "evaluation": {
+   "phase": "development",
+   "task_file": "eval/cutlery_arrangement_eval.py",
+   "episode_length_s": 40,
+   "seeds": [
+    7101
+   ],
+   "rounds_per_seed": 50,
+   "num_envs": 4,
+   "action_horizon": null
+  },
+  "rollout_log": null,
+  "minutes_cap": 90,
+  "credit_cap": 1.3
+ },
+ "code": {
+  "commit": "a3df970201ca114c6ba29bddcca59392bd9513ce",
+  "dirty": false
+ },
+ "versions": {
+  "python": "3.11.18",
+  "lerobot": "0.4.4",
+  "isaacsim": "5.1.0.0",
+  "isaaclab": "0.54.3",
+  "torch": "2.7.0+cu128",
+  "huggingface_hub": "0.35.3"
+ },
+ "hardware": {
+  "gpus": [
+   {
+    "name": "NVIDIA L40S",
+    "driver": "580.126.09"
+   }
+  ]
+ },
+ "host": "9ypn5kdr",
+ "eval_file": {
+  "path": "eval/cutlery_arrangement_eval.py",
+  "sha256": "2c2ad6fb6992191412cba1bcb79f7595c2c5705fd716261453fa216f7d160664"
+ },
+ "episode_length_s": 40,
+ "checkpoint": {
+  "repo_id": "pai26NTUteam1/cutlery-pi05-baseline-v2-pretrained-20k",
+  "revision": "aa1633b001e00dbb6ed7ffe32d9d9d02e0b35375",
+  "path": null,
+  "local_dir": "/home/glows/pai26/checkpoints/pai26NTUteam1__cutlery-pi05-baseline-v2-pretrained-20k__aa1633b001e0",
+  "config_json_sha256_before": "dc57e2b4f552f08033cf9bc62903255a24ff67d68b046f152ca84bf8f5a8860b",
+  "model_safetensors_sha256": "a8fc754489687b47fafb6f9c9f61a6945096d289f277c5e7b5428266bc55b37d",
+  "config_type": "pi05"
+ },
+ "policy_type": "lerobot-pi05",
+ "seeds": [
+  7101
+ ],
+ "rounds_per_seed": 50,
+ "num_envs": 4,
+ "action_horizon": null,
+ "dataset": {
+  "repo_id": "pai26NTUteam1/cutlery_baseline_train_v2",
+  "revision": "dd9894794ee991da07b33cc9d3772563d466d18d"
+ },
+ "specs": [
+  "my_specs/object_pose.ttl",
+  "my_specs/image_augmentation.ttl",
+  "my_specs/object_property.ttl"
+ ],
+ "credit_cap": 1.3,
+ "runs": [
+  {
+   "seed": 7101,
+   "eval_rounds": 50,
+   "command": [
+    "/home/glows/pai26/.venv-sim/bin/python",
+    "/home/glows/pai26/scripts/team/diagnose_rollout.py",
+    "--task=eval/cutlery_arrangement_eval.py",
+    "--policy_type=lerobot-pi05",
+    "--policy_checkpoint_path=checkpoints/pai26NTUteam1__cutlery-pi05-baseline-v2-pretrained-20k__aa1633b001e0",
+    "--device=cuda",
+    "--enable_cameras",
+    "--headless",
+    "--eval_rounds=50",
+    "--seed=7101",
+    "--num_envs=4"
+   ],
+   "started_utc": "2026-12-19T08:32:50+00:00",
+   "exit_code": 0,
+   "finished_utc": "2026-12-19T09:30:57+00:00",
+   "console_log": "rollout_seed7101.log",
+   "interrupted": false,
+   "printed_final": {
+    "rate": 0.02,
+    "successes": 1,
+    "episodes": 50
+   },
+   "rollout_log": "outputs/rollout/20261219-083330.jsonl",
+   "rollout_log_copy": "rollout_seed7101.jsonl",
+   "rollout_log_sha256": "85cbaadbad6a9b48c6f33f067f24249544f4dc0a479beb0e55769258e4573295",
+   "counts": {
+    "succeeded": 1,
+    "failed": 49,
+    "aborted": 0
+   },
+   "header_seed": 7101,
+   "header_eval_sha256": "2c2ad6fb6992191412cba1bcb79f7595c2c5705fd716261453fa216f7d160664",
+   "header_episode_length_s": 40,
+   "diagnostics_copy": "diagnostics_seed7101.jsonl",
+   "frames_copy": "frames_seed7101"
+  }
+ ],
+ "errors": [],
+ "finished_utc": "2026-12-19T09:30:57+00:00",
+ "elapsed_s": 3487.4,
+ "totals": {
+  "succeeded": 1,
+  "failed": 49,
+  "aborted": 0
+ },
+ "rollout_logs": [
+  "outputs/rollout/20261219-083330.jsonl"
+ ],
+ "complete": true
+}

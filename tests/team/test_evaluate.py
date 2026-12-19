@@ -283,3 +283,20 @@ def test_ctrl_c_is_forwarded_and_later_seeds_are_skipped(fake, monkeypatch):
     assert first["interrupted"] and first["exit_code"] == 0  # the fake exits cleanly after SIGINT
     assert first["counts"]["aborted"] == 1 and sum(first["counts"].values()) < 40
     assert len(m["runs"]) == 1 and any("7102 skipped" in e for e in m["errors"]) and not m["complete"]
+
+
+def test_temporal_ensemble_coeff():
+    from pathlib import Path as _P
+    cfg = _cfg()
+    cfg["policy_type"] = "lerobot-act"
+    cfg["evaluation"]["temporal_ensemble_coeff"] = 0.01
+    assert not [e for e in evaluate.validate(cfg, {}) if "temporal" in e or "evaluation needs" in e]
+    cmd = evaluate.build_command(cfg, 7101, 50, "c", python="py", rollout=_P("scripts/team/diagnose_rollout.py"))
+    assert cmd[-1] == "--temporal_ensemble_coeff=0.01"
+    with pytest.raises(evaluate.EvaluateError):
+        evaluate.build_command(cfg, 7101, 50, "c", python="py", rollout=_P("scripts/rollout.py"))
+    cfg["evaluation"]["action_horizon"] = 8
+    assert any("action_horizon null or 1" in e for e in evaluate.validate(cfg, {}))
+    cfg["evaluation"]["action_horizon"] = None
+    cfg["policy_type"] = "lerobot-diffusion"
+    assert any("lerobot-act only" in e for e in evaluate.validate(cfg, {}))

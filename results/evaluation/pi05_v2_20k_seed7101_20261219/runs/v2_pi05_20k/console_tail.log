@@ -1,0 +1,12 @@
+ + transformers==4.53.3 (from git+https://github.com/huggingface/transformers.git@dcddb970176382c0fcf4521b0c0e6fc15894dfe0)
+outputs outputs/evaluation/v2_pi05_20k_development/<run id>/
+  python scripts/team/diagnose_rollout.py --task=eval/cutlery_arrangement_eval.py --policy_type=lerobot-pi05 '--policy_checkpoint_path=checkpoints/pai26NTUteam1__cutlery-pi05-baseline-v2-pretrained-20k__aa1633b001e0/<pretrained_model folder after download>' --device=cuda --enable_cameras --headless --eval_rounds=50 --seed=7101 --num_envs=4
+=== v2_pi05_20k_development smoke 08:22:47
+[Evaluation] Final success rate: 0.000  [0/3]
+done: 0 succeeded, 3 failed, 0 aborted; errors 0
+=== v2_pi05_20k_development full 08:32:31
+[Evaluation] Final success rate: 0.020  [1/50]
+done: 1 succeeded, 49 failed, 0 aborted; errors 0
+manifest /home/glows/pai26/outputs/evaluation/v2_pi05_20k_development/20261219T083242Z/manifest.json
+next (general shell): uv run python scripts/team/analyze.py configs/experiments/v2_pi05_20k_development.yaml --manifest /home/glows/pai26/outputs/evaluation/v2_pi05_20k_development/20261219T083242Z/manifest.json
+=== v2_pi05_20k_development END 09:30:57
