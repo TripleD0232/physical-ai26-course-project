@@ -1,6 +1,6 @@
 # T3 (Diffusion v2 under R2), episodes 0–27 of seed 7101 · 2026-12-19 (evaluation, Issue #4)
 
-Run **E1** of the v3 plan (PR #35): the v2 data and recipe with batch 16 instead of 2 (R2). Both T3 checkpoints ran side by side on one L40S. Each ran at half speed and was stopped by the config's 100-minute cap after **28 of 50 episodes**. The 28 episodes are valid: the start poses match episodes 0–27 of the earlier runs (0.1 mm), so the comparison below is paired. A full 50-episode rerun of 120k is queued; this folder is superseded once it is in.
+Run **E1** of the v3 plan (PR #35): the v2 data and recipe with batch 16 instead of 2 (R2). Both T3 checkpoints ran side by side on one L40S. Each ran at half speed and was stopped by the config's 100-minute cap after **28 of 50 episodes**. The 28 episodes are valid: the start poses match episodes 0–27 of the earlier runs (0.1 mm), so the comparison below is paired. **Superseded** by the [full 50-episode rerun](../t3_r2_120k_seed7101_20261219/README.md) (22/50).
 
 | Seed 7101, episodes 0–27 | Success | 120k vs it (only 120k / only it, exact McNemar p) | Knife set in its square |
 |---|---|---|---:|
