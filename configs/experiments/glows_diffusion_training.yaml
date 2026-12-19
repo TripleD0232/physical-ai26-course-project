@@ -16,7 +16,7 @@ training:
   seed: 42
   checkpoint_rule: final
   save_freq: 10000
-model_destination: pai26NTUteam1/cutlery-diffusion-baseline-v2-full  # use a fresh destination for a smoke test
+model_destination: null  # Set a fresh private team repo when publishing
 wandb:
   mode: online
   entity: pai26_ntu_team1

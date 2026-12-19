@@ -92,6 +92,9 @@ def command(config, root, dry_run, existing=False):
     wandb = config["wandb"]
     entity = text_field(wandb["entity"], "wandb entity", r"[\w.-]+", preview)
     project = text_field(wandb["project"], "wandb project", r"[\w.-]+", preview)
+    wandb_mode = wandb.get("mode", "online")
+    if wandb_mode not in ("online", "offline"):
+        raise ValueError("wandb mode must be online or offline")
     # LeRobot will reuse existing local data regardless of the requested revision.
     # Start each run with an empty dataset directory.
     dataset_root = run / "dataset"
@@ -102,7 +105,7 @@ def command(config, root, dry_run, existing=False):
         if config.get("model_destination") is not None:
             text_field(config["model_destination"], "private team model destination",
                        r"pai26NTUteam1/[a-zA-Z0-9][a-zA-Z0-9_-]*")
-        if wandb.get("mode", "online") != "online":
+        if wandb_mode != "online":
             raise ValueError("Glows training requires online W&B logging")
         cloud_deadline(config, preview)
     return run, [
@@ -111,7 +114,7 @@ def command(config, root, dry_run, existing=False):
         *policy_args, f"--steps={steps}", f"--batch_size={batch}", f"--seed={seed}", f"--save_freq={save_freq}",
         f"--log_freq={min(20, save_freq) if cloud else 1}", "--eval_freq=0", f"--job_name={name}",
         f"--output_dir={run / 'trainer'}",
-        *(["--dataset.video_backend=pyav", "--wandb.mode=online"] if cloud else []),
+        "--dataset.video_backend=pyav", f"--wandb.mode={wandb_mode}",
         "--wandb.enable=true", "--wandb.disable_artifact=true", f"--wandb.entity={entity}",
         f"--wandb.project={project}",
     ]
@@ -142,12 +145,12 @@ def publish_verified_model(run, config, record):
     repo = text_field(config["model_destination"], "private team model destination",
                       r"pai26NTUteam1/[a-zA-Z0-9][a-zA-Z0-9_-]*")
     source = Path(record["checkpoint"])
+    required = {"config.json", "train_config.json", "model.safetensors",
+                "policy_preprocessor.json", "policy_postprocessor.json"}
     files = [p for p in source.iterdir() if p.is_file() and
-             (p.name in {"config.json", "model.safetensors"} or
-              p.name.startswith(("policy_preprocessor", "policy_postprocessor")))]
-    required = {"config.json", "model.safetensors", "policy_preprocessor.json", "policy_postprocessor.json"}
+             (p.name in required or p.name.startswith(("policy_preprocessor", "policy_postprocessor")))]
     if not required.issubset(p.name for p in files):
-        raise ValueError("final checkpoint is missing required model or processor files")
+        raise ValueError("final checkpoint is missing required model, training config or processor files")
     api = HfApi()
     reservation = run / "model-repository.json"
     if not reservation.exists():

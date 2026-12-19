@@ -29,6 +29,8 @@ Publish HF model repo and SHA, W&B link, curves, resolved training settings, pro
 
 Update `team/progress/policy_learning.md` and the Issue with actual evidence, pending checks and next recipient.
 
+The local Diffusion pilot template uses PyAV and offline W&B logging. Set `wandb.mode: online` in an approved local copy to stream to the team project.
+
 ## Glows.ai deployment on one RTX 4090
 
 Use the curated 101-episode `pai26NTUteam1/cutlery_baseline_train_v2` at `dd9894794ee991da07b33cc9d3772563d466d18d`. Start with Diffusion. The ACT template uses the overnight development recipe. The Glows π0.5 template follows the course RTX 4090 recipe at batch size 8 with BF16, gradient checkpointing and expert-only updates. Verify memory and throughput with a short batch-8 run on the target instance before choosing a full budget. π0.5 initializes the course architecture from scratch and trains its expert with the vision-language backbone frozen. Simulation and task-success measurement belong on the evaluation server.
@@ -131,9 +133,9 @@ Give evaluation the model repo and SHA (or verified directory), policy type, dat
 
 ### Instance disk with final private model export
 
-On the running Glows container without DataDrive, store the approved YAML on the instance and give each run a fresh private team model destination. For the full Diffusion run use `model_destination: pai26NTUteam1/cutlery-diffusion-baseline-v2-full`. Give a smoke test its own name and destination. Log in on the instance with an HF token that can create and write private models in the team. In the launch, resume and verify commands, use `--instance-disk /root/pai-work` in place of `--datadrive "$DRIVE"`. Monitor `/root/pai-work/outputs/train/$RUN_NAME`. The same approved credit and rental window apply.
+On the running Glows container without DataDrive, store the approved YAML on the instance and give each run a fresh private team model destination. For example, assign `model_destination: pai26NTUteam1/cutlery-diffusion-v2-<run-name>`, substituting a unique run name. Give smoke tests their own destinations. Log in on the instance with an HF token that can create and write private models in the team. In the launch, resume and verify commands, use `--instance-disk /root/pai-work` in place of `--datadrive "$DRIVE"`. Monitor `/root/pai-work/outputs/train/$RUN_NAME`. The same approved credit and rental window apply.
 
-After final action verification the wrapper uploads weights and inference processors, verifies their bytes against a pinned Hub revision and writes `model_release.json`. Share the SHA with evaluation. If upload was interrupted during the approved window, rerun `--verify` on the intact instance to finish publication. Allow time for transfer and confirm the receipt before releasing the GPU. Intermediate checkpoints and optimizer, scheduler and RNG state live on the instance disk and disappear at release. For exact training recovery, copy a complete training checkpoint and run metadata before release.
+After final action verification the wrapper uploads weights, `config.json`, `train_config.json` and inference processors, verifies their bytes against a pinned Hub revision and writes `model_release.json`. Share the SHA with evaluation. If upload was interrupted during the approved window, rerun `--verify` on the intact instance to finish publication. Allow time for transfer and confirm the receipt before releasing the GPU. Intermediate checkpoints and optimizer, scheduler and RNG state live on the instance disk and disappear at release. For exact training recovery, copy a complete training checkpoint and run metadata before release.
 
 Evaluation can materialize any private release from its record on the destination server. Authenticate with team read access, set `MODEL_REPO` and `MODEL_SHA` from the receipt, and run:
 

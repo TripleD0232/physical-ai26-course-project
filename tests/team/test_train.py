@@ -18,7 +18,7 @@ def approved():
     config = yaml.safe_load(TEMPLATE.read_text())
     config.update(status="approved", minutes_cap=3)
     config["dataset"]["revision"] = "a" * 40
-    config["wandb"] = {"entity": "team", "project": "pilot"}
+    config["wandb"].update(entity="team", project="pilot")
     return config
 
 
@@ -43,6 +43,8 @@ def test_approved_launch(approved, tmp_path, monkeypatch):
     assert "--dataset.revision=" + "a" * 40 in argv
     assert "--policy.drop_n_last_frames=7" in argv
     assert "--policy.push_to_hub=false" in argv
+    assert "--dataset.video_backend=pyav" in argv
+    assert "--wandb.mode=offline" in argv
     run = tmp_path / "outputs/train/baseline_diffusion_pilot"
     assert yaml.safe_load((run / "training.yaml").read_text()) == approved
     assert f"--dataset.root={run / 'dataset'}" in argv
@@ -71,6 +73,7 @@ def test_template_preview(tmp_path, monkeypatch, capsys):
     ("recipe", "typo", 1),
     ("training", "steps", False),
     ("wandb", "entity", None),
+    ("wandb", "mode", "invalid"),
     (None, "minutes_cap", 0),
     (None, "credit_cap", 1),
     (None, "name", "../outside"),
@@ -171,8 +174,9 @@ def test_final_model_publish_and_retry(tmp_path, monkeypatch):
 
     source = tmp_path / "pretrained_model"
     source.mkdir()
-    names = ["model.safetensors", "config.json", "policy_preprocessor.json", "policy_postprocessor.json"]
-    for name in names + ["train_config.json"]:
+    names = ["model.safetensors", "config.json", "train_config.json",
+             "policy_preprocessor.json", "policy_postprocessor.json"]
+    for name in names + ["unrelated.json"]:
         (source / name).write_bytes(name.encode())
     entries = [SimpleNamespace(rfilename=n, lfs=SimpleNamespace(sha256=hashlib.sha256(n.encode()).hexdigest()))
                for n in names]

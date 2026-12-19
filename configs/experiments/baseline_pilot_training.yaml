@@ -12,6 +12,6 @@ training:
   seed: 42
   checkpoint_rule: final
 model_destination: null  # Assigned at publication after checkpoint verification
-wandb: {entity: null, project: null}
+wandb: {entity: null, project: null, mode: offline}
 minutes_cap: null
 credit_cap: 0
