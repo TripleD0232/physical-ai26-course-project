@@ -1,0 +1,50 @@
+# v3 (2026-12-19): v2 sources + feedback round 1 + teleop (collectors 01-04 and 06) + scripted re-grasp. Collector 06 arrived after the noon cutoff and was included by the coordinator.
+name: train_v3
+output: pai26NTUteam1/cutlery_train_v3
+sources:
+  - repo_id: pai26NTUteam1/cutlery_baseline_std_20261216_p1
+    revision: 1032924b207ee9b7f4e3f0a11b97eed2838eb5d0
+    episodes: 53
+  - repo_id: pai26NTUteam1/cutlery_baseline_std_20261216_p2
+    revision: 7b96fcd1609ac8b3ce07640dc9920ec6cce0dedb
+    episodes: 51
+    exclude: [18, 28, 43]
+  - repo_id: pai26NTUteam1/cutlery_knife_placed_20261218
+    revision: 1180d414df904f627c9dcf8a310d771b5d9e4111
+    episodes: 52
+  - repo_id: pai26NTUteam1/cutlery_knife_xedge_20261218_p1
+    revision: f9d748ffef36612c7bf29b0601e5a08d0c7077bb
+    episodes: 30
+  - repo_id: pai26NTUteam1/cutlery_knife_xedge_20261218_p2
+    revision: 8880f7db9c250498efa8bacbe22288ea92a07451
+    episodes: 32
+    exclude: [18]
+  - repo_id: pai26NTUteam1/cutlery_sequence_variation_20261218
+    revision: c551177d3d0af1f6d45500e10e66ee4f90dbeda1
+    episodes: 55
+  - repo_id: pai26NTUteam1/cutlery_trajectory_variation_20261218
+    revision: 73aa219eace51af4b71447674d88b8f226453bbd
+    episodes: 54
+    exclude: [18, 47]
+  - repo_id: pai26NTUteam1/cutlery_teleop_collector01_20261216
+    revision: b717d61200e2ff22d44c98e82f9bfb3d7fc158ab
+    episodes: 19
+    exclude: [0, 3, 4, 5, 6, 8, 11, 12, 13, 16]
+  - repo_id: pai26NTUteam1/cutlery_teleop_collector02_20261218
+    revision: f3a4f04740e85e16653dd8786a903b21f24aba52
+    episodes: 10
+  - repo_id: pai26NTUteam1/cutlery_teleop_collector03_20261218
+    revision: 271025d90983beabcb39c6ddec8fd9ba028fb8dd
+    episodes: 11
+  - repo_id: pai26NTUteam1/cutlery_teleop_collector04_20261217
+    revision: 0462ce85a79d4306a7a2c75d4866b47273d42d69
+    episodes: 10
+    exclude: [3]
+  - repo_id: pai26NTUteam1/cutlery_knife_regrasp_20261219
+    revision: 4c1482bb610ca6bc164dd5e739e0152a48bee1cb
+    episodes: 51
+    exclude: [30]
+  - repo_id: pai26NTUteam1/cutlery_teleop_collector06_20261219
+    revision: 90c6396c0b70d1e09c04c2b665220b18678c8ed4
+    episodes: 23
+    exclude: [0, 1, 2, 6, 8, 9, 10, 11, 13, 15, 16, 18, 20]

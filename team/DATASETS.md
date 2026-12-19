@@ -22,7 +22,8 @@ Do not combine v1 or v2 with each other or with `_p1` / `_p2`: they already cont
 
 | Dataset | Kind | Episodes | Revision (tag `v3.0`) | Use |
 |---|---|---|---|---|
-| `cutlery_baseline_train_v2` | curated training set | 101 | `dd9894794ee991da07b33cc9d3772563d466d18d` | **Train on this** until v3 (v2 + feedback round 1, due 12/19 18:00). |
+| `cutlery_train_v3` | curated training set: v2 sources + feedback round 1 + teleop | 420 | `f72d33e409e8972971810cb7b9a640d41e1f6006` | **Train on this**, with an episode list: T1 uses the 370 scripted episodes, the teleop-only run the 49 teleop episodes (section below). |
+| `cutlery_baseline_train_v2` | curated training set | 101 | `dd9894794ee991da07b33cc9d3772563d466d18d` | Earlier runs (T3 and before). |
 | `cutlery_baseline_train_v1` | curated training set (superseded) | 104 | `7b6c877169cb939b3ad3e6c14918792bbbd5f81a` | Earlier runs only; exclude 71, 81, 96. |
 | `cutlery_baseline_std_20261216_p1` | raw batch, part 1 | 53 | `1032924b207ee9b7f4e3f0a11b97eed2838eb5d0` | Source of v1; fine for smoke tests. |
 | `cutlery_baseline_std_20261216_p2` | raw batch, part 2 | 51 | `7b96fcd1609ac8b3ce07640dc9920ec6cce0dedb` | Source of v1. |
@@ -35,7 +36,15 @@ Do not combine v1 or v2 with each other or with `_p1` / `_p2`: they already cont
 | `cutlery_teleop_collector02_20261218` | teleop, collector_02 (keyboard) | 10 | `f3a4f04740e85e16653dd8786a903b21f24aba52` | Source of v3. 10 usable. Trimmed before upload (below). |
 | `cutlery_teleop_collector03_20261218` | teleop, collector_03 (keyboard) | 11 | `271025d90983beabcb39c6ddec8fd9ba028fb8dd` | Source of v3. 11 usable. Trimmed before upload (below). |
 | `cutlery_teleop_collector04_20261217` | teleop, collector_04 (keyboard, yrzheng0419) | 10 | `0462ce85a79d4306a7a2c75d4866b47273d42d69` | Source of v3, **exclude 3** (wrist flick, 3.2 rad/s; QA passes 10/10). Uploaded whole. Episode 1 is knife first; episode 4 re-grasps. |
+| `cutlery_knife_regrasp_20261219` | raw batch, feedback round 1: deliberate knife miss then re-grasp (`knife_regrasp`), derickkeat | 51 | `4c1482bb610ca6bc164dd5e739e0152a48bee1cb` | Source of v3 (in T1), **exclude 30**. 50 usable, 72,250 frames. |
+| `cutlery_teleop_collector06_20261219` | teleop, collector_06 (keyboard, derickkeat) | 23 | `90c6396c0b70d1e09c04c2b665220b18678c8ed4` | Source of v3 (teleop-only run, not T1), **exclude 0, 1, 2, 6, 8, 9, 10, 11, 13, 15, 16, 18, 20** (QA fails, wrist flick or plate movement). 10 usable, 10,147 frames; arrived after the 12/19 noon cutoff and included by the coordinator. Uploaded whole. |
 | `pilot_fixcheck_original_s4001` | pilot (reach-fix check) | 12 | `72b76dd7869717035baf1e8316e2e41b07b22a6a` | Held-out check only; never train on it. |
+
+### `cutlery_train_v3`: the round-1 training set
+
+- **What it is:** built 2026-12-19 by `configs/datasets/builds/train_v3.yaml` from 13 pinned sources: both baseline parts (v2's exclusions), the five scripted round-1 batches, the re-grasp batch, and teleop from collectors 01–04 and 06, each with its exclude list. Every episode's length, task, actions and states match its source. A fresh download at the revision above matches the build: actions and states identical, both cameras decode.
+- **QA (per source batch, teleop against the standard config):** 418 of 420 accepted. Both rejections fail `final_in_squares` measured from the plate's fixed start. v3 episode 252 (sequence source 38) is a borderline measurement and is kept. v3 episode 393 (re-grasp source 34) has the plate pushed about 22 cm: it is in the dataset but left out of every training list. Flagged (knife moved after placing, kept): 49 episodes, listed in the build's QA summary.
+- **Episode lists (zero-based):** scripted, 370 episodes: 0–320, 360–392, 394–409 (T1 and the second lab run). Teleop, 49 episodes: 321–359, 410–419 (teleop-only baseline). The exact JSON lists are on Issue #3.
 
 ### `cutlery_baseline_train_v2`: the baseline training set
 
@@ -68,7 +77,7 @@ Recorded 2026-12-16 to 12-18; analysis in `results/teleop/collectors_01_03_20261
 
 **Exception to the raw-batch rule (decision 2026-12-18):** these three batches were trimmed before upload: bad episodes deleted locally at each collector's request (details in the analysis README, section 1). The coordinator accepted them as uploaded; the pre-trim copies are kept on the recording machine. Later teleop batches upload whole and list exclusions instead.
 
-**In v3 (decision 2026-12-18):** included, and v3's announcement lists the teleop episode indices so the no-teleop ablation (T2) trains from the same build.
+**In v3 (decision 2026-12-18), not in T1 (decision 2026-12-19):** v3 includes all usable teleop episodes (collectors 01–04 and 06: 49 episodes, 53,846 frames). T1 trains on v3's scripted episodes only, and a teleop-only baseline trains on the teleop episodes; both use episode lists from the same v3 revision, posted on Issue #3. T2 is not run.
 
 ### Feedback round 1 batches (decision on Issue #26)
 
@@ -80,8 +89,6 @@ Not ready for training until they have a row in the catalog above. The data owne
 
 | Destination (`pai26NTUteam1/…`) | What | Owner | Seed | Status |
 |---|---|---|---|---|
-| `cutlery_teleop_collector05_<date>` | 10 keyboard teleop demos | lannight93816 (collector_05) | 65001 | assigned |
-| `cutlery_teleop_collector06_<date>` | 10 keyboard teleop demos | derickkeat (collector_06) | 66001 | after a working simulator |
 | `pilot_sequence_variation_20261217` | sequence-variant pilot clips for review | lannight93816 | 6001, 6002 | assigned |
 
 Teleop rules: `<date>` is the recording day (yyyymmdd); one batch per member, `--resume` on the same batch for later sessions. **Seeds (decision 2026-12-18):** session k of a batch (k = 0 for the first) uses the batch seed + 100 × k, because `teleop.py` reseeds at every launch and a resumed batch with the same seed replays the same start scenes; record each session's seed in the batch's row. For collectors 04–06 (round 1): knife first in about half the episodes, and about a third with a deliberate miss then re-grasp (#26).
