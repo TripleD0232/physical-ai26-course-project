@@ -4,6 +4,7 @@ One folder per summary, written by `scripts/team/analyze.py` from rollout logs t
 
 - [`development_seed7101_20261218/`](development_seed7101_20261218/README.md): Diffusion v2 0/50, Diffusion p1 8/50, ACT p1 2/50 (π0.5 blocked); failure stages with `evaluate.py --diagnose`, `failure_modes.py` and `failure_figures.py`.
 - [`v2_200k_seed7101_20261218/`](v2_200k_seed7101_20261218/README.md): Diffusion v2 at 200k updates 4/50 (100k: 0/50, paired p = 0.125; p1: 8/50); knife carried to the wrong side, knife knocked after placing.
+- [`pi05_p1_seed7101_20261219/`](pi05_p1_seed7101_20261219/README.md): π0.5 p1 0/50; open-loop action error 52% on its own training data (loading verified correct); the newer π0.5 v2 20k fits (2.6%).
 - [`data_coverage_round1_20261218/`](data_coverage_round1_20261218/README.md): how much of each missing capability the v3 sources demonstrate (`scripts/team/data_coverage.py`); recovery still the main gap (5 re-grasp episodes in 361).
 
 ## How a result is made
