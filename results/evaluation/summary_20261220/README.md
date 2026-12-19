@@ -42,4 +42,5 @@ Paired, exact McNemar: ACT v2 + ensembling vs p1 82 / 0 (p = 4 × 10⁻²⁵); T
 - Seed 7101 chose ACT and the ensembling setting, so only the held-out rows are unbiased.
 - The teleop-only and π0.5 results say nothing about teleop or π0.5 at higher exposure. T2 (v3 without teleop vs with) was not run.
 - Different GPUs can change single episodes. The lab 5070 Ti agreed with the L40S on 49/50 episodes of ACT v2 + ensembling. Paired comparisons stay on one machine type.
-Figure: `python scripts/team/summary_funnel_figure.py`.
+
+Figure: `python scripts/team/summary_funnel_figure.py` (repo root).
