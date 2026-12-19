@@ -1,0 +1,11 @@
+outputs outputs/evaluation/v2_act_120k_development/<run id>/
+  python scripts/team/diagnose_rollout.py --task=eval/cutlery_arrangement_eval.py --policy_type=lerobot-act '--policy_checkpoint_path=checkpoints/pai26NTUteam1__cutlery-act-baseline-v2-120k__a8496b148b2f/<pretrained_model folder after download>' --device=cuda --enable_cameras --headless --eval_rounds=50 --seed=7101 --num_envs=4
+=== v2_act_120k_development smoke 07:49:46
+[Evaluation] Final success rate: 1.000  [3/3]
+done: 3 succeeded, 0 failed, 0 aborted; errors 0
+=== v2_act_120k_development full 07:53:47
+[Evaluation] Final success rate: 0.500  [25/50]
+done: 25 succeeded, 25 failed, 0 aborted; errors 0
+manifest /home/glows/pai26/outputs/evaluation/v2_act_120k_development/20261219T075348Z/manifest.json
+next (general shell): uv run python scripts/team/analyze.py configs/experiments/v2_act_120k_development.yaml --manifest /home/glows/pai26/outputs/evaluation/v2_act_120k_development/20261219T075348Z/manifest.json
+=== v2_act_120k_development END 08:21:39

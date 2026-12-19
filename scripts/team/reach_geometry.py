@@ -60,8 +60,10 @@ def summarize(rows):
     s["fork_fail_after_knife"] = len(failed)
     s["fork_fail_over_fork"] = sum(r["fork"]["over_fork"] for r in failed)
     s["fork_fail_hovering"] = sum(r["fork"]["over_fork"] and r["fork"]["min_z_over_fork"] > HOVER_M for r in failed)
-    s["fork_success_min_z_median"] = (round(st.median(r["fork"]["min_z_over_fork"] for r in placed if r["success"]), 3)
-                                      if any(r["success"] for r in placed) else None)
+    s["fork_fail_min_z_median"] = (round(st.median(r["fork"]["min_z_over_fork"] for r in failed if r["fork"]["over_fork"]), 3)
+                                   if any(r["fork"]["over_fork"] for r in failed) else None)
+    zs = [r["fork"]["min_z_over_fork"] for r in placed if r["success"] and r["fork"]["over_fork"]]
+    s["fork_success_min_z_median"] = round(st.median(zs), 3) if zs else None
     return s
 
 
