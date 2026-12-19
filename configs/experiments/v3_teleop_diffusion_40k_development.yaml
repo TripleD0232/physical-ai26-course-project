@@ -1,0 +1,22 @@
+# Teleop-only Diffusion baseline (owner: evaluation, Issue #4). Item 3 of the #4 order (Oscar, 19 Dec); seed 7101 only.
+# Handoff on #4 (Oscar's agent, 2026-12-19): R2 (batch 16, seed 42, windows 2/16/8), 40k updates, final checkpoint.
+# Data: v3 teleop episodes 321-359, 410-419 (49 ep., 53,846 frames). Fork first in 41/49, low carry (data_coverage_v3_20261219).
+name: v3_teleop_diffusion_40k_development
+status: approved
+assignment: "#4"
+dataset: {repo_id: pai26NTUteam1/cutlery_train_v3, revision: f72d33e409e8972971810cb7b9a640d41e1f6006} # teleop list, 49 episodes
+training: null # see the policy owner's model card and train_config.json
+checkpoint: {repo_id: pai26NTUteam1/cutlery-diffusion-v3-teleop-r2, revision: cdd14d8084963faf8656868c1bcf36e97662087d} # tag step-040000
+policy_type: lerobot-diffusion # n_obs_steps 2, horizon 16, n_action_steps 8
+specs: [my_specs/object_pose.ttl, my_specs/image_augmentation.ttl, my_specs/object_property.ttl]
+evaluation:
+  phase: development
+  task_file: eval/cutlery_arrangement_eval.py # unchanged official evaluation
+  episode_length_s: 40
+  seeds: [7101]
+  rounds_per_seed: 50 # rollout --eval_rounds per seed
+  num_envs: 4 # same as the paired runs
+  action_horizon: null # checkpoint default unless the training manifest sets one
+rollout_log: null # outputs/rollout/<timestamp>.jsonl, one per seed
+minutes_cap: 100
+credit_cap: 1.5 # one GlowsAI L40S (0.83 credits/h)
