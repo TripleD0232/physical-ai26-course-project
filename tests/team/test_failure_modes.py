@@ -99,3 +99,10 @@ def test_funnel_is_nested():
     eps = [ep("succeeded", "placed", "placed"), ep("failed", "placed", "reached"), ep("failed", "placed", "not_reached"),
            ep("failed", "lifted", "reached"), ep("failed", "not_reached", "lifted")]
     assert fm.funnel(eps) == {"episodes": 5, "knife_lifted": 4, "knife_placed": 3, "fork_reached": 2, "succeeded": 1}
+
+
+def test_funnel_counts_in_target_as_placed():
+    knife = {**_obj("off_table"), "in_target": True}  # resting in its square, but read as off_table on another GPU
+    ep = {"status": "failed", "geometry": {"hand_point": "tcp"}, "diag": {"objects": {"knife": knife, "fork": _obj("reached")}}}
+    f = fm.funnel([ep])
+    assert f["knife_lifted"] == 1 and f["knife_placed"] == 1 and f["fork_reached"] == 1
