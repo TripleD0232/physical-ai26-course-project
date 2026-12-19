@@ -10,8 +10,8 @@ Held-out step 1 of the #4 order. This is the checkpoint and inference setting fi
 
 - It holds up on unseen start poses and lighting: 92% held out against 94% on the development seed.
 - Failures (8):
-  - **knife:** 4 episodes where it is lifted but not placed, or set down outside its square, and 1 where it is reached but not lifted;
-  - **fork:** 4 episodes where it is reached but not lifted, and 4 where it is lifted but not placed.
+  - **4 at the fork:** reached but not lifted.
+  - **4 at the knife:** the fork was placed in its square, but the knife ended outside its own. In 3 the knife was lifted and not placed; in 1 it was reached and not lifted.
   - The plate was pushed > 2 cm in 2 episodes.
   - None is the default-setting stall over the fork. Table: [`failure_modes.md`](failure_modes.md).
 - The held-out comparisons (ACT v3, Diffusion p1, T3, T1) pair with these episodes: same seeds, same per-episode start factors.
