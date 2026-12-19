@@ -2,6 +2,7 @@
 
 One folder per summary, written by `scripts/team/analyze.py` from rollout logs that `scripts/team/evaluate.py` produced.
 
+- **[`summary_20261220/`](summary_20261220/README.md): the report summary**: held-out funnel figure, the seed-7101 chain and caveats.
 - [`development_seed7101_20261218/`](development_seed7101_20261218/README.md): Diffusion v2 0/50, Diffusion p1 8/50, ACT p1 2/50 (π0.5 blocked); failure stages with `evaluate.py --diagnose`, `failure_modes.py` and `failure_figures.py`.
 - [`v2_200k_seed7101_20261218/`](v2_200k_seed7101_20261218/README.md): Diffusion v2 at 200k updates 4/50 (100k: 0/50, paired p = 0.125; p1: 8/50); knife carried to the wrong side, knife knocked after placing.
 - [`t3_r2_120k_seed7101_20261219/`](t3_r2_120k_seed7101_20261219/README.md): T3 Diffusion v2 under R2 at 120k, full 50: **22/50** (vs v2 200k 4/50, p < 0.0001; vs ACT v2 25/50, p = 0.65).

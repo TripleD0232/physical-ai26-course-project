@@ -1,0 +1,22 @@
+# ACT v2 seed 2 (seed 43, 120k) with ensembling 0.01, seed 7101 (owner: evaluation, Issue #4). Second training seed (#3, 19 Dec).
+# Template: fill checkpoint.revision from the handoff (full SHA of the final tag), then status: approved.
+name: act_v2_seed2_te001_development
+status: template
+assignment: "#4"
+dataset: {repo_id: pai26NTUteam1/cutlery_baseline_train_v2, revision: dd9894794ee991da07b33cc9d3772563d466d18d} # all 101 episodes
+training: null # see the policy owner's model card and train_config.json
+checkpoint: {repo_id: null, revision: null} # pai26NTUteam1/cutlery-act-v2-120k-seed2 at the final tag
+policy_type: lerobot-act # obs 1, chunk 100; temporal ensembling queries every step
+specs: [my_specs/object_pose.ttl, my_specs/image_augmentation.ttl, my_specs/object_property.ttl]
+evaluation:
+  phase: development
+  task_file: eval/cutlery_arrangement_eval.py # unchanged official evaluation
+  episode_length_s: 40
+  seeds: [7101]
+  rounds_per_seed: 50
+  num_envs: 4
+  action_horizon: null # ignored with ensembling (one action per query)
+  temporal_ensemble_coeff: 0.01 # #4 rule (47/50 vs 25/50 on 7101); needs --diagnose
+rollout_log: null
+minutes_cap: 120
+credit_cap: 1.7 # one GlowsAI L40S (0.83 credits/h)
