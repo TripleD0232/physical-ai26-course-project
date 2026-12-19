@@ -1,6 +1,6 @@
 # v3 training and evaluation plan, with the teleop ablation (proposal, 2026-12-18)
 
-> **Superseded in part (19 Dec):** the T1/T2 parts below are replaced by the coordinator's 19 Dec plan: T1 runs to 360k (checkpoints at 120k, 240k and 360k), a second-seed T1-s2 runs at 120k, and T2 is not run. See [#3](https://github.com/TripleD0232/physical-ai26-course-project/issues/3#issuecomment-7863524159) and [#4](https://github.com/TripleD0232/physical-ai26-course-project/issues/4#issuecomment-7863620699). Kept as the 18 Dec record.
+> **Superseded (19 Dec):** this 18 Dec proposal is replaced by the team's 19 Dec plans. ACT is the headline model: ACT v2 → ACT v3 (scripted v3 data) on held-out seeds 9101 and 9102, with Diffusion T1 secondary and T2 not run. See [#3](https://github.com/TripleD0232/physical-ai26-course-project/issues/3#issuecomment-7865230928), [#4](https://github.com/TripleD0232/physical-ai26-course-project/issues/4#issuecomment-7865234068) and the decisions in [`team/PROJECT.md`](../../../team/PROJECT.md). Kept as the 18 Dec record.
 
 **Status: proposal.** Written by collector_03 (evaluation owner, #4) with an AI assistant, for review by the policy owner (#3) and the coordinator (#26). The policy owner chooses the recipe (team/handoffs/policy_learning.md); nothing here is approved until it is confirmed on #3. The evidence is from `results/evaluation/development_seed7101_20261218/`, Issues #3, #4 and #26, and the teleop analysis in this folder (`README.md`).
 
