@@ -113,6 +113,17 @@ def disturbed_after_placed(eps: list[dict]) -> dict | None:
     return out
 
 
+def funnel(eps: list[dict]) -> dict:
+    """The lead metric fixed on #4 (19 Dec): episodes that got at least this far, each step inside the previous one.
+    Knife lifted: carried 3 cm (lifted or placed at the end); knife placed: ends in its square; fork reached: the hand
+    came within 5 cm of the fork (or moved it) in an episode whose knife is placed."""
+    lifted = [e for e in eps if e["status"] == "succeeded" or stage(e, "knife") in ("lifted", "placed")]
+    placed = [e for e in lifted if e["status"] == "succeeded" or stage(e, "knife") == "placed"]
+    reached = [e for e in placed if e["status"] == "succeeded" or stage(e, "fork") != "not_reached"]
+    return {"episodes": len(eps), "knife_lifted": len(lifted), "knife_placed": len(placed), "fork_reached": len(reached),
+            "succeeded": sum(e["status"] == "succeeded" for e in eps)}
+
+
 def summarize(label: str, eps: list[dict]) -> dict:
     n = len(eps)
     ok = sum(e["status"] == "succeeded" for e in eps)
@@ -129,7 +140,7 @@ def summarize(label: str, eps: list[dict]) -> dict:
                 for obj in OBJECTS:
                     by_factor[k][v][f"{obj}_{stage(e, obj)}"] += 1
     return {
-        "label": label, "episodes": n, "succeeded": ok, "failed": len(failed),
+        "label": label, "episodes": n, "succeeded": ok, "failed": len(failed), "funnel": funnel(eps),
         "stage_counts_failed": {obj: {s: stages[obj].get(s, 0) for s in STAGES} for obj in OBJECTS},
         "patterns_failed": Counter(pattern(e) for e in failed).most_common(),
         "swapped": sum(swapped(e) for e in eps),
@@ -178,6 +189,12 @@ def render(report: dict) -> str:
         st = {o: ", ".join(f"{k} {v}" for k, v in s["stage_counts_failed"][o].items() if v) or "-" for o in OBJECTS}
         L.append(f"| {s['label']} | {s['succeeded']}/{s['episodes']} | {s['failed']} | {st['fork']} | {st['knife']} | "
                  f"{s['swapped']} | {s['plate_drift_over_2cm']} | {s['first_move_s']['median']} |")
+    L += ["", "Funnel (lead metric, #4): episodes reaching each step; each step is inside the previous one.", "",
+          "| Checkpoint | Knife lifted | Knife placed | Fork reached | Success |", "|---|---|---|---|---|"]
+    for s in report["checkpoints"]:
+        f = s["funnel"]
+        L.append(f"| {s['label']} | {f['knife_lifted']}/{f['episodes']} | {f['knife_placed']} | {f['fork_reached']} | "
+                 f"{f['succeeded']} |")
     for s in report["checkpoints"]:
         L += ["", f"## {s['label']}", "", "Failure patterns:", ""]
         L += [f"- {p}: {c}" for p, c in s["patterns_failed"]] or ["- none"]

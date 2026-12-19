@@ -8,6 +8,17 @@ Stages come from scripts/team/diagnose_rollout.py (not_reached: hand never withi
 | r2_60k | 4/28 | 24 | not_reached 24 | not_reached 11, reached 13 | 0 | 0 | 6.43 |
 | v2_200k | 4/50 | 46 | not_reached 44, placed 2 | not_reached 29, reached 5, lifted 7, placed 4, off_table 1 | 5 | 0 | 5.7 |
 | p1_diffusion | 8/50 | 42 | not_reached 37, reached 2, lifted 3 | not_reached 23, reached 11, lifted 4, placed 4 | 1 | 1 | 5.48 |
+| p1_act | 2/50 | 48 | not_reached 45, reached 3 | not_reached 11, reached 13, lifted 3, placed 20, off_table 1 | 0 | 0 | 13.23 |
+
+Funnel (lead metric, #4): episodes reaching each step; each step is inside the previous one.
+
+| Checkpoint | Knife lifted | Knife placed | Fork reached | Success |
+|---|---|---|---|---|
+| r2_120k | 17/28 | 17 | 10 | 8 |
+| r2_60k | 4/28 | 4 | 4 | 4 |
+| v2_200k | 15/50 | 8 | 4 | 4 |
+| p1_diffusion | 16/50 | 12 | 12 | 8 |
+| p1_act | 25/50 | 22 | 3 | 2 |
 
 ## r2_120k
 
@@ -97,13 +108,35 @@ Failures by start factor (failed / episodes):
 - temperature: high 9/12, low 18/20, mid 15/18
 - wording: color 25/26, name 17/24
 
+## p1_act
+
+Failure patterns:
+
+- fork not_reached / knife placed: 19
+- fork not_reached / knife reached: 13
+- fork not_reached / knife not_reached: 11
+- fork reached / knife lifted: 2
+- fork not_reached / knife off_table: 1
+- fork reached / knife placed: 1
+- fork not_reached / knife lifted: 1
+
+Failures by start factor (failed / episodes):
+
+- fork_x: high 19/20, low 13/13, mid 16/17
+- fork_y: high 17/17, low 11/13, mid 20/20
+- knife_x: high 16/17, low 12/12, mid 20/21
+- knife_y: high 16/17, low 17/17, mid 15/16
+- intensity: high 20/21, low 15/15, mid 13/14
+- temperature: high 12/12, low 20/20, mid 16/18
+- wording: color 25/26, name 23/24
+
 ## Across checkpoints
 
-28 shared episodes; failed by every checkpoint: 14; solved by at least one: 14.
+28 shared episodes; failed by every checkpoint: 13; solved by at least one: 15.
 
-- fork not_reached / knife not_reached: 36
-- fork not_reached / knife reached: 12
-- fork not_reached / knife placed: 3
-- fork not_reached / knife lifted: 2
+- fork not_reached / knife not_reached: 37
+- fork not_reached / knife reached: 17
+- fork not_reached / knife placed: 7
 - fork reached / knife placed: 2
 - fork not_reached / knife off_table: 1
+- fork not_reached / knife lifted: 1
