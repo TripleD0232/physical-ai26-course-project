@@ -1,0 +1,154 @@
+{
+ "schema": 1,
+ "stage": "evaluation",
+ "name": "p1_diffusion_final_9102",
+ "assignment": "#4",
+ "status": "approved",
+ "phase": "final",
+ "smoke": false,
+ "run_id": "20261219T173522Z",
+ "created_utc": "2026-12-19T17:35:22+00:00",
+ "config_path": "configs/experiments/p1_diffusion_final_9102.yaml",
+ "config_sha256": "9cac1f1ce7e60d43c6174395c5eb45eefbc47cccdf690b061fd59c6ce71d1a92",
+ "config": {
+  "name": "p1_diffusion_final_9102",
+  "status": "approved",
+  "assignment": "#4",
+  "dataset": {
+   "repo_id": "pai26NTUteam1/cutlery_baseline_std_20261216_p1",
+   "revision": "1032924b207ee9b7f4e3f0a11b97eed2838eb5d0"
+  },
+  "training": null,
+  "checkpoint": {
+   "repo_id": "pai26NTUteam1/cutlery-diffusion-p1-development",
+   "revision": "6ebf144629ffda373a69859e955dc644f456a3fd"
+  },
+  "policy_type": "lerobot-diffusion",
+  "specs": [
+   "my_specs/object_pose.ttl",
+   "my_specs/image_augmentation.ttl",
+   "my_specs/object_property.ttl"
+  ],
+  "evaluation": {
+   "phase": "final",
+   "task_file": "eval/cutlery_arrangement_eval.py",
+   "episode_length_s": 40,
+   "seeds": [
+    9102
+   ],
+   "rounds_per_seed": 50,
+   "num_envs": 4,
+   "action_horizon": null
+  },
+  "rollout_log": null,
+  "minutes_cap": 100,
+  "credit_cap": 1.5
+ },
+ "code": {
+  "commit": "efce32bc472d20be4db76a224b83b80ff48b3f6c",
+  "dirty": false
+ },
+ "versions": {
+  "python": "3.11.18",
+  "lerobot": "0.4.4",
+  "isaacsim": "5.1.0.0",
+  "isaaclab": "0.54.3",
+  "torch": "2.7.0+cu128",
+  "huggingface_hub": "0.35.3"
+ },
+ "hardware": {
+  "gpus": [
+   {
+    "name": "NVIDIA L40S",
+    "driver": "580.126.09"
+   }
+  ]
+ },
+ "host": "xg86v8ky",
+ "eval_file": {
+  "path": "eval/cutlery_arrangement_eval.py",
+  "sha256": "2c2ad6fb6992191412cba1bcb79f7595c2c5705fd716261453fa216f7d160664"
+ },
+ "episode_length_s": 40,
+ "checkpoint": {
+  "repo_id": "pai26NTUteam1/cutlery-diffusion-p1-development",
+  "revision": "6ebf144629ffda373a69859e955dc644f456a3fd",
+  "path": null,
+  "local_dir": "/home/glows/pai26/checkpoints/pai26NTUteam1__cutlery-diffusion-p1-development__6ebf144629ff",
+  "config_json_sha256_before": "85f44071907f77d6158c7e3241c2fa44cb05c9ff2c40ecf2d9408b82a9a970e5",
+  "model_safetensors_sha256": "35d5ab7118cbb6a80080b276218b4d89bc02d3b14cf9b0c71a0385d931c5b02b",
+  "config_type": "diffusion"
+ },
+ "policy_type": "lerobot-diffusion",
+ "seeds": [
+  9102
+ ],
+ "rounds_per_seed": 50,
+ "num_envs": 4,
+ "action_horizon": null,
+ "temporal_ensemble_coeff": null,
+ "dataset": {
+  "repo_id": "pai26NTUteam1/cutlery_baseline_std_20261216_p1",
+  "revision": "1032924b207ee9b7f4e3f0a11b97eed2838eb5d0"
+ },
+ "specs": [
+  "my_specs/object_pose.ttl",
+  "my_specs/image_augmentation.ttl",
+  "my_specs/object_property.ttl"
+ ],
+ "credit_cap": 1.5,
+ "runs": [
+  {
+   "seed": 9102,
+   "eval_rounds": 50,
+   "command": [
+    "/home/glows/pai26/.venv-sim/bin/python",
+    "/home/glows/pai26/scripts/team/diagnose_rollout.py",
+    "--task=eval/cutlery_arrangement_eval.py",
+    "--policy_type=lerobot-diffusion",
+    "--policy_checkpoint_path=checkpoints/pai26NTUteam1__cutlery-diffusion-p1-development__6ebf144629ff",
+    "--device=cuda",
+    "--enable_cameras",
+    "--headless",
+    "--eval_rounds=50",
+    "--seed=9102",
+    "--num_envs=4"
+   ],
+   "started_utc": "2026-12-19T17:35:26+00:00",
+   "exit_code": 0,
+   "finished_utc": "2026-12-19T18:47:33+00:00",
+   "console_log": "rollout_seed9102.log",
+   "interrupted": false,
+   "printed_final": {
+    "rate": 0.12,
+    "successes": 6,
+    "episodes": 50
+   },
+   "rollout_log": "outputs/rollout/20261219-173753.jsonl",
+   "rollout_log_copy": "rollout_seed9102.jsonl",
+   "rollout_log_sha256": "d75034256ebb3c851c46adca2bedcba279b10cdff769fe09f46764bede49832d",
+   "counts": {
+    "succeeded": 6,
+    "failed": 44,
+    "aborted": 0
+   },
+   "header_seed": 9102,
+   "header_eval_sha256": "2c2ad6fb6992191412cba1bcb79f7595c2c5705fd716261453fa216f7d160664",
+   "header_episode_length_s": 40,
+   "diagnostics_copy": "diagnostics_seed9102.jsonl",
+   "frames_copy": "frames_seed9102"
+  }
+ ],
+ "errors": [],
+ "finished_utc": "2026-12-19T18:47:33+00:00",
+ "elapsed_s": 4327.9,
+ "totals": {
+  "succeeded": 6,
+  "failed": 44,
+  "aborted": 0
+ },
+ "rollout_logs": [
+  "outputs/rollout/20261219-173753.jsonl"
+ ],
+ "complete": true
+}
