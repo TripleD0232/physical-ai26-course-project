@@ -1,0 +1,1698 @@
+{
+ "pi05_v2_20k": {
+  "summary": {
+   "episodes": 50,
+   "knife_slope_x": 0.37,
+   "knife_slope_y": 0.55,
+   "knife_misses": 47,
+   "knife_misses_hand_over_knife": 28,
+   "knife_miss_median_dx": 0.006,
+   "knife_placed": 2,
+   "fork_fail_after_knife": 1,
+   "fork_fail_over_fork": 0,
+   "fork_fail_hovering": 0,
+   "fork_fail_min_z_median": null,
+   "fork_success_min_z_median": 0.009
+  },
+  "episodes": [
+   {
+    "episode": 0,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0538,
+     0.2432
+    ],
+    "hand_at_knife": [
+     -0.05299999937415123,
+     0.24199999868869781,
+     0.20499999821186066
+    ]
+   },
+   {
+    "episode": 1,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0611,
+     0.2303
+    ],
+    "hand_at_knife": [
+     -0.003000000026077032,
+     0.2409999966621399,
+     0.10599999874830246
+    ]
+   },
+   {
+    "episode": 2,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0846,
+     0.2837
+    ],
+    "hand_at_knife": [
+     0.014000000432133675,
+     0.2630000114440918,
+     0.11100000143051147
+    ]
+   },
+   {
+    "episode": 3,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0309,
+     0.2216
+    ],
+    "hand_at_knife": [
+     -0.035999998450279236,
+     0.23499999940395355,
+     0.026000000536441803
+    ]
+   },
+   {
+    "episode": 4,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0338,
+     0.2645
+    ],
+    "hand_at_knife": [
+     -0.003000000026077032,
+     0.24500000476837158,
+     0.07400000095367432
+    ]
+   },
+   {
+    "episode": 5,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0052,
+     0.2859
+    ],
+    "hand_at_knife": [
+     -0.014000000432133675,
+     0.2590000033378601,
+     0.10999999940395355
+    ]
+   },
+   {
+    "episode": 6,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0219,
+     0.2272
+    ],
+    "hand_at_knife": [
+     -0.06400000303983688,
+     0.23600000143051147,
+     0.11699999868869781
+    ]
+   },
+   {
+    "episode": 7,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0523,
+     0.2918
+    ],
+    "hand_at_knife": [
+     -0.05900000035762787,
+     0.2619999945163727,
+     0.052000001072883606
+    ]
+   },
+   {
+    "episode": 8,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0824,
+     0.2275
+    ],
+    "hand_at_knife": [
+     -0.08699999749660492,
+     0.210999995470047,
+     0.2939999997615814
+    ]
+   },
+   {
+    "episode": 9,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0574,
+     0.2197
+    ],
+    "hand_at_knife": [
+     -0.04699999839067459,
+     0.23499999940395355,
+     0.012000000104308128
+    ]
+   },
+   {
+    "episode": 10,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0143,
+     0.2126
+    ],
+    "hand_at_knife": [
+     0.009999999776482582,
+     0.22100000083446503,
+     0.10899999737739563
+    ]
+   },
+   {
+    "episode": 11,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0091,
+     0.2425
+    ],
+    "hand_at_knife": [
+     0.009999999776482582,
+     0.2409999966621399,
+     0.0949999988079071
+    ]
+   },
+   {
+    "episode": 12,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0237,
+     0.2705
+    ],
+    "hand_at_knife": [
+     0.004999999888241291,
+     0.2709999978542328,
+     0.0820000022649765
+    ]
+   },
+   {
+    "episode": 13,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0532,
+     0.2675
+    ],
+    "hand_at_knife": [
+     -0.04399999976158142,
+     0.2619999945163727,
+     0.07999999821186066
+    ]
+   },
+   {
+    "episode": 14,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0981,
+     0.276
+    ],
+    "hand_at_knife": [
+     -0.08399999886751175,
+     0.25699999928474426,
+     0.06800000369548798
+    ]
+   },
+   {
+    "episode": 15,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0091,
+     0.2226
+    ],
+    "hand_at_knife": [
+     -0.017999999225139618,
+     0.21699999272823334,
+     0.16099999845027924
+    ]
+   },
+   {
+    "episode": 16,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0918,
+     0.2265
+    ],
+    "hand_at_knife": [
+     0.0010000000474974513,
+     0.24500000476837158,
+     0.12700000405311584
+    ]
+   },
+   {
+    "episode": 17,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0849,
+     0.2379
+    ],
+    "hand_at_knife": [
+     -0.07999999821186066,
+     0.23999999463558197,
+     0.2070000022649765
+    ]
+   },
+   {
+    "episode": 18,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0013,
+     0.2208
+    ],
+    "hand_at_knife": [
+     -0.017000000923871994,
+     0.22599999606609344,
+     0.1550000011920929
+    ]
+   },
+   {
+    "episode": 19,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0965,
+     0.2909
+    ],
+    "hand_at_knife": [
+     0.00800000037997961,
+     0.24799999594688416,
+     0.12700000405311584
+    ]
+   },
+   {
+    "episode": 20,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0206,
+     0.2608
+    ],
+    "hand_at_knife": [
+     -0.029999999329447746,
+     0.2639999985694885,
+     0.11800000071525574
+    ]
+   },
+   {
+    "episode": 21,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0902,
+     0.2244
+    ],
+    "hand_at_knife": [
+     -0.08399999886751175,
+     0.23499999940395355,
+     0.024000000208616257
+    ]
+   },
+   {
+    "episode": 22,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0441,
+     0.2367
+    ],
+    "hand_at_knife": [
+     -0.03999999910593033,
+     0.23999999463558197,
+     0.03400000184774399
+    ]
+   },
+   {
+    "episode": 23,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.038,
+     0.2505
+    ],
+    "hand_at_knife": [
+     -0.03500000014901161,
+     0.2549999952316284,
+     0.03999999910593033
+    ]
+   },
+   {
+    "episode": 24,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0548,
+     0.2156
+    ],
+    "hand_at_knife": [
+     0.009999999776482582,
+     0.20200000703334808,
+     0.15299999713897705
+    ]
+   },
+   {
+    "episode": 25,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0126,
+     0.273
+    ],
+    "hand_at_knife": [
+     -0.03799999877810478,
+     0.25099998712539673,
+     0.05999999865889549
+    ]
+   },
+   {
+    "episode": 26,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0611,
+     0.2302
+    ],
+    "hand_at_knife": [
+     -0.003000000026077032,
+     0.25200000405311584,
+     0.17599999904632568
+    ]
+   },
+   {
+    "episode": 27,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0579,
+     0.2378
+    ],
+    "hand_at_knife": [
+     -0.035999998450279236,
+     0.2409999966621399,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 28,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0814,
+     0.2772
+    ],
+    "hand_at_knife": [
+     0.0020000000949949026,
+     0.2809999883174896,
+     0.09300000220537186
+    ]
+   },
+   {
+    "episode": 29,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0225,
+     0.2387
+    ],
+    "hand_at_knife": [
+     -0.03500000014901161,
+     0.22599999606609344,
+     0.24199999868869781
+    ]
+   },
+   {
+    "episode": 30,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0539,
+     0.2966
+    ],
+    "hand_at_knife": [
+     -0.02800000086426735,
+     0.26600000262260437,
+     0.05400000140070915
+    ]
+   },
+   {
+    "episode": 31,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0154,
+     0.2891
+    ],
+    "hand_at_knife": [
+     0.010999999940395355,
+     0.25600001215934753,
+     0.09300000220537186
+    ]
+   },
+   {
+    "episode": 32,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0636,
+     0.2304
+    ],
+    "hand_at_knife": [
+     0.004000000189989805,
+     0.2240000069141388,
+     0.12099999934434891
+    ]
+   },
+   {
+    "episode": 33,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0433,
+     0.2589
+    ],
+    "hand_at_knife": [
+     -0.00800000037997961,
+     0.26100000739097595,
+     0.11800000071525574
+    ]
+   },
+   {
+    "episode": 34,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0356,
+     0.2637
+    ],
+    "hand_at_knife": [
+     -0.03799999877810478,
+     0.26499998569488525,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": false,
+     "min_z_over_fork": null
+    }
+   },
+   {
+    "episode": 35,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0551,
+     0.2555
+    ],
+    "hand_at_knife": [
+     -0.06599999964237213,
+     0.2590000033378601,
+     0.08500000089406967
+    ]
+   },
+   {
+    "episode": 36,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0869,
+     0.2617
+    ],
+    "hand_at_knife": [
+     -0.08399999886751175,
+     0.25200000405311584,
+     0.07500000298023224
+    ]
+   },
+   {
+    "episode": 37,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0492,
+     0.2275
+    ],
+    "hand_at_knife": [
+     -0.052000001072883606,
+     0.2370000034570694,
+     0.06599999964237213
+    ]
+   },
+   {
+    "episode": 38,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0105,
+     0.2596
+    ],
+    "hand_at_knife": [
+     -0.02800000086426735,
+     0.25600001215934753,
+     0.08900000154972076
+    ]
+   },
+   {
+    "episode": 39,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0573,
+     0.2877
+    ],
+    "hand_at_knife": [
+     -0.05700000002980232,
+     0.2529999911785126,
+     0.09099999815225601
+    ]
+   },
+   {
+    "episode": 40,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0973,
+     0.2749
+    ],
+    "hand_at_knife": [
+     0.004000000189989805,
+     0.2669999897480011,
+     0.07000000029802322
+    ]
+   },
+   {
+    "episode": 41,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.058,
+     0.2853
+    ],
+    "hand_at_knife": [
+     -0.05299999937415123,
+     0.27000001072883606,
+     0.06499999761581421
+    ]
+   },
+   {
+    "episode": 42,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0916,
+     0.2254
+    ],
+    "hand_at_knife": [
+     -0.10400000214576721,
+     0.2290000021457672,
+     0.1289999932050705
+    ]
+   },
+   {
+    "episode": 43,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0173,
+     0.2762
+    ],
+    "hand_at_knife": [
+     -0.009999999776482582,
+     0.2709999978542328,
+     0.09399999678134918
+    ]
+   },
+   {
+    "episode": 44,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0505,
+     0.2306
+    ],
+    "hand_at_knife": [
+     -0.0010000000474974513,
+     0.23100000619888306,
+     0.14300000667572021
+    ]
+   },
+   {
+    "episode": 45,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0023,
+     0.2622
+    ],
+    "hand_at_knife": [
+     -0.026000000536441803,
+     0.25600001215934753,
+     0.10100000351667404
+    ]
+   },
+   {
+    "episode": 46,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0149,
+     0.2584
+    ],
+    "hand_at_knife": [
+     0.009999999776482582,
+     0.2630000114440918,
+     0.07000000029802322
+    ]
+   },
+   {
+    "episode": 47,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0199,
+     0.272
+    ],
+    "hand_at_knife": [
+     -0.010999999940395355,
+     0.2630000114440918,
+     0.054999999701976776
+    ]
+   },
+   {
+    "episode": 48,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.038,
+     0.2706
+    ],
+    "hand_at_knife": [
+     -0.052000001072883606,
+     0.25999999046325684,
+     0.0860000029206276
+    ]
+   },
+   {
+    "episode": 49,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0681,
+     0.209
+    ],
+    "hand_at_knife": [
+     -0.06800000369548798,
+     0.23999999463558197,
+     0.054999999701976776
+    ]
+   }
+  ]
+ },
+ "act_v2_120k": {
+  "summary": {
+   "episodes": 50,
+   "knife_slope_x": 1.1,
+   "knife_slope_y": 1.06,
+   "knife_misses": 2,
+   "knife_misses_hand_over_knife": 2,
+   "knife_miss_median_dx": 0.006,
+   "knife_placed": 50,
+   "fork_fail_after_knife": 25,
+   "fork_fail_over_fork": 24,
+   "fork_fail_hovering": 11,
+   "fork_fail_min_z_median": 0.02,
+   "fork_success_min_z_median": 0.009
+  },
+  "episodes": [
+   {
+    "episode": 0,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0538,
+     0.2432
+    ],
+    "hand_at_knife": [
+     -0.052000001072883606,
+     0.22699999809265137,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 1,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0611,
+     0.2303
+    ],
+    "hand_at_knife": [
+     -0.05999999865889549,
+     0.2160000056028366,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 2,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0846,
+     0.2837
+    ],
+    "hand_at_knife": [
+     -0.08699999749660492,
+     0.2800000011920929,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 3,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0309,
+     0.2216
+    ],
+    "hand_at_knife": [
+     -0.020999999716877937,
+     0.20800000429153442,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.03400000184774399
+    }
+   },
+   {
+    "episode": 4,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0338,
+     0.2645
+    ],
+    "hand_at_knife": [
+     -0.024000000208616257,
+     0.24899999797344208,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 5,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0052,
+     0.2859
+    ],
+    "hand_at_knife": [
+     -0.008999999612569809,
+     0.27900001406669617,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 6,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0219,
+     0.2272
+    ],
+    "hand_at_knife": [
+     -0.013000000268220901,
+     0.21299999952316284,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.03099999949336052
+    }
+   },
+   {
+    "episode": 7,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0523,
+     0.2918
+    ],
+    "hand_at_knife": [
+     -0.04600000008940697,
+     0.2879999876022339,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 8,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0824,
+     0.2275
+    ],
+    "hand_at_knife": [
+     -0.08500000089406967,
+     0.21699999272823334,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 9,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0574,
+     0.2197
+    ],
+    "hand_at_knife": [
+     -0.05900000035762787,
+     0.20600000023841858,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 10,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0143,
+     0.2126
+    ],
+    "hand_at_knife": [
+     -0.004000000189989805,
+     0.1979999989271164,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 11,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0091,
+     0.2425
+    ],
+    "hand_at_knife": [
+     0.0010000000474974513,
+     0.22599999606609344,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 12,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0237,
+     0.2705
+    ],
+    "hand_at_knife": [
+     -0.013000000268220901,
+     0.26499998569488525,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.03500000014901161
+    }
+   },
+   {
+    "episode": 13,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0532,
+     0.2675
+    ],
+    "hand_at_knife": [
+     -0.04800000041723251,
+     0.2529999911785126,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 14,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0981,
+     0.276
+    ],
+    "hand_at_knife": [
+     -0.09799999743700027,
+     0.2639999985694885,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.03500000014901161
+    }
+   },
+   {
+    "episode": 15,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0091,
+     0.2226
+    ],
+    "hand_at_knife": [
+     0.0010000000474974513,
+     0.20999999344348907,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 16,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0918,
+     0.2265
+    ],
+    "hand_at_knife": [
+     -0.09000000357627869,
+     0.2160000056028366,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 17,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0849,
+     0.2379
+    ],
+    "hand_at_knife": [
+     -0.0860000029206276,
+     0.22599999606609344,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 18,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0013,
+     0.2208
+    ],
+    "hand_at_knife": [
+     0.004999999888241291,
+     0.20900000631809235,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 19,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0965,
+     0.2909
+    ],
+    "hand_at_knife": [
+     -0.09600000083446503,
+     0.28299999237060547,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 20,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0206,
+     0.2608
+    ],
+    "hand_at_knife": [
+     -0.009999999776482582,
+     0.24400000274181366,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.03099999949336052
+    }
+   },
+   {
+    "episode": 21,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0902,
+     0.2244
+    ],
+    "hand_at_knife": [
+     -0.09200000017881393,
+     0.20999999344348907,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 22,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0441,
+     0.2367
+    ],
+    "hand_at_knife": [
+     -0.04100000113248825,
+     0.22300000488758087,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 23,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.038,
+     0.2505
+    ],
+    "hand_at_knife": [
+     -0.02800000086426735,
+     0.23800000548362732,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 24,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0548,
+     0.2156
+    ],
+    "hand_at_knife": [
+     -0.05400000140070915,
+     0.2029999941587448,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "placed",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 25,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0126,
+     0.273
+    ],
+    "hand_at_knife": [
+     0.0010000000474974513,
+     0.2590000033378601,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": false,
+     "min_z_over_fork": null
+    }
+   },
+   {
+    "episode": 26,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0611,
+     0.2302
+    ],
+    "hand_at_knife": [
+     -0.05999999865889549,
+     0.21899999678134918,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.032999999821186066
+    }
+   },
+   {
+    "episode": 27,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0579,
+     0.2378
+    ],
+    "hand_at_knife": [
+     -0.05700000002980232,
+     0.22599999606609344,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.009999999776482582
+    }
+   },
+   {
+    "episode": 28,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0814,
+     0.2772
+    ],
+    "hand_at_knife": [
+     -0.07999999821186066,
+     0.2639999985694885,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.03400000184774399
+    }
+   },
+   {
+    "episode": 29,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0225,
+     0.2387
+    ],
+    "hand_at_knife": [
+     -0.012000000104308128,
+     0.2280000001192093,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 30,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0539,
+     0.2966
+    ],
+    "hand_at_knife": [
+     -0.04899999871850014,
+     0.28200000524520874,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 31,
+    "success": false,
+    "knife_got": false,
+    "knife_xy": [
+     -0.0154,
+     0.2891
+    ],
+    "hand_at_knife": [
+     -0.014000000432133675,
+     0.2840000092983246,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": false,
+     "min_z_over_fork": null
+    }
+   },
+   {
+    "episode": 32,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0636,
+     0.2304
+    ],
+    "hand_at_knife": [
+     -0.05999999865889549,
+     0.21699999272823334,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 33,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0433,
+     0.2589
+    ],
+    "hand_at_knife": [
+     -0.03400000184774399,
+     0.24500000476837158,
+     0.019999999552965164
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.029999999329447746
+    }
+   },
+   {
+    "episode": 34,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0356,
+     0.2637
+    ],
+    "hand_at_knife": [
+     -0.020999999716877937,
+     0.24899999797344208,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.03099999949336052
+    }
+   },
+   {
+    "episode": 35,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0551,
+     0.2555
+    ],
+    "hand_at_knife": [
+     -0.04899999871850014,
+     0.2409999966621399,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.035999998450279236
+    }
+   },
+   {
+    "episode": 36,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0869,
+     0.2617
+    ],
+    "hand_at_knife": [
+     -0.08399999886751175,
+     0.25200000405311584,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 37,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0492,
+     0.2275
+    ],
+    "hand_at_knife": [
+     -0.04600000008940697,
+     0.2160000056028366,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 38,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0105,
+     0.2596
+    ],
+    "hand_at_knife": [
+     -0.003000000026077032,
+     0.24799999594688416,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 39,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0573,
+     0.2877
+    ],
+    "hand_at_knife": [
+     -0.052000001072883606,
+     0.2809999883174896,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 40,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0973,
+     0.2749
+    ],
+    "hand_at_knife": [
+     -0.09000000357627869,
+     0.2709999978542328,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 41,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.058,
+     0.2853
+    ],
+    "hand_at_knife": [
+     -0.05400000140070915,
+     0.27799999713897705,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 42,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0916,
+     0.2254
+    ],
+    "hand_at_knife": [
+     -0.09300000220537186,
+     0.2160000056028366,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.03200000151991844
+    }
+   },
+   {
+    "episode": 43,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0173,
+     0.2762
+    ],
+    "hand_at_knife": [
+     -0.006000000052154064,
+     0.2619999945163727,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 44,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0505,
+     0.2306
+    ],
+    "hand_at_knife": [
+     -0.04699999839067459,
+     0.2160000056028366,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 45,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0023,
+     0.2622
+    ],
+    "hand_at_knife": [
+     -0.0020000000949949026,
+     0.2529999911785126,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 46,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0149,
+     0.2584
+    ],
+    "hand_at_knife": [
+     -0.003000000026077032,
+     0.23899999260902405,
+     0.017999999225139618
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 47,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0199,
+     0.272
+    ],
+    "hand_at_knife": [
+     -0.013000000268220901,
+     0.257999986410141,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.035999998450279236
+    }
+   },
+   {
+    "episode": 48,
+    "success": false,
+    "knife_got": true,
+    "knife_xy": [
+     -0.038,
+     0.2706
+    ],
+    "hand_at_knife": [
+     -0.03200000151991844,
+     0.25600001215934753,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "reached",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   },
+   {
+    "episode": 49,
+    "success": true,
+    "knife_got": true,
+    "knife_xy": [
+     -0.0681,
+     0.209
+    ],
+    "hand_at_knife": [
+     -0.07000000029802322,
+     0.19499999284744263,
+     0.008999999612569809
+    ],
+    "fork": {
+     "stage": "lifted",
+     "over_fork": true,
+     "min_z_over_fork": 0.008999999612569809
+    }
+   }
+  ]
+ }
+}
