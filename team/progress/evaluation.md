@@ -85,5 +85,5 @@
   - **E1 partial** (T3 under R2, seed 7101 episodes 0–27; both runs shared one GPU and hit the 100-min cap): 120k 8/28, 60k 4/28, v2 200k 2/28 on the same episodes (paired p = 0.07). [results](../../results/evaluation/t3_r2_partial_seed7101_20261219/README.md)
   - **Reach geometry** (`scripts/team/reach_geometry.py`): the Diffusion knife reach ignores the knife's x (slope ≈ 0; y tracks 0.66–0.92). High-x knives are lifted in 2/10 (T3 120k). Fork failures after a placed knife are missed descents: 8 of 9 hover 4–26 cm above the fork.
   - **Funnel** (lead metric on #4) is now in `failure_modes.py`: knife lifted → placed → fork reached → success. T3 120k: 17 → 17 → 10 → 8 of 28.
-  - **Credits used:** ≈ 10.4 for ins-4rmo4l9y (π0.5 run, then ~10.5 h idle while waiting on a question, GPU lost) and ≈ 1.7 for ins-xr1vpmlr (E1). Runs now go through a local queue that always cancels the instance.
+  - **Credits used:** ≈ 9.9 for ins-4rmo4l9y (17:27–05:20 UTC) (π0.5 run, then ~10.5 h idle while waiting on a question, GPU lost) and ≈ 1.7 for ins-xr1vpmlr (E1). Runs now go through a local queue that always cancels the instance.
   - **Next:** queued on ins-9ypn5kdr: ACT v2 120k, π0.5 v2 20k (extras), then the full T3 120k rerun; then T1 120k on 20 Dec per #4.
