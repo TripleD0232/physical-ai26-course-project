@@ -10,7 +10,7 @@ Declared comparison (Oscar, #4 and PR #51, recorded before any T1 result): the A
 - **Paired (start factors identical in 50/50 episodes):** both succeed 4, ACT v2 only 15, ACT v3 only 9, both fail 22. Exact McNemar **p = 0.31**, so the difference is not significant. The direction favours ACT v2.
 - **The strategy changed:** ACT v3 moves the fork first in 21/50 episodes; ACT v2 never does (0/50). The funnel is knife-first, so ACT v3's "knife lifted" is 27. In 7 of its failures the fork was placed but the knife was never lifted.
 - **ACT v2 has one failure mode:** the knife is placed, then the fork is reached but not lifted (26 of 31 failures). ACT v3 succeeds in 8 of those episodes, which are 8 of its 9 v3-only wins. It loses 15 others, mostly by stalling on the object it went to second.
-- **With ensembling 0.01,** the same checkpoints are at the ceiling on seed 7101: 47/50 each on the L40S, and ACT v2 48/50 on this lane. ACT v3 reaches 96/100 held out. Ensembling suppresses the order switching seen here.
+- **With ensembling 0.01,** the same checkpoints are at the ceiling on seed 7101: 47/50 each on the L40S, and ACT v2 48/50 on this lane. ACT v3 reaches 96/100 held out. With ensembling, ACT v3 still moves the fork first in about half the episodes (26/50 on seed 7101 and 46/100 held out, 21 + 25, in the L40S diagnostics; 42/50 for ACT v3 120k on 7101), and it completes either order. What ensembling removes is the stall on the second object. (ACT v2 with ensembling: fork first in 1/50 on 7101 and 3/100 held out.)
 - **Suggested wording:** without ensembling, the v3 data did not improve ACT on 7101 (19 → 13, n.s.). It changed the strategy (fork first in 42% of episodes), and consistent success depends on inference-time ensembling.
 
 ## Machine type
