@@ -1,0 +1,11 @@
+outputs outputs/evaluation/v2_diffusion_r2_60k_development/<run id>/
+  python scripts/team/diagnose_rollout.py --task=eval/cutlery_arrangement_eval.py --policy_type=lerobot-diffusion '--policy_checkpoint_path=checkpoints/pai26NTUteam1__cutlery-diffusion-v2-r2__5eb0a18a12bd/<pretrained_model folder after download>' --device=cuda --enable_cameras --headless --eval_rounds=50 --seed=7101 --num_envs=4
+=== v2_diffusion_r2_60k_development smoke 12:23:28
+[Evaluation] Final success rate: 0.000  [0/3]
+done: 0 succeeded, 3 failed, 0 aborted; errors 0
+=== v2_diffusion_r2_60k_development full 12:31:58
+[Evaluation] Final success rate: 0.080  [4/50]
+done: 4 succeeded, 46 failed, 0 aborted; errors 0
+manifest /home/glows/pai26/outputs/evaluation/v2_diffusion_r2_60k_development/20261220T123208Z/manifest.json
+next (general shell): uv run python scripts/team/analyze.py configs/experiments/v2_diffusion_r2_60k_development.yaml --manifest /home/glows/pai26/outputs/evaluation/v2_diffusion_r2_60k_development/20261220T123208Z/manifest.json
+=== v2_diffusion_r2_60k_development END 13:53:10

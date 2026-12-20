@@ -10,6 +10,7 @@ Every number is from the official `eval/cutlery_arrangement_eval.py` (40 s grade
 |---|---|---|---|
 | Diffusion p1 (the first evaluation, the "before") | 10/100 [6, 17] | 36 → 25 → 23 → 10 | [`heldout_p1_t3_20261220`](../heldout_p1_t3_20261220/README.md) |
 | T3: Diffusion, v2 data, R2 recipe, 120k | 47/100 [38, 57] | 74 → 73 → 53 → 47 | same |
+| T3 at 60k (matched exposure for T1 240k; L40S) | 11/100 [6, 19] | 29 → 24 → 16 → 11 | [`t3_r2_60k_l40s_20261220`](../t3_r2_60k_l40s_20261220/README.md) |
 | **ACT v2 120k + temporal ensembling 0.01** | **92/100 [85, 96]** | 99 → 95 → 95 → 92 | [`act_v2_te001_heldout_20261219`](../act_v2_te001_heldout_20261219/README.md) |
 | **ACT v3 final (400k) + ensembling: the headline "after"** | **96/100 [90, 98]** | 99 → 99 → 99 → 96 | [`act_v3_final_heldout_20261220`](../act_v3_final_heldout_20261220/README.md) |
 | T1: Diffusion on v3, declared checkpoint | *pending* | | |
