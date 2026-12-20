@@ -1,0 +1,23 @@
+=== v2_act_120k_development full 14:53:18
+evaluation v2_act_120k_development (development, status approved)
+task eval/cutlery_arrangement_eval.py sha256 2c2ad6fb6992191412cba1bcb79f7595c2c5705fd716261453fa216f7d160664, episode_length_s 40 (graded, unchanged)
+checkpoint pai26NTUteam1/cutlery-act-baseline-v2-120k@a8496b148b2f617cb3cf533f3a8fca4090e1ee67 -> checkpoints/pai26NTUteam1__cutlery-act-baseline-v2-120k__a8496b148b2f/ (git-ignored: True)
+policy lerobot-act, num_envs 4, action horizon checkpoint default, trials 50 over seeds [7101]
+outputs outputs/evaluation/v2_act_120k_development/<run id>/
+[Evaluation] round done: 2/4 succeeded; cumulative success rate: 0.500 [2/4]
+[Evaluation] round done: 2/4 succeeded; cumulative success rate: 0.500 [4/8]
+[Evaluation] round done: 2/4 succeeded; cumulative success rate: 0.500 [6/12]
+[Evaluation] round done: 1/4 succeeded; cumulative success rate: 0.438 [7/16]
+[Evaluation] round done: 2/4 succeeded; cumulative success rate: 0.450 [9/20]
+[Evaluation] round done: 2/4 succeeded; cumulative success rate: 0.458 [11/24]
+[Evaluation] round done: 2/4 succeeded; cumulative success rate: 0.464 [13/28]
+[Evaluation] round done: 0/4 succeeded; cumulative success rate: 0.406 [13/32]
+[Evaluation] round done: 1/4 succeeded; cumulative success rate: 0.389 [14/36]
+[Evaluation] round done: 1/4 succeeded; cumulative success rate: 0.375 [15/40]
+[Evaluation] round done: 2/4 succeeded; cumulative success rate: 0.386 [17/44]
+[Evaluation] round done: 1/4 succeeded; cumulative success rate: 0.375 [18/48]
+[Evaluation] round done: 1/2 succeeded; cumulative success rate: 0.380 [19/50]
+[Evaluation] Final success rate: 0.380  [19/50]
+done: 19 succeeded, 31 failed, 0 aborted; errors 0
+manifest <repo>/outputs/evaluation/v2_act_120k_development/20261220T065319Z/manifest.json
+=== v2_act_120k_development END 15:31:32
