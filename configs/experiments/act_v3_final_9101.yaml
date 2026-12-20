@@ -1,0 +1,22 @@
+# Held-out ACT v3 final (400k) with ensembling 0.01 on seed 9101 (owner: evaluation, Issue #4). Headline: ACT v2 -> ACT v3, paired with act_v2_120k_final_9101.
+# final: never used for tuning or choice.
+name: act_v3_final_9101
+status: approved
+assignment: "#4"
+dataset: {repo_id: pai26NTUteam1/cutlery_train_v3, revision: f72d33e409e8972971810cb7b9a640d41e1f6006} # 370 scripted episodes
+training: null # see the policy owner's model card and train_config.json
+checkpoint: {repo_id: pai26NTUteam1/cutlery-act-v3noteleop, revision: 07f1812616adf8903615bad10f397c54641c38ad} # tag step-400000 (final, declared on #4); train_config: 400k steps, seed 42, v3@f72d33e, 370 episodes
+policy_type: lerobot-act # obs 1, chunk 100; temporal ensembling queries every step
+specs: [my_specs/object_pose.ttl, my_specs/image_augmentation.ttl, my_specs/object_property.ttl]
+evaluation:
+  phase: final
+  task_file: eval/cutlery_arrangement_eval.py # unchanged official evaluation
+  episode_length_s: 40
+  seeds: [9101]
+  rounds_per_seed: 50
+  num_envs: 4
+  action_horizon: null # checkpoint default
+  temporal_ensemble_coeff: 0.01 # #4 rule (47/50 vs 25/50 on 7101); needs --diagnose
+rollout_log: null
+minutes_cap: 120
+credit_cap: 1.7 # one GlowsAI L40S (0.83 credits/h)

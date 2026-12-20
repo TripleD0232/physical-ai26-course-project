@@ -2,10 +2,14 @@
 
 One folder per summary, written by `scripts/team/analyze.py` from rollout logs that `scripts/team/evaluate.py` produced.
 
+- **[`summary_20261220/`](summary_20261220/README.md): the report summary**: held-out funnel figure, the seed-7101 chain and caveats.
+- [`act_v3_final_heldout_20261220/`](act_v3_final_heldout_20261220/README.md): **held out** 9101 + 9102: **ACT v3 final 400k + ensembling 96/100** (48/50, 48/50) vs ACT v2 92/100: paired 6 / 2, p = 0.29 (not significant); knife placed 99 vs 95; re-grasps in 7 episodes (v2: 0).
+- [`act_v3_final_te001_seed7101_20261220/`](act_v3_final_te001_seed7101_20261220/README.md): ACT v3 final 400k + ensembling on 7101: **47/50**, the same as 120k and ACT v2 (ceiling).
 - [`development_seed7101_20261218/`](development_seed7101_20261218/README.md): Diffusion v2 0/50, Diffusion p1 8/50, ACT p1 2/50 (π0.5 blocked); failure stages with `evaluate.py --diagnose`, `failure_modes.py` and `failure_figures.py`.
 - [`v2_200k_seed7101_20261218/`](v2_200k_seed7101_20261218/README.md): Diffusion v2 at 200k updates 4/50 (100k: 0/50, paired p = 0.125; p1: 8/50); knife carried to the wrong side, knife knocked after placing.
 - [`t3_r2_120k_seed7101_20261219/`](t3_r2_120k_seed7101_20261219/README.md): T3 Diffusion v2 under R2 at 120k, full 50: **22/50** (vs v2 200k 4/50, p < 0.0001; vs ACT v2 25/50, p = 0.65).
 - [`pi05_v2_20k_seed7101_20261219/`](pi05_v2_20k_seed7101_20261219/README.md): π0.5 v2 20k 1/50; smooth motion and reaches the knife, but rarely grasps (knife lifted 3/50).
+- [`teleop_act_40k_te001_seed7101_20261220/`](teleop_act_40k_te001_seed7101_20261220/README.md): teleop-only ACT 40k + ensembling **34/50** on the 49 teleop episodes (teleop-only Diffusion 0/50); fork-first, re-grasps in 12 episodes.
 - [`teleop_diffusion_40k_seed7101_20261220/`](teleop_diffusion_40k_seed7101_20261220/README.md): teleop-only Diffusion 40k **0/50**; it fits offline (joints 1.4–7.9%) but never approaches the utensils closed-loop.
 - [`heldout_p1_t3_20261220/`](heldout_p1_t3_20261220/README.md): **held out** 9101 + 9102: Diffusion p1 **10/100**, T3 120k **47/100** (ACT v2 + ensembling 92/100); paired p < 10⁻⁸ for each step.
 - [`act_v3_120k_te001_seed7101_20261220/`](act_v3_120k_te001_seed7101_20261220/README.md): ACT v3 at 120k (intermediate) with ensembling **47/50**, the same as ACT v2 120k (2 vs 2 discordant); v3 re-grasps after a miss (2 episodes), v2 never does.
