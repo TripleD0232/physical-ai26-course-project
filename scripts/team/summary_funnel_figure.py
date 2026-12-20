@@ -5,11 +5,12 @@ INK, MUTED, GRID, SURF = "#1f1f1f", "#5f5f5f", "#e4e4e1", "#fcfcfb"
 steps = ["Knife lifted", "Knife placed", "Fork reached", "Success"]
 rows = [("Diffusion p1 (before)", [36, 25, 23, 10], "#2a78d6"),
         ("T3: Diffusion v2, R2 120k", [74, 73, 53, 47], "#eb6834"),
-        ("ACT v2 120k + ensembling", [99, 95, 95, 92], "#1baf7a")]
+        ("ACT v2 120k + ensembling", [99, 95, 95, 92], "#1baf7a"),
+        ("ACT v3 400k + ensembling", [99, 99, 99, 96], "#7a5bd6")]
 fig, ax = plt.subplots(figsize=(10, 5), facecolor=SURF); ax.set_facecolor(SURF)
-w = 0.26
+w = 0.2
 for k, (lab, vals, c) in enumerate(rows):
-    xs = [i + (k - 1) * w for i in range(len(steps))]
+    xs = [i + (k - 1.5) * w for i in range(len(steps))]
     ax.bar(xs, vals, width=w, color=c, label=lab, edgecolor=SURF, linewidth=2)
     for x, v in zip(xs, vals):
         ax.text(x, v + 1.5, str(v), ha="center", fontsize=9, color=INK)
@@ -18,6 +19,6 @@ ax.set_ylim(0, 108); ax.set_ylabel("Episodes of 100 (held-out seeds 9101 + 9102)
 ax.yaxis.grid(True, color=GRID); ax.set_axisbelow(True)
 for s in ("top", "right", "left"): ax.spines[s].set_visible(False)
 ax.spines["bottom"].set_color(GRID); ax.tick_params(colors=MUTED, length=0)
-ax.legend(frameon=False, fontsize=9, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3, labelcolor=INK)
-ax.set_title("Held-out funnel: how far each policy gets", loc="left", color=INK, fontsize=12, pad=28)
+ax.legend(frameon=False, fontsize=9, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, labelcolor=INK)
+ax.set_title("Held-out funnel: how far each policy gets", loc="left", color=INK, fontsize=12, pad=44)
 fig.tight_layout(); fig.savefig("results/evaluation/summary_20261220/heldout_funnel.png", dpi=130, facecolor=SURF)

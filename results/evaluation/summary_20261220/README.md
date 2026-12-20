@@ -1,4 +1,4 @@
-# Evaluation summary for the report · as of 2026-12-20 03:30 Taipei (evaluation, Issue #4)
+# Evaluation summary for the report · as of 2026-12-20 15:00 Taipei (evaluation, Issue #4)
 
 Every number is from the official `eval/cutlery_arrangement_eval.py` (40 s graded), 50 episodes per seed, run with `scripts/team/evaluate.py --diagnose` on a GlowsAI L40S. Each row links to its own folder with manifests, logs and failure tables. Seed 7101 is the development seed: it was used to read failures and to choose the model and inference setting. The held-out seeds 9101 and 9102 were untouched until the choices were fixed.
 
@@ -11,10 +11,10 @@ Every number is from the official `eval/cutlery_arrangement_eval.py` (40 s grade
 | Diffusion p1 (the first evaluation, the "before") | 10/100 [6, 17] | 36 → 25 → 23 → 10 | [`heldout_p1_t3_20261220`](../heldout_p1_t3_20261220/README.md) |
 | T3: Diffusion, v2 data, R2 recipe, 120k | 47/100 [38, 57] | 74 → 73 → 53 → 47 | same |
 | **ACT v2 120k + temporal ensembling 0.01** | **92/100 [85, 96]** | 99 → 95 → 95 → 92 | [`act_v2_te001_heldout_20261219`](../act_v2_te001_heldout_20261219/README.md) |
-| ACT v3 final (400k) + ensembling: the headline "after" | *pending* (checkpoint ≈ 13:00 Taipei 20 Dec) | | |
+| **ACT v3 final (400k) + ensembling: the headline "after"** | **96/100 [90, 98]** | 99 → 99 → 99 → 96 | [`act_v3_final_heldout_20261220`](../act_v3_final_heldout_20261220/README.md) |
 | T1: Diffusion on v3, declared checkpoint | *pending* | | |
 
-Paired, exact McNemar: ACT v2 + ensembling vs p1 82 / 0 (p = 4 × 10⁻²⁵); T3 vs p1 40 / 3 (p = 3 × 10⁻⁹); ACT v2 + ensembling vs T3 47 / 2 (p = 4 × 10⁻¹²).
+Paired, exact McNemar: ACT v2 + ensembling vs p1 82 / 0 (p = 4 × 10⁻²⁵); T3 vs p1 40 / 3 (p = 3 × 10⁻⁹); ACT v2 + ensembling vs T3 47 / 2 (p = 4 × 10⁻¹²); **ACT v3 vs ACT v2 6 / 2 (p = 0.29, not significant)**; ACT v3 vs p1 86 / 0 (p = 3 × 10⁻²⁶).
 
 ## The chain on development seed 7101 (50 episodes each, paired)
 
@@ -25,7 +25,7 @@ Paired, exact McNemar: ACT v2 + ensembling vs p1 82 / 0 (p = 4 × 10⁻²⁵); T
 | Loop 1: recipe | T3: Diffusion v2, R2 120k | 22/50 | batch 16 instead of 2 (same data) |
 | Loop 1: model | ACT v2 120k | 25/50 | ACT with an ImageNet-pretrained backbone (same data) |
 | Inference setting | ACT v2 120k + ensembling 0.01 | 47/50 | temporal ensembling, no retraining |
-| Loop 2: data | ACT v3 120k + ensembling (intermediate) | 47/50 | v3 scripted data (370 episodes); final 400k pending |
+| Loop 2: data | ACT v3 120k / 400k (final) + ensembling | 47/50, 47/50 | v3 scripted data (370 episodes) |
 | Other models | π0.5 p1 8k / v2 20k | 0/50, 1/50 | p1 did not fit its data; v2 fits but rarely grasps |
 | | Teleop-only Diffusion 40k | 0/50 | 49 teleop episodes only |
 
@@ -34,7 +34,7 @@ Paired, exact McNemar: ACT v2 + ensembling vs p1 82 / 0 (p = 4 × 10⁻²⁵); T
 - **Recipe (batch 2 → 16).** Diffusion went from knife misses everywhere to placing the knife in 32/50 episodes. Its reach still does not follow the knife's x position (slope ≈ 0; `reach_geometry.py`), and it hovers over the fork without descending.
 - **ACT.** The knife is solved: lifted in 48–50 of 50 episodes, with the reach following the knife's position (slope 1.1). The default inference stalled 2–4.5 cm above the fork without closing in all 25 failures.
 - **Temporal ensembling.** Removed that stall (25 → 47 on 7101, 92/100 held out).
-- **v3 data.** On 7101 it is at the same ceiling (47/50). One new behavior: ACT v3 re-grasps after a miss (2 episodes), learned from v3's 49 recovery episodes. The held-out ACT v3 run is the test of the data effect.
+- **v3 data.** On 7101 it is at the same ceiling (47/50 at 120k and 400k). Held out, ACT v3 scores 96/100 against ACT v2's 92/100; the 6 / 2 paired split is not significant (p = 0.29), so the honest claim is "matched or slightly better". v3 placed the knife in 99 of 100 held-out episodes (v2: 95). One new behavior: ACT v3 re-grasps after a miss (7 held-out episodes, ACT v2: 0), learned from v3's 49 recovery episodes.
 
 ## Caveats for the report
 
