@@ -1,0 +1,24 @@
+=== ctrl_v2_r2_69k_final_9102 START 2026-12-21 22:23:16
+evaluation ctrl_v2_r2_69k_final_9102 (final, status approved)
+task eval/cutlery_arrangement_eval.py sha256 2c2ad6fb6992191412cba1bcb79f7595c2c5705fd716261453fa216f7d160664, episode_length_s 40 (graded, unchanged)
+...
+[Evaluation] round done: 1/4 succeeded; cumulative success rate: 0.350 [14/40]
+[Evaluation] Evaluating episodes 41-44 across 4 parallel env(s)...
+[Evaluation] round done: 2/4 succeeded; cumulative success rate: 0.364 [16/44]
+[Evaluation] Evaluating episodes 45-48 across 4 parallel env(s)...
+[Evaluation] round done: 3/4 succeeded; cumulative success rate: 0.396 [19/48]
+[Evaluation] Evaluating episodes 49-50 across 4 parallel env(s)...
+[Evaluation] round done: 1/2 succeeded; cumulative success rate: 0.400 [20/50]
+[Evaluation] Final success rate: 0.400  [20/50]
+[rollout] per-episode log written to outputs/rollout/20261221-222331.jsonl; compare it with your dataset's store: uv run python scripts/store.py compare --store stores/<repo_name> --spec <your spec>.ttl --rollout-log outputs/rollout/20261221-222331.jsonl
+2026-12-21T14:23:29Z [11,350ms] [Warning] [omni.hydra] Mesh '/World/envs/env_2/Scene/diningtable/Meshes/dining_table_0000/mesh_0007/SM_Clutter_0079_Part_0000' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 11118 in faceVarying primvars
+2026-12-21T14:23:29Z [11,350ms] [Warning] [omni.hydra] Mesh '/World/envs/env_2/Scene/diningtable/Meshes/dining_table_0000/mesh_0007/SM_Clutter_0079_Part_0000' has corrupted data in primvar 'displayOpacity': buffer size 1 doesn't match expected size 11118 in faceVarying primvars
+2026-12-21T14:23:29Z [11,351ms] [Warning] [omni.hydra] Mesh '/World/envs/env_2/Scene/diningtable/Meshes/dining_table_0000/mesh_0006/SM_Clutter_0080_Part_0000' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1287 in faceVarying primvars
+2026-12-21T14:23:29Z [11,351ms] [Warning] [omni.hydra] Mesh '/World/envs/env_2/Scene/diningtable/Meshes/dining_table_0000/mesh_0006/SM_Clutter_0080_Part_0000' has corrupted data in primvar 'displayOpacity': buffer size 1 doesn't match expected size 1287 in faceVarying primvars
+2026-12-21T14:23:29Z [11,351ms] [Warning] [omni.hydra] Mesh '/World/envs/env_2/Scene/diningtable/Meshes/dining_table_0000/mesh_0005/SM_Clutter_0076_Part_0000' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 756 in faceVarying primvars
+2026-12-21T14:23:29Z [11,351ms] [Warning] [omni.hydra] Mesh '/World/envs/env_2/Scene/diningtable/Meshes/dining_table_0000/mesh_0005/SM_Clutter_0076_Part_0000' has corrupted data in primvar 'displayOpacity': buffer size 1 doesn't match expected size 756 in faceVarying primvars
+2026-12-21T14:23:36Z [18,043ms] [Warning] [carb] Client gpu.foundation.plugin has acquired [gpu::unstable::IMemoryBudgetManagerFactory v0.1] 100 times. Consider accessing this interface with carb::getCachedInterface() (Performance warning)
+done: 20 succeeded, 30 failed, 0 aborted; errors 0
+manifest <repo>/outputs/evaluation/ctrl_v2_r2_69k_final_9102/20261221T142317Z/manifest.json
+next (general shell): uv run python scripts/team/analyze.py configs/experiments/ctrl_v2_r2_69k_final_9102.yaml --manifest <repo>/outputs/evaluation/ctrl_v2_r2_69k_final_9102/20261221T142317Z/manifest.json
+=== ctrl_v2_r2_69k_final_9102 END 2026-12-21 23:42:21 exit=0 run=20261221T142317Z

@@ -1,4 +1,4 @@
-# Lab 5070 Ti lane, 20–21 Dec: T3 60k, T3 120k, T1 240k, ACT v2 seed 2 and ACT v2 without the pretrained backbone
+# Lab 5070 Ti lane, 20–21 Dec: the exposure-matched control, T3 60k, T3 120k, T1 240k, ACT v2 seed 2 and ACT v2 without the pretrained backbone
 
 Evaluation owner's lane on the lab RTX 5070 Ti (#4). It has the same evaluation code (`9fff209`), the same eval file (`eval/cutlery_arrangement_eval.py`, sha256 `2c2ad6fb…`, 40 s, graded, unchanged) and the same Isaac Sim 5.1.0 / Isaac Lab 0.54.3 as the L40S runs. Every run uses `evaluate.py <config> --diagnose`, 50 episodes per seed and 4 envs. Manifests have the host name and absolute paths redacted; everything else is as written by `evaluate.py`.
 
@@ -10,17 +10,54 @@ Evaluation owner's lane on the lab RTX 5070 Ti (#4). It has the same evaluation 
 | `t3_120k_7101` | `v2_diffusion_r2_120k_development` | `cutlery-diffusion-v2-r2@a065acb4` (step 120k, final) | 7101 | 19/50 |
 | `t3_120k_9101` | `t3_r2_120k_final_9101` | same | 9101 | 23/50 |
 | `t3_120k_9102` | `t3_r2_120k_final_9102` | same | 9102 | 22/50 |
+| `ctrl_69k_7101` | `ctrl_v2_r2_69k_development` | `cutlery-diffusion-v2-r2-69k@9ea7c237` (step 69k, final) | 7101 | 10/50 |
+| `ctrl_69k_9101` | `ctrl_v2_r2_69k_final_9101` | same | 9101 | 18/50 |
+| `ctrl_69k_9102` | `ctrl_v2_r2_69k_final_9102` | same | 9102 | 20/50 |
 | `t1_240k_7101` | `t1_development` | `cutlery-diffusion-v3noteleop-r2@eae0c186` (step 240k, final) | 7101 | 30/50 |
 | `t1_240k_9101` | `t1_final_9101` | same | 9101 | 25/50 |
 | `t1_240k_9102` | `t1_final_9102` | same | 9102 | 30/50 |
 | `act_v2_seed2_te001_7101` | `act_v2_120k_seed2_te001_development` | `cutlery-act-v2-120k-seed2@27511dbb` (step 120k, training seed 43) | 7101 | 47/50 |
 | `act_v2_nopretrain_te001_7101` | `act_v2_120k_nopretrain_te001_development` | `cutlery-act-v2-120k-nopretrain@70adb383` (step 120k) | 7101 | 14/50 |
 
-The ACT configs are copies of `v2_act_120k_te001_development.yaml` (ensembling 0.01) with only the name and checkpoint changed; the header comments carried over from that file describe the original ACT v2 run. The T1 configs are Joy's templates, with only the checkpoint filled in and status set to approved.
+The ACT configs are copies of `v2_act_120k_te001_development.yaml` (ensembling 0.01) with only the name and checkpoint changed; the header comments carried over from that file describe the original ACT v2 run. The T1 configs are Joy's templates, with only the checkpoint filled in and status set to approved. The control configs are copies of the T3 60k configs, with only the name and checkpoint changed (plus a header line).
 
 ## T3 60k: the lab lane matches the L40S for Diffusion
 
 T3 60k scores the same on both machines on every seed (L40S: `t3_r2_60k_l40s_20261220`, #53): 4, 3 and 8 of 50. The outcome is the same in 146 of 150 episodes (48, 50 and 48 per seed).
+
+## Primary reading: the exposure-matched control against T1 240k (#3, 14:08)
+
+The control `cutlery-diffusion-v2-r2-69k` is T3's recipe unchanged except its length: Diffusion R2, batch 16, seed 42, v2's 101 episodes, 69,000 updates = 7.564 passes, with the cosine schedule sized to 69k and run to its end. T1 240k is 7.553 passes over scripted v3. So model, recipe, exposure and a finished schedule are matched, and only the data differs. Everything below is on this lane, on the same start states.
+
+| | Control 69k (v2) | T1 240k (v3) | Paired: only T1 / only control | Sign test p |
+|---|---|---|---|---|
+| 7101 | 10/50 | 30/50 | 23 / 3 | 9e-5 |
+| 9101 | 18/50 | 25/50 | 17 / 10 | |
+| 9102 | 20/50 | 30/50 | 18 / 8 | |
+| **held out** | **38/100** | **55/100** | **35 / 18** | **0.027** |
+| all three seeds | 48/150 | 85/150 | 58 / 21 | 4e-5 |
+
+By knife start x, held out:
+
+| Knife x | Episodes | Control 69k | T1 240k | T3 120k | Only T1 / only control |
+|---|---|---|---|---|---|
+| low | 42 | 28 | 23 | 26 | 8 / 13 (p = 0.38) |
+| mid | 31 | 10 | 16 | 15 | 11 / 5 (p = 0.21) |
+| **high** | 27 | **0** | **16** | 4 | **16 / 0 (p = 3e-5)** |
+
+- The scripted v3 data improves on v2 at matched exposure: +17 points held out (p = 0.027).
+- The whole gain is in the high-x starts, which the v2-trained control never solves (0/27). At low x the control is slightly ahead (not significant).
+- The control is also below T3 120k (held out 38 vs 45, paired 12 / 19, p = 0.28) and well above T3 60k (38 vs 11, paired 31 / 4).
+
+Funnel (knife lifted → placed → fork reached → success):
+
+| Seed | Control 69k | T1 240k |
+|---|---|---|
+| 7101 | 14 → 14 → 11 → 10 | 38 → 36 → 36 → 30 |
+| 9101 | 27 → 27 → 20 → 18 | 31 → 28 → 28 → 25 |
+| 9102 | 22 → 22 → 21 → 20 | 39 → 34 → 34 → 30 |
+
+The control mostly fails at the first object: in 102 failures over the three seeds, the fork is never reached in 98. Details are in `failure_modes_control_vs_t1_t3_120k_<seed>/`.
 
 ## T1 240k against T3 120k on the same machine (this lane)
 
@@ -42,7 +79,6 @@ By knife start x, held out, same machine:
 
 - The same-machine runs confirm the cross-machine reading below. T1's gain over T3 120k is concentrated in the high-x starts. Held out, the overall difference is 10 points and not statistically clear (p = 0.20). Over all three seeds it is clear (p = 0.03), though 7101 is a development seed.
 - T3 120k agrees with the L40S runs in 43, 49 and 47 of 50 episodes (7101 / 9101 / 9102); the totals are 19 / 23 / 22 here against 22 / 24 / 23 there.
-- The primary reading (#3, 14:08) is still the exposure-matched control `cutlery-diffusion-v2-r2-69k` against T1. It trains until ≈ 19:40 on 21 Dec, and its evaluations follow on this lane.
 - Details are in `failure_modes_t3_120k_vs_t1_<seed>/`.
 
 ## T1 240k against T3 (held-out seeds 9101 + 9102; T3 120k from the L40S)
@@ -63,7 +99,7 @@ By knife start x, in thirds of the randomization range (6.90–7.00, the cut `fa
 
 - T1's gain over T3 120k is in the high-x starts, which is the hypothesis recorded for T1.
 - The overall gap to T3 120k (55 vs 47) is not statistically clear.
-- The primary reading set on #3 (14:08) is the exposure-matched control `cutlery-diffusion-v2-r2-69k` against T1 240k. The control is paused at 22k and runs after the 20:00 freeze.
+- The primary reading set on #3 (14:08) is the exposure-matched control against T1 240k; see the section above.
 
 Funnel (knife lifted → placed → fork reached → success):
 
