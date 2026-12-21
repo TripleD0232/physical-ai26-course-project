@@ -5,14 +5,16 @@ Stages come from scripts/team/diagnose_rollout.py (not_reached: hand never withi
 | Checkpoint | Success | Failed | Fork stage in failures | Knife stage in failures | Swapped | Plate pushed >2 cm | First move (median s) |
 |---|---|---|---|---|---|---|---|
 | ACT v2 120k (lab 3080 Ti) | 47/50 | 3 | reached 2, placed 1 | lifted 1, placed 2 | 0 | 1 | 5.63 |
-| ACT v3 400k (lab 3080 Ti) | 46/50 | 4 | reached 1, lifted 2, placed 1 | lifted 2, placed 2 | 1 | 1 | 5.53 |
+| ACT v3 400k seed 1 (lab 3080 Ti) | 46/50 | 4 | reached 1, lifted 2, placed 1 | lifted 2, placed 2 | 1 | 1 | 5.53 |
+| ACT v3 400k seed 2 (lab 3080 Ti) | 48/50 | 2 | lifted 2 | lifted 1, placed 1 | 0 | 1 | 5.55 |
 
 Funnel (lead metric, #4): episodes reaching each step; each step is inside the previous one.
 
 | Checkpoint | Knife lifted | Knife placed | Fork reached | Success |
 |---|---|---|---|---|
 | ACT v2 120k (lab 3080 Ti) | 50/50 | 49 | 49 | 47 |
-| ACT v3 400k (lab 3080 Ti) | 50/50 | 48 | 48 | 46 |
+| ACT v3 400k seed 1 (lab 3080 Ti) | 50/50 | 48 | 48 | 46 |
+| ACT v3 400k seed 2 (lab 3080 Ti) | 50/50 | 49 | 49 | 48 |
 
 ## ACT v2 120k (lab 3080 Ti)
 
@@ -35,7 +37,7 @@ Failures by start factor (failed / episodes):
 - temperature: high 1/12, low 2/20, mid 0/18
 - wording: color 2/26, name 1/24
 
-## ACT v3 400k (lab 3080 Ti)
+## ACT v3 400k seed 1 (lab 3080 Ti)
 
 Failure patterns:
 
@@ -58,8 +60,28 @@ Failures by start factor (failed / episodes):
 - temperature: high 1/12, low 1/20, mid 2/18
 - wording: color 2/26, name 2/24
 
+## ACT v3 400k seed 2 (lab 3080 Ti)
+
+Failure patterns:
+
+- fork lifted / knife placed: 1
+- fork lifted / knife lifted: 1
+
+Gripper: 0 closes lifted nothing (in 0 episodes); re-grasp after a miss in 0 episodes.
+
+Moved more than 2 cm after being set down in its square (of episodes where it was set down): fork 6/35 (1 of them failed); knife 4/15 (0 of them failed)
+
+Failures by start factor (failed / episodes):
+
+- fork_x: high 0/20, low 1/13, mid 1/17
+- fork_y: high 0/17, low 1/13, mid 1/20
+- knife_x: high 0/17, low 1/12, mid 1/21
+- knife_y: high 0/17, low 2/17, mid 0/16
+- intensity: high 1/21, low 1/15, mid 0/14
+- temperature: high 0/12, low 2/20, mid 0/18
+- wording: color 2/26, name 0/24
+
 ## Across checkpoints
 
-50 shared episodes; failed by every checkpoint: 1; solved by at least one: 49.
+50 shared episodes; failed by every checkpoint: 0; solved by at least one: 50.
 
-- fork reached / knife placed: 2

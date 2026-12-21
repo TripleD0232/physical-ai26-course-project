@@ -206,7 +206,7 @@
    }
   },
   {
-   "label": "ACT v3 400k (lab 3080 Ti)",
+   "label": "ACT v3 400k seed 1 (lab 3080 Ti)",
    "episodes": 50,
    "succeeded": 46,
    "failed": 4,
@@ -430,40 +430,231 @@
      }
     }
    }
+  },
+  {
+   "label": "ACT v3 400k seed 2 (lab 3080 Ti)",
+   "episodes": 50,
+   "succeeded": 48,
+   "failed": 2,
+   "funnel": {
+    "episodes": 50,
+    "knife_lifted": 50,
+    "knife_placed": 49,
+    "fork_reached": 49,
+    "succeeded": 48
+   },
+   "stage_counts_failed": {
+    "fork": {
+     "not_reached": 0,
+     "reached": 0,
+     "lifted": 2,
+     "placed": 0,
+     "off_table": 0
+    },
+    "knife": {
+     "not_reached": 0,
+     "reached": 0,
+     "lifted": 1,
+     "placed": 1,
+     "off_table": 0
+    }
+   },
+   "patterns_failed": [
+    [
+     "fork lifted / knife placed",
+     1
+    ],
+    [
+     "fork lifted / knife lifted",
+     1
+    ]
+   ],
+   "swapped": 0,
+   "disturbed_after_placed": {
+    "fork": {
+     "placed": 35,
+     "moved": 6,
+     "moved_episodes": [
+      8,
+      22,
+      24,
+      27,
+      33,
+      41
+     ],
+     "moved_and_failed": 1
+    },
+    "knife": {
+     "placed": 15,
+     "moved": 4,
+     "moved_episodes": [
+      6,
+      9,
+      42,
+      43
+     ],
+     "moved_and_failed": 0
+    }
+   },
+   "gripper": {
+    "misses": 0,
+    "episodes_with_miss": 0,
+    "regrasp_episodes": 0
+   },
+   "plate_drift_over_2cm": 1,
+   "first_move_s": {
+    "median": 5.55,
+    "never": 0
+   },
+   "success_end_s_median": 21.97,
+   "near_misses": [
+    {
+     "episode": 8,
+     "fork": [
+      0.0503,
+      0.0051
+     ],
+     "knife": [
+      0.0007,
+      0.013
+     ]
+    },
+    {
+     "episode": 37,
+     "fork": [
+      0.0618,
+      0.0753
+     ],
+     "knife": [
+      0.0002,
+      0.0847
+     ]
+    }
+   ],
+   "by_factor": {
+    "fork_x": {
+     "mid": {
+      "n": 17,
+      "failed": 1,
+      "fork_lifted": 1,
+      "knife_placed": 1
+     },
+     "high": {
+      "n": 20
+     },
+     "low": {
+      "n": 13,
+      "failed": 1,
+      "fork_lifted": 1,
+      "knife_lifted": 1
+     }
+    },
+    "fork_y": {
+     "low": {
+      "n": 13,
+      "failed": 1,
+      "fork_lifted": 1,
+      "knife_lifted": 1
+     },
+     "mid": {
+      "n": 20,
+      "failed": 1,
+      "fork_lifted": 1,
+      "knife_placed": 1
+     },
+     "high": {
+      "n": 17
+     }
+    },
+    "knife_x": {
+     "mid": {
+      "n": 21,
+      "failed": 1,
+      "fork_lifted": 1,
+      "knife_lifted": 1
+     },
+     "low": {
+      "n": 12,
+      "failed": 1,
+      "fork_lifted": 1,
+      "knife_placed": 1
+     },
+     "high": {
+      "n": 17
+     }
+    },
+    "knife_y": {
+     "mid": {
+      "n": 16
+     },
+     "low": {
+      "n": 17,
+      "failed": 2,
+      "fork_lifted": 2,
+      "knife_placed": 1,
+      "knife_lifted": 1
+     },
+     "high": {
+      "n": 17
+     }
+    },
+    "intensity": {
+     "high": {
+      "n": 21,
+      "failed": 1,
+      "fork_lifted": 1,
+      "knife_placed": 1
+     },
+     "mid": {
+      "n": 14
+     },
+     "low": {
+      "n": 15,
+      "failed": 1,
+      "fork_lifted": 1,
+      "knife_lifted": 1
+     }
+    },
+    "temperature": {
+     "mid": {
+      "n": 18
+     },
+     "high": {
+      "n": 12
+     },
+     "low": {
+      "n": 20,
+      "failed": 2,
+      "fork_lifted": 2,
+      "knife_placed": 1,
+      "knife_lifted": 1
+     }
+    },
+    "wording": {
+     "name": {
+      "n": 24
+     },
+     "color": {
+      "n": 26,
+      "failed": 2,
+      "fork_lifted": 2,
+      "knife_placed": 1,
+      "knife_lifted": 1
+     }
+    }
+   }
   }
  ],
  "common": {
   "labels": [
    "ACT v2 120k (lab 3080 Ti)",
-   "ACT v3 400k (lab 3080 Ti)"
+   "ACT v3 400k seed 1 (lab 3080 Ti)",
+   "ACT v3 400k seed 2 (lab 3080 Ti)"
   ],
   "shared_episodes": 50,
-  "failed_by_all": 1,
-  "solved_by_any": 49,
-  "rows": [
-   {
-    "seed": 7101,
-    "episode": 25,
-    "factors": {
-     "fork_x": "low",
-     "fork_y": "high",
-     "knife_x": "high",
-     "knife_y": "high",
-     "intensity": "low",
-     "temperature": "high",
-     "wording": "color"
-    },
-    "patterns": {
-     "ACT v2 120k (lab 3080 Ti)": "fork reached / knife placed",
-     "ACT v3 400k (lab 3080 Ti)": "fork reached / knife placed"
-    }
-   }
-  ],
-  "pattern_counts": [
-   [
-    "fork reached / knife placed",
-    2
-   ]
-  ]
+  "failed_by_all": 0,
+  "solved_by_any": 50,
+  "rows": [],
+  "pattern_counts": []
  }
 }
