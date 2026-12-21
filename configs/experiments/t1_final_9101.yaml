@@ -2,11 +2,11 @@
 # final: never used for tuning or choice.
 # Template: fill checkpoint.revision from the handoff (full SHA of the final tag), then status: approved.
 name: t1_final_9101
-status: template
+status: approved
 assignment: "#4"
 dataset: {repo_id: pai26NTUteam1/cutlery_train_v3, revision: f72d33e409e8972971810cb7b9a640d41e1f6006} # 370 scripted episodes
 training: null # see the policy owner's model card and train_config.json
-checkpoint: {repo_id: null, revision: null} # T1 repo and final tag from the handoff
+checkpoint: {repo_id: pai26NTUteam1/cutlery-diffusion-v3noteleop-r2, revision: eae0c186170daeb06e22e4bdf0cbcc846ae3d148} # tag step-240000 (final, end of schedule; #3 14:08 rule)
 policy_type: lerobot-diffusion # n_obs_steps 2, horizon 16, n_action_steps 8
 specs: [my_specs/object_pose.ttl, my_specs/image_augmentation.ttl, my_specs/object_property.ttl]
 evaluation:
