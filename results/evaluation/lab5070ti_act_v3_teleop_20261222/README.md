@@ -1,0 +1,33 @@
+# ACT v3 + teleop comparison: lab 5070 Ti (22–23 Dec)
+
+All runs on the lab RTX 5070 Ti, one job at a time, with Joy's evaluation code (`9fff209`, eval file sha256 `2c2ad6fb…`), `scripts/team/evaluate.py <cfg> --diagnose`. 50 episodes per seed, 4 envs. Ensembling 0.01 unless noted. Seed 7101 is the development seed; 9101 and 9102 are held out.
+
+Each run folder holds the rollout and diagnostics JSONL as written, `manifest.json` (host name and absolute paths replaced, everything else unchanged) and `console_tail.log` (start and end of the console output, progress bars removed).
+
+## Checkpoints
+
+| Label | Checkpoint | Training |
+|---|---|---|
+| ACT v3 120k | `pai26NTUteam1/cutlery-act-v3noteleop@3491a3760e7ad6011d67c12e3d73a574938e341e` (`step-120000`) | 370 scripted episodes, seed 42 |
+| ACT v3 400k | `pai26NTUteam1/cutlery-act-v3noteleop@07f1812616adf8903615bad10f397c54641c38ad` (`step-400000`) | same run |
+| ACT v3 + teleop 120k / 400k | `pai26NTUteam1/cutlery-act-v3-withteleop` (`step-120000` / `step-400000`) | ACT v3's recipe, 419 episodes (scripted + teleop, all but 393), seed 42 |
+
+## Results (filled in as runs finish)
+
+| Run | 7101 | 9101 | 9102 | Held out |
+|---|---|---|---|---|
+| ACT v3 120k | queued | 49/50 | 50/50 | **99/100** |
+| ACT v3 400k | 47/50 | 46/50 | 47/50 | **93/100** |
+| ACT v3 + teleop 120k | queued | queued | queued | |
+| ACT v3 + teleop 400k | queued | queued | queued | |
+| ACT v3 + teleop 400k, no ensembling | queued | | | |
+
+- **ACT v3 120k vs 400k, held out, same machine:** paired 7 / 1 (only 120k / only 400k succeeds), exact two-sided sign test p = 0.07.
+- **ACT v3 400k on the L40S (Joy):** 47 / 48 / 48. Same outcome as on this machine in 44 / 44 / 45 of 50 episodes.
+
+## Folders
+
+| Folder | Config |
+|---|---|
+| `runs/act_v3_120k_9101`, `runs/act_v3_120k_9102` | `configs/experiments/act_v3_120k_final_9101.yaml` / `_9102.yaml` (copies of `act_v3_final_910x`, only the name and checkpoint changed) |
+| `runs/act_v3_400k_7101`, `_9101`, `_9102` | main's `act_v3_final_te001_development`, `act_v3_final_9101`, `act_v3_final_9102`, unchanged |
