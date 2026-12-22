@@ -16,7 +16,7 @@ Each run folder holds the rollout and diagnostics JSONL as written, `manifest.js
 
 | Run | 7101 | 9101 | 9102 | Held out |
 |---|---|---|---|---|
-| ACT v3 120k | queued | 49/50 | 50/50 | **99/100** |
+| ACT v3 120k | 46/50 | 49/50 | 50/50 | **99/100** |
 | ACT v3 400k | 47/50 | 46/50 | 47/50 | **93/100** |
 | ACT v3 + teleop 120k | 50/50 | 49/50 | 48/50 | **97/100** |
 | ACT v3 + teleop 400k | queued | queued | queued | |
@@ -24,6 +24,7 @@ Each run folder holds the rollout and diagnostics JSONL as written, `manifest.js
 
 - **ACT v3 120k vs 400k, held out, same machine:** paired 7 / 1 (only 120k / only 400k succeeds), exact two-sided sign test p = 0.07.
 - **ACT v3 + teleop 120k vs ACT v3 120k, held out, equal steps:** 97 vs 99, paired 1 / 3 (only teleop run / only ACT v3), p = 0.62.
+- **Same comparison on 7101 (development seed):** 50 vs 46, paired 4 / 0, p = 0.12. All three seeds: 147 vs 145, paired 5 / 3, p = 0.73.
 - **ACT v3 + teleop 120k vs ACT v3 400k, held out:** 97 vs 93, paired 7 / 3, p = 0.34.
 - **ACT v3 400k on the L40S (Joy):** 47 / 48 / 48. Same outcome as on this machine in 44 / 44 / 45 of 50 episodes.
 
@@ -32,6 +33,7 @@ Each run folder holds the rollout and diagnostics JSONL as written, `manifest.js
 | Folder | Config |
 |---|---|
 | `runs/act_v3_120k_9101`, `runs/act_v3_120k_9102` | `configs/experiments/act_v3_120k_final_9101.yaml` / `_9102.yaml` (copies of `act_v3_final_910x`, only the name and checkpoint changed) |
+| `runs/act_v3_120k_7101` | main's `act_v3_120k_te001_development`, unchanged |
 | `runs/act_v3_400k_7101`, `_9101`, `_9102` | main's `act_v3_final_te001_development`, `act_v3_final_9101`, `act_v3_final_9102`, unchanged |
 | `runs/act_v3wt_120k_7101` | `configs/experiments/act_v3wt_120k_te001_development.yaml` (copy of `act_v3_120k_te001_development`, only the name and checkpoint changed; checkpoint `cutlery-act-v3-withteleop@3f243fe1ada41da6b94060c255b49433c5e1db47`) |
 | `runs/act_v3wt_120k_9101` | `configs/experiments/act_v3wt_120k_final_9101.yaml` (copy of `act_v3_120k_final_9101`, only the name and checkpoint changed) |
