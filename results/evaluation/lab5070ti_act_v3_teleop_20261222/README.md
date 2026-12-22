@@ -18,7 +18,7 @@ Each run folder holds the rollout and diagnostics JSONL as written, `manifest.js
 |---|---|---|---|---|
 | ACT v3 120k | queued | 49/50 | 50/50 | **99/100** |
 | ACT v3 400k | 47/50 | 46/50 | 47/50 | **93/100** |
-| ACT v3 + teleop 120k | 50/50 | running | queued | |
+| ACT v3 + teleop 120k | 50/50 | 49/50 | running | |
 | ACT v3 + teleop 400k | queued | queued | queued | |
 | ACT v3 + teleop 400k, no ensembling | queued | | | |
 
@@ -32,3 +32,4 @@ Each run folder holds the rollout and diagnostics JSONL as written, `manifest.js
 | `runs/act_v3_120k_9101`, `runs/act_v3_120k_9102` | `configs/experiments/act_v3_120k_final_9101.yaml` / `_9102.yaml` (copies of `act_v3_final_910x`, only the name and checkpoint changed) |
 | `runs/act_v3_400k_7101`, `_9101`, `_9102` | main's `act_v3_final_te001_development`, `act_v3_final_9101`, `act_v3_final_9102`, unchanged |
 | `runs/act_v3wt_120k_7101` | `configs/experiments/act_v3wt_120k_te001_development.yaml` (copy of `act_v3_120k_te001_development`, only the name and checkpoint changed; checkpoint `cutlery-act-v3-withteleop@3f243fe1ada41da6b94060c255b49433c5e1db47`) |
+| `runs/act_v3wt_120k_9101` | `configs/experiments/act_v3wt_120k_final_9101.yaml` (copy of `act_v3_120k_final_9101`, only the name and checkpoint changed) |
