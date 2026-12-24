@@ -1,0 +1,25 @@
+# ACT v2 without the pretrained backbone (pretrained_backbone_weights null), 120k, ensembling 0.01, lab 5070 Ti lane. Copy of v2_act_120k_te001_development.yaml, only name and checkpoint changed (#4, 20 Dec 23:51 UTC).
+# ACT v2 120k with temporal ensembling (owner: evaluation, Issue #4). Run 2 of the ACT-headline order (#4, Oscar, 19 Dec):
+# coefficient 0.01, one action per query. If it beats the default (25/50) on 7101, ACT v2 and ACT v3 use it from then on.
+# Same checkpoint as v2_act_120k_development.yaml (handoff: #4, ChanHungYu, 2026-12-19 05:58 UTC).
+# 120k updates, batch 16, seed 42. Paired on seed 7101 with p1_act (2/50) and the v2 Diffusion runs.
+name: act_v2_120k_nopretrain_te001_development
+status: approved
+assignment: "#4"
+dataset: {repo_id: pai26NTUteam1/cutlery_baseline_train_v2, revision: dd9894794ee991da07b33cc9d3772563d466d18d} # all 101 episodes
+training: null # see the policy owner's model card
+checkpoint: {repo_id: pai26NTUteam1/cutlery-act-v2-120k-nopretrain, revision: 70adb3830dbf8a272c0e9cb337f21cbd14da2acc} # tag step-120000, no pretrained backbone
+policy_type: lerobot-act # obs 1, chunk 100; ensembling queries every step
+specs: [my_specs/object_pose.ttl, my_specs/image_augmentation.ttl, my_specs/object_property.ttl]
+evaluation:
+  phase: development
+  task_file: eval/cutlery_arrangement_eval.py # unchanged official evaluation
+  episode_length_s: 40
+  seeds: [7101]
+  rounds_per_seed: 50
+  num_envs: 4
+  action_horizon: null # ignored with ensembling (one action per query)
+  temporal_ensemble_coeff: 0.01 # needs --diagnose (scripts/team/diagnose_rollout.py applies it)
+rollout_log: null
+minutes_cap: 120
+credit_cap: 1.3 # GlowsAI L40S (0.83 credits/h)

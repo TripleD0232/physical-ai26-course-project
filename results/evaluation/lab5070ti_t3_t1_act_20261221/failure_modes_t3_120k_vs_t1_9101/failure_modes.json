@@ -1,0 +1,893 @@
+{
+ "checkpoints": [
+  {
+   "label": "T3_120k",
+   "episodes": 50,
+   "succeeded": 23,
+   "failed": 27,
+   "funnel": {
+    "episodes": 50,
+    "knife_lifted": 38,
+    "knife_placed": 36,
+    "fork_reached": 28,
+    "succeeded": 23
+   },
+   "stage_counts_failed": {
+    "fork": {
+     "not_reached": 21,
+     "reached": 5,
+     "lifted": 0,
+     "placed": 1,
+     "off_table": 0
+    },
+    "knife": {
+     "not_reached": 10,
+     "reached": 2,
+     "lifted": 2,
+     "placed": 13,
+     "off_table": 0
+    }
+   },
+   "patterns_failed": [
+    [
+     "fork not_reached / knife not_reached",
+     10
+    ],
+    [
+     "fork not_reached / knife placed",
+     8
+    ],
+    [
+     "fork reached / knife placed",
+     5
+    ],
+    [
+     "fork not_reached / knife reached",
+     2
+    ],
+    [
+     "fork not_reached / knife lifted",
+     1
+    ],
+    [
+     "fork placed / knife lifted",
+     1
+    ]
+   ],
+   "swapped": 0,
+   "disturbed_after_placed": {
+    "fork": {
+     "placed": 1,
+     "moved": 0,
+     "moved_episodes": [],
+     "moved_and_failed": 0
+    },
+    "knife": {
+     "placed": 37,
+     "moved": 5,
+     "moved_episodes": [
+      25,
+      27,
+      32,
+      39,
+      49
+     ],
+     "moved_and_failed": 1
+    }
+   },
+   "gripper": {
+    "misses": 67,
+    "episodes_with_miss": 32,
+    "regrasp_episodes": 7
+   },
+   "plate_drift_over_2cm": 1,
+   "first_move_s": {
+    "median": 5.48,
+    "never": 10
+   },
+   "success_end_s_median": 20.62,
+   "near_misses": [],
+   "by_factor": {
+    "fork_x": {
+     "high": {
+      "n": 18,
+      "failed": 12,
+      "fork_not_reached": 9,
+      "knife_reached": 1,
+      "knife_not_reached": 4,
+      "fork_reached": 3,
+      "knife_placed": 7
+     },
+     "low": {
+      "n": 14,
+      "failed": 5,
+      "fork_not_reached": 5,
+      "knife_reached": 1,
+      "knife_not_reached": 2,
+      "knife_placed": 2
+     },
+     "mid": {
+      "n": 18,
+      "failed": 10,
+      "fork_not_reached": 7,
+      "knife_not_reached": 4,
+      "knife_placed": 4,
+      "fork_reached": 2,
+      "knife_lifted": 2,
+      "fork_placed": 1
+     }
+    },
+    "fork_y": {
+     "low": {
+      "n": 18,
+      "failed": 13,
+      "fork_not_reached": 9,
+      "knife_reached": 1,
+      "fork_reached": 4,
+      "knife_placed": 10,
+      "knife_not_reached": 2
+     },
+     "mid": {
+      "n": 12,
+      "failed": 4,
+      "fork_not_reached": 3,
+      "knife_not_reached": 3,
+      "fork_placed": 1,
+      "knife_lifted": 1
+     },
+     "high": {
+      "n": 20,
+      "failed": 10,
+      "fork_not_reached": 9,
+      "knife_reached": 1,
+      "knife_not_reached": 5,
+      "knife_placed": 3,
+      "knife_lifted": 1,
+      "fork_reached": 1
+     }
+    },
+    "knife_x": {
+     "low": {
+      "n": 24,
+      "failed": 9,
+      "fork_not_reached": 5,
+      "knife_reached": 1,
+      "fork_reached": 4,
+      "knife_placed": 7,
+      "knife_lifted": 1
+     },
+     "high": {
+      "n": 12,
+      "failed": 11,
+      "fork_not_reached": 11,
+      "knife_not_reached": 9,
+      "knife_placed": 2
+     },
+     "mid": {
+      "n": 14,
+      "failed": 7,
+      "fork_not_reached": 5,
+      "knife_reached": 1,
+      "knife_not_reached": 1,
+      "knife_placed": 4,
+      "fork_placed": 1,
+      "knife_lifted": 1,
+      "fork_reached": 1
+     }
+    },
+    "knife_y": {
+     "low": {
+      "n": 19,
+      "failed": 5,
+      "fork_not_reached": 5,
+      "knife_reached": 2,
+      "knife_placed": 1,
+      "knife_lifted": 1,
+      "knife_not_reached": 1
+     },
+     "mid": {
+      "n": 14,
+      "failed": 10,
+      "fork_not_reached": 7,
+      "knife_not_reached": 3,
+      "fork_reached": 2,
+      "knife_placed": 6,
+      "fork_placed": 1,
+      "knife_lifted": 1
+     },
+     "high": {
+      "n": 17,
+      "failed": 12,
+      "fork_not_reached": 9,
+      "knife_not_reached": 6,
+      "knife_placed": 6,
+      "fork_reached": 3
+     }
+    },
+    "intensity": {
+     "high": {
+      "n": 13,
+      "failed": 6,
+      "fork_not_reached": 4,
+      "knife_reached": 1,
+      "knife_placed": 2,
+      "fork_reached": 1,
+      "knife_not_reached": 2,
+      "fork_placed": 1,
+      "knife_lifted": 1
+     },
+     "low": {
+      "n": 16,
+      "failed": 8,
+      "fork_not_reached": 7,
+      "knife_not_reached": 3,
+      "fork_reached": 1,
+      "knife_placed": 5
+     },
+     "mid": {
+      "n": 21,
+      "failed": 13,
+      "fork_not_reached": 10,
+      "knife_reached": 1,
+      "knife_not_reached": 5,
+      "knife_placed": 6,
+      "knife_lifted": 1,
+      "fork_reached": 3
+     }
+    },
+    "temperature": {
+     "mid": {
+      "n": 16,
+      "failed": 7,
+      "fork_not_reached": 6,
+      "knife_reached": 2,
+      "knife_placed": 3,
+      "fork_reached": 1,
+      "knife_not_reached": 2
+     },
+     "low": {
+      "n": 18,
+      "failed": 11,
+      "fork_not_reached": 8,
+      "knife_not_reached": 4,
+      "knife_placed": 6,
+      "fork_reached": 2,
+      "fork_placed": 1,
+      "knife_lifted": 1
+     },
+     "high": {
+      "n": 16,
+      "failed": 9,
+      "fork_not_reached": 7,
+      "knife_not_reached": 4,
+      "fork_reached": 2,
+      "knife_placed": 4,
+      "knife_lifted": 1
+     }
+    },
+    "wording": {
+     "color": {
+      "n": 27,
+      "failed": 19,
+      "fork_not_reached": 17,
+      "knife_reached": 2,
+      "knife_not_reached": 8,
+      "fork_reached": 2,
+      "knife_placed": 8,
+      "knife_lifted": 1
+     },
+     "name": {
+      "n": 23,
+      "failed": 8,
+      "fork_not_reached": 4,
+      "knife_placed": 5,
+      "knife_not_reached": 2,
+      "fork_reached": 3,
+      "fork_placed": 1,
+      "knife_lifted": 1
+     }
+    }
+   }
+  },
+  {
+   "label": "T1_240k",
+   "episodes": 50,
+   "succeeded": 25,
+   "failed": 25,
+   "funnel": {
+    "episodes": 50,
+    "knife_lifted": 31,
+    "knife_placed": 28,
+    "fork_reached": 28,
+    "succeeded": 25
+   },
+   "stage_counts_failed": {
+    "fork": {
+     "not_reached": 13,
+     "reached": 10,
+     "lifted": 0,
+     "placed": 2,
+     "off_table": 0
+    },
+    "knife": {
+     "not_reached": 8,
+     "reached": 11,
+     "lifted": 3,
+     "placed": 3,
+     "off_table": 0
+    }
+   },
+   "patterns_failed": [
+    [
+     "fork not_reached / knife reached",
+     7
+    ],
+    [
+     "fork not_reached / knife not_reached",
+     5
+    ],
+    [
+     "fork reached / knife reached",
+     4
+    ],
+    [
+     "fork reached / knife placed",
+     3
+    ],
+    [
+     "fork reached / knife not_reached",
+     3
+    ],
+    [
+     "fork placed / knife lifted",
+     2
+    ],
+    [
+     "fork not_reached / knife lifted",
+     1
+    ]
+   ],
+   "swapped": 0,
+   "disturbed_after_placed": {
+    "fork": {
+     "placed": 3,
+     "moved": 0,
+     "moved_episodes": [],
+     "moved_and_failed": 0
+    },
+    "knife": {
+     "placed": 27,
+     "moved": 3,
+     "moved_episodes": [
+      4,
+      13,
+      22
+     ],
+     "moved_and_failed": 1
+    }
+   },
+   "gripper": {
+    "misses": 84,
+    "episodes_with_miss": 22,
+    "regrasp_episodes": 1
+   },
+   "plate_drift_over_2cm": 0,
+   "first_move_s": {
+    "median": 5.73,
+    "never": 9
+   },
+   "success_end_s_median": 22.03,
+   "near_misses": [
+    {
+     "episode": 14,
+     "fork": [
+      0.1341,
+      0.1034
+     ],
+     "knife": [
+      -0.0919,
+      0.0794
+     ]
+    },
+    {
+     "episode": 37,
+     "fork": [
+      0.0121,
+      0.0011
+     ],
+     "knife": [
+      -0.023,
+      0.0508
+     ]
+    }
+   ],
+   "by_factor": {
+    "fork_x": {
+     "high": {
+      "n": 18,
+      "failed": 11,
+      "fork_reached": 6,
+      "knife_placed": 3,
+      "fork_not_reached": 3,
+      "knife_reached": 2,
+      "fork_placed": 2,
+      "knife_lifted": 2,
+      "knife_not_reached": 4
+     },
+     "low": {
+      "n": 14,
+      "failed": 7,
+      "fork_not_reached": 5,
+      "knife_reached": 5,
+      "knife_lifted": 1,
+      "fork_reached": 2,
+      "knife_not_reached": 1
+     },
+     "mid": {
+      "n": 18,
+      "failed": 7,
+      "fork_not_reached": 5,
+      "knife_not_reached": 3,
+      "fork_reached": 2,
+      "knife_reached": 4
+     }
+    },
+    "fork_y": {
+     "low": {
+      "n": 18,
+      "failed": 11,
+      "fork_reached": 5,
+      "knife_placed": 3,
+      "fork_not_reached": 5,
+      "knife_reached": 3,
+      "knife_lifted": 2,
+      "knife_not_reached": 3,
+      "fork_placed": 1
+     },
+     "mid": {
+      "n": 12,
+      "failed": 5,
+      "fork_not_reached": 5,
+      "knife_not_reached": 3,
+      "knife_reached": 2
+     },
+     "high": {
+      "n": 20,
+      "failed": 9,
+      "fork_not_reached": 3,
+      "knife_reached": 6,
+      "fork_reached": 5,
+      "knife_not_reached": 2,
+      "fork_placed": 1,
+      "knife_lifted": 1
+     }
+    },
+    "knife_x": {
+     "low": {
+      "n": 24,
+      "failed": 14,
+      "fork_reached": 3,
+      "knife_placed": 1,
+      "fork_not_reached": 10,
+      "knife_reached": 4,
+      "knife_not_reached": 7,
+      "knife_lifted": 2,
+      "fork_placed": 1
+     },
+     "high": {
+      "n": 12,
+      "failed": 5,
+      "fork_reached": 4,
+      "knife_placed": 2,
+      "fork_not_reached": 1,
+      "knife_reached": 3
+     },
+     "mid": {
+      "n": 14,
+      "failed": 6,
+      "fork_not_reached": 2,
+      "knife_reached": 4,
+      "fork_reached": 3,
+      "knife_not_reached": 1,
+      "fork_placed": 1,
+      "knife_lifted": 1
+     }
+    },
+    "knife_y": {
+     "low": {
+      "n": 19,
+      "failed": 10,
+      "fork_reached": 5,
+      "knife_placed": 1,
+      "fork_not_reached": 5,
+      "knife_reached": 6,
+      "knife_not_reached": 3
+     },
+     "mid": {
+      "n": 14,
+      "failed": 4,
+      "fork_not_reached": 3,
+      "knife_not_reached": 3,
+      "fork_reached": 1,
+      "knife_reached": 1
+     },
+     "high": {
+      "n": 17,
+      "failed": 11,
+      "fork_not_reached": 5,
+      "knife_reached": 4,
+      "knife_lifted": 3,
+      "fork_reached": 4,
+      "knife_placed": 2,
+      "fork_placed": 2,
+      "knife_not_reached": 2
+     }
+    },
+    "intensity": {
+     "high": {
+      "n": 13,
+      "failed": 8,
+      "fork_reached": 3,
+      "knife_placed": 2,
+      "fork_not_reached": 5,
+      "knife_reached": 4,
+      "knife_not_reached": 2
+     },
+     "low": {
+      "n": 16,
+      "failed": 7,
+      "fork_not_reached": 4,
+      "knife_not_reached": 3,
+      "knife_lifted": 2,
+      "fork_placed": 1,
+      "fork_reached": 2,
+      "knife_reached": 1,
+      "knife_placed": 1
+     },
+     "mid": {
+      "n": 21,
+      "failed": 10,
+      "fork_not_reached": 4,
+      "knife_reached": 6,
+      "fork_reached": 5,
+      "knife_not_reached": 3,
+      "fork_placed": 1,
+      "knife_lifted": 1
+     }
+    },
+    "temperature": {
+     "mid": {
+      "n": 16,
+      "failed": 7,
+      "fork_reached": 3,
+      "knife_placed": 2,
+      "fork_not_reached": 4,
+      "knife_reached": 4,
+      "knife_not_reached": 1
+     },
+     "low": {
+      "n": 18,
+      "failed": 10,
+      "fork_not_reached": 3,
+      "knife_reached": 4,
+      "fork_placed": 2,
+      "knife_lifted": 2,
+      "fork_reached": 5,
+      "knife_not_reached": 3,
+      "knife_placed": 1
+     },
+     "high": {
+      "n": 16,
+      "failed": 8,
+      "fork_not_reached": 6,
+      "knife_not_reached": 4,
+      "knife_lifted": 1,
+      "knife_reached": 3,
+      "fork_reached": 2
+     }
+    },
+    "wording": {
+     "color": {
+      "n": 27,
+      "failed": 15,
+      "fork_reached": 6,
+      "knife_placed": 3,
+      "fork_not_reached": 7,
+      "knife_reached": 6,
+      "knife_not_reached": 4,
+      "fork_placed": 2,
+      "knife_lifted": 2
+     },
+     "name": {
+      "n": 23,
+      "failed": 10,
+      "fork_not_reached": 6,
+      "knife_not_reached": 4,
+      "fork_reached": 4,
+      "knife_reached": 5,
+      "knife_lifted": 1
+     }
+    }
+   }
+  }
+ ],
+ "common": {
+  "labels": [
+   "T3_120k",
+   "T1_240k"
+  ],
+  "shared_episodes": 50,
+  "failed_by_all": 14,
+  "solved_by_any": 36,
+  "rows": [
+   {
+    "seed": 9101,
+    "episode": 0,
+    "factors": {
+     "fork_x": "high",
+     "fork_y": "low",
+     "knife_x": "low",
+     "knife_y": "low",
+     "intensity": "high",
+     "temperature": "mid",
+     "wording": "color"
+    },
+    "patterns": {
+     "T3_120k": "fork not_reached / knife reached",
+     "T1_240k": "fork reached / knife placed"
+    }
+   },
+   {
+    "seed": 9101,
+    "episode": 8,
+    "factors": {
+     "fork_x": "low",
+     "fork_y": "high",
+     "knife_x": "mid",
+     "knife_y": "high",
+     "intensity": "mid",
+     "temperature": "low",
+     "wording": "color"
+    },
+    "patterns": {
+     "T3_120k": "fork not_reached / knife not_reached",
+     "T1_240k": "fork not_reached / knife reached"
+    }
+   },
+   {
+    "seed": 9101,
+    "episode": 9,
+    "factors": {
+     "fork_x": "mid",
+     "fork_y": "high",
+     "knife_x": "mid",
+     "knife_y": "low",
+     "intensity": "mid",
+     "temperature": "mid",
+     "wording": "name"
+    },
+    "patterns": {
+     "T3_120k": "fork not_reached / knife placed",
+     "T1_240k": "fork reached / knife reached"
+    }
+   },
+   {
+    "seed": 9101,
+    "episode": 12,
+    "factors": {
+     "fork_x": "high",
+     "fork_y": "low",
+     "knife_x": "low",
+     "knife_y": "high",
+     "intensity": "high",
+     "temperature": "mid",
+     "wording": "name"
+    },
+    "patterns": {
+     "T3_120k": "fork reached / knife placed",
+     "T1_240k": "fork not_reached / knife reached"
+    }
+   },
+   {
+    "seed": 9101,
+    "episode": 16,
+    "factors": {
+     "fork_x": "mid",
+     "fork_y": "low",
+     "knife_x": "low",
+     "knife_y": "mid",
+     "intensity": "low",
+     "temperature": "high",
+     "wording": "color"
+    },
+    "patterns": {
+     "T3_120k": "fork reached / knife placed",
+     "T1_240k": "fork not_reached / knife not_reached"
+    }
+   },
+   {
+    "seed": 9101,
+    "episode": 19,
+    "factors": {
+     "fork_x": "high",
+     "fork_y": "low",
+     "knife_x": "high",
+     "knife_y": "high",
+     "intensity": "high",
+     "temperature": "mid",
+     "wording": "color"
+    },
+    "patterns": {
+     "T3_120k": "fork not_reached / knife not_reached",
+     "T1_240k": "fork reached / knife placed"
+    }
+   },
+   {
+    "seed": 9101,
+    "episode": 22,
+    "factors": {
+     "fork_x": "high",
+     "fork_y": "low",
+     "knife_x": "low",
+     "knife_y": "high",
+     "intensity": "low",
+     "temperature": "low",
+     "wording": "color"
+    },
+    "patterns": {
+     "T3_120k": "fork not_reached / knife placed",
+     "T1_240k": "fork placed / knife lifted"
+    }
+   },
+   {
+    "seed": 9101,
+    "episode": 29,
+    "factors": {
+     "fork_x": "high",
+     "fork_y": "low",
+     "knife_x": "low",
+     "knife_y": "high",
+     "intensity": "mid",
+     "temperature": "high",
+     "wording": "name"
+    },
+    "patterns": {
+     "T3_120k": "fork reached / knife placed",
+     "T1_240k": "fork not_reached / knife not_reached"
+    }
+   },
+   {
+    "seed": 9101,
+    "episode": 30,
+    "factors": {
+     "fork_x": "low",
+     "fork_y": "mid",
+     "knife_x": "high",
+     "knife_y": "high",
+     "intensity": "mid",
+     "temperature": "high",
+     "wording": "color"
+    },
+    "patterns": {
+     "T3_120k": "fork not_reached / knife not_reached",
+     "T1_240k": "fork not_reached / knife reached"
+    }
+   },
+   {
+    "seed": 9101,
+    "episode": 31,
+    "factors": {
+     "fork_x": "low",
+     "fork_y": "low",
+     "knife_x": "low",
+     "knife_y": "mid",
+     "intensity": "mid",
+     "temperature": "high",
+     "wording": "color"
+    },
+    "patterns": {
+     "T3_120k": "fork not_reached / knife placed",
+     "T1_240k": "fork reached / knife not_reached"
+    }
+   },
+   {
+    "seed": 9101,
+    "episode": 37,
+    "factors": {
+     "fork_x": "high",
+     "fork_y": "high",
+     "knife_x": "mid",
+     "knife_y": "high",
+     "intensity": "mid",
+     "temperature": "low",
+     "wording": "color"
+    },
+    "patterns": {
+     "T3_120k": "fork reached / knife placed",
+     "T1_240k": "fork placed / knife lifted"
+    }
+   },
+   {
+    "seed": 9101,
+    "episode": 41,
+    "factors": {
+     "fork_x": "mid",
+     "fork_y": "high",
+     "knife_x": "high",
+     "knife_y": "high",
+     "intensity": "mid",
+     "temperature": "high",
+     "wording": "color"
+    },
+    "patterns": {
+     "T3_120k": "fork not_reached / knife not_reached",
+     "T1_240k": "fork reached / knife reached"
+    }
+   },
+   {
+    "seed": 9101,
+    "episode": 46,
+    "factors": {
+     "fork_x": "high",
+     "fork_y": "high",
+     "knife_x": "high",
+     "knife_y": "low",
+     "intensity": "high",
+     "temperature": "low",
+     "wording": "name"
+    },
+    "patterns": {
+     "T3_120k": "fork not_reached / knife not_reached",
+     "T1_240k": "fork reached / knife reached"
+    }
+   },
+   {
+    "seed": 9101,
+    "episode": 48,
+    "factors": {
+     "fork_x": "high",
+     "fork_y": "low",
+     "knife_x": "high",
+     "knife_y": "high",
+     "intensity": "low",
+     "temperature": "low",
+     "wording": "color"
+    },
+    "patterns": {
+     "T3_120k": "fork not_reached / knife placed",
+     "T1_240k": "fork reached / knife placed"
+    }
+   }
+  ],
+  "pattern_counts": [
+   [
+    "fork reached / knife placed",
+    7
+   ],
+   [
+    "fork not_reached / knife not_reached",
+    7
+   ],
+   [
+    "fork not_reached / knife reached",
+    4
+   ],
+   [
+    "fork not_reached / knife placed",
+    4
+   ],
+   [
+    "fork reached / knife reached",
+    3
+   ],
+   [
+    "fork placed / knife lifted",
+    2
+   ],
+   [
+    "fork reached / knife not_reached",
+    1
+   ]
+  ]
+ }
+}
