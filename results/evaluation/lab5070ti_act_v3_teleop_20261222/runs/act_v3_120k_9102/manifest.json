@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "stage": "evaluation",
+  "name": "act_v3_120k_final_9102",
+  "assignment": "#4",
+  "status": "approved",
+  "phase": "final",
+  "smoke": false,
+  "run_id": "20261222T044005Z",
+  "created_utc": "2026-12-22T04:40:05+00:00",
+  "config_path": "configs/experiments/act_v3_120k_final_9102.yaml",
+  "config_sha256": "3a0ccab18399c0ffea493c0363f1e756cd555fc8a0c3f7bb278c3e7b3821b28d",
+  "config": {
+    "name": "act_v3_120k_final_9102",
+    "status": "approved",
+    "assignment": "#4",
+    "dataset": {
+      "repo_id": "pai26NTUteam1/cutlery_train_v3",
+      "revision": "f72d33e409e8972971810cb7b9a640d41e1f6006"
+    },
+    "training": null,
+    "checkpoint": {
+      "repo_id": "pai26NTUteam1/cutlery-act-v3noteleop",
+      "revision": "3491a3760e7ad6011d67c12e3d73a574938e341e"
+    },
+    "policy_type": "lerobot-act",
+    "specs": [
+      "my_specs/object_pose.ttl",
+      "my_specs/image_augmentation.ttl",
+      "my_specs/object_property.ttl"
+    ],
+    "evaluation": {
+      "phase": "final",
+      "task_file": "eval/cutlery_arrangement_eval.py",
+      "episode_length_s": 40,
+      "seeds": [
+        9102
+      ],
+      "rounds_per_seed": 50,
+      "num_envs": 4,
+      "action_horizon": null,
+      "temporal_ensemble_coeff": 0.01
+    },
+    "rollout_log": null,
+    "minutes_cap": 120,
+    "credit_cap": 1.7
+  },
+  "code": {
+    "commit": "9fff2094242a6b5e84a4910165685d08d49ea9ce",
+    "dirty": true
+  },
+  "versions": {
+    "python": "3.11.18",
+    "lerobot": "0.4.4",
+    "isaacsim": "5.1.0.0",
+    "isaaclab": "0.54.3",
+    "torch": "2.7.0+cu128",
+    "huggingface_hub": "0.35.3"
+  },
+  "hardware": {
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 5070 Ti",
+        "driver": "580.196.07"
+      }
+    ]
+  },
+  "host": "lab-5070ti (redacted)",
+  "eval_file": {
+    "path": "eval/cutlery_arrangement_eval.py",
+    "sha256": "2c2ad6fb6992191412cba1bcb79f7595c2c5705fd716261453fa216f7d160664"
+  },
+  "episode_length_s": 40,
+  "checkpoint": {
+    "repo_id": "pai26NTUteam1/cutlery-act-v3noteleop",
+    "revision": "3491a3760e7ad6011d67c12e3d73a574938e341e",
+    "path": null,
+    "local_dir": "<repo>/checkpoints/pai26NTUteam1__cutlery-act-v3noteleop__3491a3760e7a",
+    "config_json_sha256_before": "260ea81c376bb0c00242859c503bca951465fdf3d489f8786bf37781a38e3615",
+    "model_safetensors_sha256": "795c00133fd17ea578a93b7078572bf541dff68284ad656d519c31b375c88362",
+    "config_type": "act"
+  },
+  "policy_type": "lerobot-act",
+  "seeds": [
+    9102
+  ],
+  "rounds_per_seed": 50,
+  "num_envs": 4,
+  "action_horizon": null,
+  "temporal_ensemble_coeff": 0.01,
+  "dataset": {
+    "repo_id": "pai26NTUteam1/cutlery_train_v3",
+    "revision": "f72d33e409e8972971810cb7b9a640d41e1f6006"
+  },
+  "specs": [
+    "my_specs/object_pose.ttl",
+    "my_specs/image_augmentation.ttl",
+    "my_specs/object_property.ttl"
+  ],
+  "credit_cap": 1.7,
+  "runs": [
+    {
+      "seed": 9102,
+      "eval_rounds": 50,
+      "command": [
+        "<repo>/.venv-sim/bin/python",
+        "<repo>/scripts/team/diagnose_rollout.py",
+        "--task=eval/cutlery_arrangement_eval.py",
+        "--policy_type=lerobot-act",
+        "--policy_checkpoint_path=checkpoints/pai26NTUteam1__cutlery-act-v3noteleop__3491a3760e7a",
+        "--device=cuda",
+        "--enable_cameras",
+        "--headless",
+        "--eval_rounds=50",
+        "--seed=9102",
+        "--num_envs=4",
+        "--temporal_ensemble_coeff=0.01"
+      ],
+      "started_utc": "2026-12-22T04:40:06+00:00",
+      "exit_code": 0,
+      "finished_utc": "2026-12-22T05:06:27+00:00",
+      "console_log": "rollout_seed9102.log",
+      "interrupted": false,
+      "printed_final": {
+        "rate": 1.0,
+        "successes": 50,
+        "episodes": 50
+      },
+      "rollout_log": "outputs/rollout/20261222-124018.jsonl",
+      "rollout_log_copy": "rollout_seed9102.jsonl",
+      "rollout_log_sha256": "572b794c78bc41a0cf54870b0f108a97a9bb2a3ae169fd67a82ef133c4a69530",
+      "counts": {
+        "succeeded": 50,
+        "failed": 0,
+        "aborted": 0
+      },
+      "header_seed": 9102,
+      "header_eval_sha256": "2c2ad6fb6992191412cba1bcb79f7595c2c5705fd716261453fa216f7d160664",
+      "header_episode_length_s": 40,
+      "diagnostics_copy": "diagnostics_seed9102.jsonl",
+      "frames_copy": "frames_seed9102"
+    }
+  ],
+  "errors": [],
+  "finished_utc": "2026-12-22T05:06:27+00:00",
+  "elapsed_s": 1581.4,
+  "totals": {
+    "succeeded": 50,
+    "failed": 0,
+    "aborted": 0
+  },
+  "rollout_logs": [
+    "outputs/rollout/20261222-124018.jsonl"
+  ],
+  "complete": true,
+  "redacted": "host name and absolute paths replaced (lab server); all other fields as written by evaluate.py"
+}
